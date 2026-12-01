@@ -27,7 +27,7 @@ button:active{transform:scale(.98)}
 <body>
 <div class="card">
 <div class="logo-area">
-<img src="logo-afoncing.png" alt="AFOCING">
+<img src="logo-afoncing.png">
 <h1>AFOCING</h1>
 <p>CONNECTIVITY ANGOLA</p>
 </div>
@@ -44,9 +44,15 @@ button:active{transform:scale(.98)}
 <script>
 function entrar(){
   let s = document.getElementById('senha').value;
-  // TROCA A SENHA AQUI SE QUISERES
-  if(s === 'afocing2026'){
+  // Senha do dono - igual à de antes
+  let senhaDono = localStorage.getItem('afocing_senha_dono') || 'afocing2026';
+  // Verifica se é senha do dono ou de algum funcionário criado dentro do painel
+  let funcs = JSON.parse(localStorage.getItem('afocing_funcs')) || [];
+  let achouFunc = funcs.find(f => f.senha === s);
+
+  if(s === senhaDono || achouFunc){
     localStorage.setItem('afocing_logado','sim');
+    localStorage.setItem('afocing_user', achouFunc ? achouFunc.email : 'admin@afocing.ao');
     window.location.href = 'admin.html';
   } else {
     document.getElementById('erro').style.display='block';
