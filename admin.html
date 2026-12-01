@@ -6,23 +6,26 @@
 <title>AFOCING - Painel Admin</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{display:flex;background:#f1f5f9;min-height:100vh}
-.sidebar{width:230px;background:#0f172a;color:#fff;padding:20px 0;position:fixed;height:100vh;left:0;top:0;z-index:10}
-.sidebar h2{padding:0 20px 20px;font-size:18px;color:#38bdf8}
-.sidebar h2 span{color:#fff;font-size:13px;display:block;margin-top:2px}
-.sidebar a{display:block;padding:13px 20px;color:#cbd5e1;text-decoration:none;font-size:14px;cursor:pointer}
-.sidebar a.active,.sidebar a:hover{background:#1e293b;color:#fff;border-left:4px solid #38bdf8}
-.main{flex:1;margin-left:230px;padding:20px;width:100%}
-.topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:14px 18px;border-radius:12px;margin-bottom:18px;box-shadow:0 1px 5px rgba(0,0,0,.06)}
-.topbar b{font-size:17px}
-.btn{background:#0ea5e9;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
+body{display:flex;background:#f2f2f2;min-height:100vh}
+.sidebar{width:235px;background:#0A1931;color:#fff;padding:0 0 20px;position:fixed;height:100vh;left:0;top:0;z-index:10;text-align:center}
+.logo-area{background:#fff;padding:16px 10px 10px;border-bottom:4px solid #FF5A00}
+.logo-area img{width:95px;height:95px;object-fit:cover;border-radius:50%;background:#FDEBD0}
+.logo-area h2{color:#0A1931;font-size:19px;margin-top:6px;line-height:1.1}
+.logo-area h2 span{color:#FF5A00;font-size:12px;letter-spacing:1px}
+.logo-area p{color:#0A1931;font-size:11px;font-weight:bold}
+.sidebar a{display:block;padding:13px 20px;color:#dbeafe;text-decoration:none;font-size:14px;cursor:pointer;text-align:left}
+.sidebar a.active,.sidebar a:hover{background:#FF5A00;color:#fff;border-left:4px solid #fff}
+.main{flex:1;margin-left:235px;padding:20px;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:14px 18px;border-radius:12px;margin-bottom:18px;box-shadow:0 1px 5px rgba(0,0,0,.08);border-top:4px solid #FF5A00}
+.topbar b{font-size:17px;color:#0A1931}
+.btn{background:#FF5A00;color:#fff;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
-.card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.06);border-left:5px solid #FF5A00}
 .card small{color:#64748b}
-.card h3{margin-top:6px;font-size:22px}
-.card.green h3{color:#16a34a}.card.red h3{color:#dc2626}.card.blue h3{color:#2563eb}
+.card h3{margin-top:6px;font-size:22px;color:#0A1931}
+.card.green h3{color:#16a34a}.card.red h3{color:#dc2626}
 .box{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.06);margin-bottom:16px}
-.box h3{margin-bottom:12px}
+.box h3{margin-bottom:12px;color:#0A1931}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #e2e8f0}
 .badge{padding:4px 9px;border-radius:20px;font-size:12px;font-weight:bold}
@@ -30,43 +33,34 @@ th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #e2e8f0}
 input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hidden{display:none}
-@media(max-width:768px){
-.sidebar{width:100%;height:auto;position:relative}
-body{flex-direction:column}
-.main{margin-left:0}
-.cards{grid-template-columns:1fr 1fr}
-.row{grid-template-columns:1fr}
-table{font-size:12px}
-}
+@media(max-width:768px){.sidebar{width:100%;height:auto;position:relative}body{flex-direction:column}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-
 <div class="sidebar">
-<h2>AFOCING<span>CONNECTIVITY ANGOLA</span></h2>
+<div class="logo-area">
+<img src="logo.png" alt="AFOCING">
+<h2>AFOCING<span><br>CONNECTIVITY ANGOLA</span></h2>
+<p>EXPORT • IMPORT</p>
+</div>
 <a onclick="show('dashboard',this)" class="active">📊 Dashboard</a>
 <a onclick="show('pagamentos',this)">💰 Pagamentos</a>
 <a onclick="show('clientes',this)">👥 Clientes</a>
 <a onclick="show('planos',this)">📦 Planos</a>
 <a onclick="show('funcionarios',this)">🧑‍💼 Funcionários</a>
-<a href="index.html" style="margin-top:20px;color:#f87171">🚪 Sair</a>
+<a href="index.html" style="margin-top:20px;color:#fca5a5">🚪 Sair</a>
 </div>
-
 <div class="main">
 <div class="topbar"><b id="titulo">Dashboard</b><button class="btn" onclick="document.getElementById('formCliente').scrollIntoView()">+ Novo Cliente</button></div>
-
-<!-- DASHBOARD -->
 <div id="dashboard">
 <div class="cards">
 <div class="card green"><small>Total Recebido</small><h3 id="totalRecebido">0 Kz</h3></div>
 <div class="card red"><small>Pendente</small><h3 id="totalPendente">0 Kz</h3></div>
-<div class="card blue"><small>Clientes Ativos</small><h3 id="totalClientes">0</h3></div>
-<div class="card"><small>Planos</small><h3 id="totalPlanos">3</h3></div>
+<div class="card"><small>Clientes Ativos</small><h3 id="totalClientes">0</h3></div>
+<div class="card"><small>Planos</small><h3>3</h3></div>
 </div>
 <div class="box"><h3>Últimos Pagamentos</h3><div id="ultimosPagamentos"></div></div>
 </div>
-
-<!-- PAGAMENTOS -->
 <div id="pagamentos" class="hidden">
 <div class="box"><h3>Registar Pagamento</h3>
 <div class="row"><input id="pagCliente" placeholder="Nome do cliente"><input id="pagValor" type="number" placeholder="Valor em Kz"></div>
@@ -74,8 +68,6 @@ table{font-size:12px}
 <button class="btn" onclick="addPagamento()">Guardar Pagamento</button></div>
 <div class="box"><h3>Lista de Pagamentos</h3><div id="listaPagamentos"></div></div>
 </div>
-
-<!-- CLIENTES -->
 <div id="clientes" class="hidden">
 <div class="box" id="formCliente"><h3>Novo Cliente</h3>
 <div class="row"><input id="cliNome" placeholder="Nome completo"><input id="cliTelefone" placeholder="Telefone / WhatsApp"></div>
@@ -83,8 +75,6 @@ table{font-size:12px}
 <button class="btn" onclick="addCliente()">Guardar Cliente</button></div>
 <div class="box"><h3>Clientes</h3><div id="listaClientes"></div></div>
 </div>
-
-<!-- PLANOS -->
 <div id="planos" class="hidden">
 <div class="box"><h3>Planos AFOCING</h3>
 <table><tr><th>Plano</th><th>Velocidade</th><th>Preço</th></tr>
@@ -93,17 +83,13 @@ table{font-size:12px}
 <tr><td>Premium</td><td>50 Mbps</td><td>45.000 Kz / mês</td></tr>
 </table></div>
 </div>
-
-<!-- FUNCIONARIOS -->
 <div id="funcionarios" class="hidden">
 <div class="box"><h3>Novo Funcionário</h3>
-<div class="row"><input id="funNome" placeholder="Nome"><input id="funCargo" placeholder="Cargo - Ex: Técnico, Vendedor"></div>
+<div class="row"><input id="funNome" placeholder="Nome"><input id="funCargo" placeholder="Cargo"></div>
 <button class="btn" onclick="addFuncionario()">Guardar Funcionário</button></div>
 <div class="box"><h3>Funcionários</h3><div id="listaFuncionarios"></div></div>
 </div>
-
 </div>
-
 <script>
 let pagamentos = JSON.parse(localStorage.getItem('afocing_pag')||'[{"cliente":"Maria Fernandes","valor":25000,"status":"pago","data":"2026-12-01"},{"cliente":"João Cabinda","valor":15000,"status":"pendente","data":"2026-12-01"}]');
 let clientes = JSON.parse(localStorage.getItem('afocing_cli')||'[{"nome":"Maria Fernandes","telefone":"923 000 000","bairro":"Cabinda","plano":"Intermediário - 25.000 Kz"}]');
