@@ -4,37 +4,50 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING CONNECTIVITY ANGOLA</title>
-<style>
-*{box-sizing:border-box}
-body{font-family:Arial;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
-background:linear-gradient(135deg,#0A1633 0%,#0A1633 20%,#E85D04 20%,#E85D04 75%,#C9C9C9 75%,#C9C9C9 100%)}
-.card{background:white;width:100%;max-width:420px;border-radius:20px;padding:75px 25px 25px;text-align:center;position:relative;box-shadow:0 10px 30px rgba(0,0,0,0.3);margin-top:60px}
-.logo{width:130px;height:130px;object-fit:cover;border-radius:50%;position:absolute;top:-65px;left:50%;transform:translateX(-50%);background:#F5E6CC;border:5px solid white;box-shadow:0 5px 15px rgba(0,0,0,0.2)}
-h2{color:#0A1633;font-size:22px;margin:10px 0 5px}
-.sub{color:#0A1633;font-weight:bold;margin:0 0 20px}
-label{display:block;text-align:left;font-weight:bold;color:#0A1633;margin:12px 0 5px}
-.field{display:flex;align-items:center;gap:8px}
-.field span{font-size:20px}
-input{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font-size:15px}
-button{width:100%;padding:14px;background:#FF5A00;color:white;border:none;border-radius:8px;font-size:20px;font-weight:bold;margin-top:20px}
-.esqueceu{display:block;text-align:right;font-weight:bold;color:#0A1633;margin-top:12px;font-size:14px}
-.footer{color:white;font-size:12px;margin-top:20px;text-align:center}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div>
-<div class="card">
+<!-- TELA LOGIN -->
+<div class="card" id="telaLogin">
 <img class="logo" src="logo-afoncing.png">
 <h2>AFOCING CONNECTIVITY ANGOLA</h2>
 <p class="sub">Só dono e funcionários têm acesso</p>
-<label>Telefone ou Usuário</label>
-<div class="field"><span>👤</span><input type="text" placeholder="Digite seu telefone ou usuário"></div>
+<label>Email</label>
+<input id="email" type="email" placeholder="Digite seu email">
 <label>Senha</label>
-<div class="field"><span>🔒</span><input type="password" placeholder="Digite sua senha"></div>
-<button>Entrar</button>
-<a class="esqueceu" href="#">Esqueceu a senha?</a>
+<input id="senha" type="password" placeholder="Digite sua senha">
+<button onclick="fazerLogin()">Entrar</button>
+<a class="esqueceu" href="#" onclick="alert('Fala com o dono para recuperar a senha')">Esqueceu a senha?</a>
+<p style="font-size:12px;color:#666;margin-top:10px">1º acesso dono: admin@afocing.ao / admin123</p>
 </div>
+
+<!-- TELA DONO -->
+<div class="card hidden" id="telaDono">
+<h2>Painel do Dono 👑</h2>
+<p class="sub" id="boasDono"></p>
+<label>Trocar minha senha (dono)</label>
+<input id="novaSenhaDono" type="text" placeholder="Nova senha">
+<button onclick="trocarSenhaDono()">Trocar Senha</button>
+<hr>
+<label>Criar Funcionário - Email</label>
+<input id="novoEmailFunc" type="email" placeholder="ex: joao@afocing.ao">
+<button onclick="criarFuncionario()">Gerar Senha e Criar</button>
+<div id="resultadoSenha" class="senhaGerada hidden"></div>
+<div id="listaFunc"></div>
+<button class="btnCinza" onclick="sair()">Sair</button>
+</div>
+
+<!-- TELA FUNCIONARIO -->
+<div class="card hidden" id="telaFunc">
+<h2>Bem-vindo Funcionário 👋</h2>
+<p class="sub" id="boasFunc"></p>
+<div class="box">✅ Tens acesso ao sistema da AFOCING.<br><br>Aqui depois vamos colocar: Clientes, Pagamentos, Recargas, etc.</div>
+<button class="btnCinza" onclick="sair()">Sair</button>
+</div>
+
 <p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos reservados</p>
 </div>
+<script src="js/app.js"></script>
 </body>
 </html>
