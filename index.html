@@ -2,54 +2,59 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>AFOCING CONNECTIVITY ANGOLA</title>
-<link rel="stylesheet" href="css/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+body{background:linear-gradient(180deg,#1a237e,#283593 60%,#3949ab);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:white;width:100%;max-width:380px;border-radius:20px;overflow:hidden;box-shadow:0 15px 35px rgba(0,0,0,.35);text-align:center}
+.logo-area{background:#e8eaf6;padding:28px 20px 18px}
+.logo-area img{width:110px;height:110px;object-fit:contain;background:white;border-radius:50%;padding:6px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.logo-area h1{color:#1a237e;font-size:28px;font-weight:800;letter-spacing:1px;margin-top:10px}
+.logo-area p{color:#ff6d00;font-weight:800;font-size:12px;letter-spacing:1px}
+.body{padding:24px}
+.body h2{color:#1a237e;font-size:20px;font-weight:800}
+.body small{color:#64748b;font-weight:600}
+input{width:100%;padding:13px;margin:12px 0 8px;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600;background:#f8fafc;text-align:center;font-size:16px}
+input:focus{outline:none;border-color:#ff6d00;background:white}
+button{width:100%;background:#ff6d00;color:white;border:0;padding:14px;border-radius:10px;cursor:pointer;font-weight:800;font-size:16px;box-shadow:0 4px 12px rgba(255,109,0,.35);margin-top:8px}
+button:active{transform:scale(.98)}
+.erro{color:#dc2626;font-weight:700;font-size:13px;margin-top:10px;display:none}
+.footer{padding:0 0 20px;color:#94a3b8;font-size:11px;font-weight:600}
+</style>
 </head>
 <body>
-<div>
-<!-- TELA LOGIN -->
-<div class="card" id="telaLogin">
-<img class="logo" src="logo-afoncing.png">
-<h2>AFOCING CONNECTIVITY ANGOLA</h2>
-<p class="sub">Só dono e funcionários têm acesso</p>
-<label>Email</label>
-<input id="email" type="email" placeholder="Digite seu email">
-<label>Senha</label>
-<input id="senha" type="password" placeholder="Digite sua senha">
-<button onclick="fazerLogin()">Entrar</button>
-<a class="esqueceu" href="#" onclick="alert('Fala com o dono para recuperar a senha')">Esqueceu a senha?</a>
-<p style="font-size:12px;color:#666;margin-top:10px">1º acesso dono: admin@afocing.ao / admin123</p>
+<div class="card">
+<div class="logo-area">
+<img src="logo-afoncing.png" alt="AFOCING">
+<h1>AFOCING</h1>
+<p>CONNECTIVITY ANGOLA</p>
+</div>
+<div class="body">
+<h2>🔐 Área Interna</h2>
+<small>Só para funcionários AFOCING</small>
+<input id="senha" type="password" placeholder="🔑 Escreve a senha">
+<button onclick="entrar()">ENTRAR NO PAINEL →</button>
+<p class="erro" id="erro">❌ Senha errada! Tenta de novo.</p>
+</div>
+<div class="footer">EXPORT • IMPORT • CABINDA</div>
 </div>
 
-<!-- TELA DONO -->
-<div class="card hidden" id="telaDono">
-<img class="logo" src="logo-afoncing.png">
-<h2>Painel do Dono 👑</h2>
-<p class="sub" id="boasDono"></p>
-<label>Trocar minha senha (dono)</label>
-<input id="novaSenhaDono" type="text" placeholder="Nova senha">
-<button onclick="trocarSenhaDono()">Trocar Senha</button>
-<hr>
-<label>Criar Funcionário - Email</label>
-<input id="novoEmailFunc" type="email" placeholder="ex: joao@afocing.ao">
-<button onclick="criarFuncionario()">Gerar Senha e Criar</button>
-<div id="resultadoSenha" class="senhaGerada hidden"></div>
-<div id="listaFunc"></div>
-<button class="btnCinza" onclick="sair()">Sair</button>
-</div>
-
-<!-- TELA FUNCIONARIO -->
-<div class="card hidden" id="telaFunc">
-<img class="logo" src="logo-afoncing.png">
-<h2>Bem-vindo Funcionário 👋</h2>
-<p class="sub" id="boasFunc"></p>
-<div class="box">✅ Tens acesso ao sistema da AFOCING.<br><br>Aqui depois vamos colocar: Clientes, Pagamentos, Recargas, etc.</div>
-<button class="btnCinza" onclick="sair()">Sair</button>
-</div>
-
-<p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos reservados</p>
-</div>
-<script src="js/app.js"></script>
+<script>
+function entrar(){
+  let s = document.getElementById('senha').value;
+  // TROCA A SENHA AQUI SE QUISERES
+  if(s === 'afocing2026'){
+    localStorage.setItem('afocing_logado','sim');
+    window.location.href = 'admin.html';
+  } else {
+    document.getElementById('erro').style.display='block';
+  }
+}
+document.getElementById('senha').addEventListener('keypress', function(e){
+  if(e.key === 'Enter') entrar();
+});
+</script>
 </body>
 </html>
