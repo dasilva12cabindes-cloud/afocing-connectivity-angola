@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Painel Admin</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{display:flex;background:#f1f5f9;min-height:100vh}
+.sidebar{width:230px;background:#0f172a;color:#fff;padding:20px 0;position:fixed;height:100vh;left:0;top:0;z-index:10}
+.sidebar h2{padding:0 20px 20px;font-size:18px;color:#38bdf8}
+.sidebar h2 span{color:#fff;font-size:13px;display:block;margin-top:2px}
+.sidebar a{display:block;padding:13px 20px;color:#cbd5e1;text-decoration:none;font-size:14px;cursor:pointer}
+.sidebar a.active,.sidebar a:hover{background:#1e293b;color:#fff;border-left:4px solid #38bdf8}
+.main{flex:1;margin-left:230px;padding:20px;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:14px 18px;border-radius:12px;margin-bottom:18px;box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.topbar b{font-size:17px}
+.btn{background:#0ea5e9;color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.card small{color:#64748b}
+.card h3{margin-top:6px;font-size:22px}
+.card.green h3{color:#16a34a}.card.red h3{color:#dc2626}.card.blue h3{color:#2563eb}
+.box{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.06);margin-bottom:16px}
+.box h3{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #e2e8f0}
+.badge{padding:4px 9px;border-radius:20px;font-size:12px;font-weight:bold}
+.pago{background:#dcfce7;color:#166534}.pendente{background:#fef9c3;color:#854d0e}.vencido{background:#fee2e2;color:#991b1b}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hidden{display:none}
+@media(max-width:768px){
+.sidebar{width:100%;height:auto;position:relative}
+body{flex-direction:column}
+.main{margin-left:0}
+.cards{grid-template-columns:1fr 1fr}
+.row{grid-template-columns:1fr}
+table{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<h2>AFOCING<span>CONNECTIVITY ANGOLA</span></h2>
+<a onclick="show('dashboard',this)" class="active">📊 Dashboard</a>
+<a onclick="show('pagamentos',this)">💰 Pagamentos</a>
+<a onclick="show('clientes',this)">👥 Clientes</a>
+<a onclick="show('planos',this)">📦 Planos</a>
+<a onclick="show('funcionarios',this)">🧑‍💼 Funcionários</a>
+<a href="index.html" style="margin-top:20px;color:#f87171">🚪 Sair</a>
+</div>
+
+<div class="main">
+<div class="topbar"><b id="titulo">Dashboard</b><button class="btn" onclick="document.getElementById('formCliente').scrollIntoView()">+ Novo Cliente</button></div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+<div class="cards">
+<div class="card green"><small>Total Recebido</small><h3 id="totalRecebido">0 Kz</h3></div>
+<div class="card red"><small>Pendente</small><h3 id="totalPendente">0 Kz</h3></div>
+<div class="card blue"><small>Clientes Ativos</small><h3 id="totalClientes">0</h3></div>
+<div class="card"><small>Planos</small><h3 id="totalPlanos">3</h3></div>
+</div>
+<div class="box"><h3>Últimos Pagamentos</h3><div id="ultimosPagamentos"></div></div>
+</div>
+
+<!-- PAGAMENTOS -->
+<div id="pagamentos" class="hidden">
+<div class="box"><h3>Registar Pagamento</h3>
+<div class="row"><input id="pagCliente" placeholder="Nome do cliente"><input id="pagValor" type="number" placeholder="Valor em Kz"></div>
+<div class="row"><select id="pagStatus"><option value="pago">Pago</option><option value="pendente">Pendente</option><option value="vencido">Vencido</option></select><input id="pagData" type="date"></div>
+<button class="btn" onclick="addPagamento()">Guardar Pagamento</button></div>
+<div class="box"><h3>Lista de Pagamentos</h3><div id="listaPagamentos"></div></div>
+</div>
+
+<!-- CLIENTES -->
+<div id="clientes" class="hidden">
+<div class="box" id="formCliente"><h3>Novo Cliente</h3>
+<div class="row"><input id="cliNome" placeholder="Nome completo"><input id="cliTelefone" placeholder="Telefone / WhatsApp"></div>
+<div class="row"><input id="cliBairro" placeholder="Bairro / Localização"><select id="cliPlano"><option>Básico - 15.000 Kz</option><option>Intermediário - 25.000 Kz</option><option>Premium - 45.000 Kz</option></select></div>
+<button class="btn" onclick="addCliente()">Guardar Cliente</button></div>
+<div class="box"><h3>Clientes</h3><div id="listaClientes"></div></div>
+</div>
+
+<!-- PLANOS -->
+<div id="planos" class="hidden">
+<div class="box"><h3>Planos AFOCING</h3>
+<table><tr><th>Plano</th><th>Velocidade</th><th>Preço</th></tr>
+<tr><td>Básico</td><td>10 Mbps</td><td>15.000 Kz / mês</td></tr>
+<tr><td>Intermediário</td><td>25 Mbps</td><td>25.000 Kz / mês</td></tr>
+<tr><td>Premium</td><td>50 Mbps</td><td>45.000 Kz / mês</td></tr>
+</table></div>
+</div>
+
+<!-- FUNCIONARIOS -->
+<div id="funcionarios" class="hidden">
+<div class="box"><h3>Novo Funcionário</h3>
+<div class="row"><input id="funNome" placeholder="Nome"><input id="funCargo" placeholder="Cargo - Ex: Técnico, Vendedor"></div>
+<button class="btn" onclick="addFuncionario()">Guardar Funcionário</button></div>
+<div class="box"><h3>Funcionários</h3><div id="listaFuncionarios"></div></div>
+</div>
+
+</div>
+
+<script>
+let pagamentos = JSON.parse(localStorage.getItem('afocing_pag')||'[{"cliente":"Maria Fernandes","valor":25000,"status":"pago","data":"2026-12-01"},{"cliente":"João Cabinda","valor":15000,"status":"pendente","data":"2026-12-01"}]');
+let clientes = JSON.parse(localStorage.getItem('afocing_cli')||'[{"nome":"Maria Fernandes","telefone":"923 000 000","bairro":"Cabinda","plano":"Intermediário - 25.000 Kz"}]');
+let funcionarios = JSON.parse(localStorage.getItem('afocing_fun')||'[{"nome":"Silva Bento","cargo":"Admin"}]');
+function save(){localStorage.setItem('afocing_pag',JSON.stringify(pagamentos));localStorage.setItem('afocing_cli',JSON.stringify(clientes));localStorage.setItem('afocing_fun',JSON.stringify(funcionarios));render();}
+function show(id,el){document.querySelectorAll('.main > div:not(.topbar)').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));if(el)el.classList.add('active');document.getElementById('titulo').innerText=el?el.innerText:'Dashboard';}
+function fmt(v){return v.toLocaleString('pt-AO')+' Kz'}
+function render(){
+let rec=pagamentos.filter(p=>p.status=='pago').reduce((s,p)=>s+Number(p.valor),0);
+let pen=pagamentos.filter(p=>p.status!='pago').reduce((s,p)=>s+Number(p.valor),0);
+document.getElementById('totalRecebido').innerText=fmt(rec);
+document.getElementById('totalPendente').innerText=fmt(pen);
+document.getElementById('totalClientes').innerText=clientes.length;
+document.getElementById('listaPagamentos').innerHTML='<table><tr><th>Cliente</th><th>Valor</th><th>Status</th><th>Data</th></tr>'+pagamentos.map(p=>`<tr><td>${p.cliente}</td><td>${fmt(Number(p.valor))}</td><td><span class="badge ${p.status}">${p.status}</span></td><td>${p.data}</td></tr>`).join('')+'</table>';
+document.getElementById('ultimosPagamentos').innerHTML=document.getElementById('listaPagamentos').innerHTML;
+document.getElementById('listaClientes').innerHTML='<table><tr><th>Nome</th><th>Telefone</th><th>Bairro</th><th>Plano</th></tr>'+clientes.map(c=>`<tr><td>${c.nome}</td><td>${c.telefone}</td><td>${c.bairro}</td><td>${c.plano}</td></tr>`).join('')+'</table>';
+document.getElementById('listaFuncionarios').innerHTML='<table><tr><th>Nome</th><th>Cargo</th></tr>'+funcionarios.map(f=>`<tr><td>${f.nome}</td><td>${f.cargo}</td></tr>`).join('')+'</table>';
+}
+function addPagamento(){let c=document.getElementById('pagCliente').value,v=document.getElementById('pagValor').value,s=document.getElementById('pagStatus').value,d=document.getElementById('pagData').value||new Date().toISOString().slice(0,10);if(!c||!v)return alert('Preenche nome e valor');pagamentos.unshift({cliente:c,valor:v,status:s,data:d});save();alert('Pagamento guardado!');}
+function addCliente(){let n=document.getElementById('cliNome').value,t=document.getElementById('cliTelefone').value,b=document.getElementById('cliBairro').value,p=document.getElementById('cliPlano').value;if(!n)return alert('Preenche o nome');clientes.unshift({nome:n,telefone:t,bairro:b,plano:p});save();alert('Cliente guardado!');}
+function addFuncionario(){let n=document.getElementById('funNome').value,c=document.getElementById('funCargo').value;if(!n)return alert('Preenche o nome');funcionarios.unshift({nome:n,cargo:c});save();alert('Funcionário guardado!');}
+render();
+</script>
+</body>
+</html>
