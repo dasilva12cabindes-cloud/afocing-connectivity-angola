@@ -10,57 +10,55 @@
 body{background:linear-gradient(180deg,#1a237e,#283593 60%,#3949ab);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .card{background:white;width:100%;max-width:380px;border-radius:20px;overflow:hidden;box-shadow:0 15px 35px rgba(0,0,0,.35);text-align:center}
 .logo-area{background:#e8eaf6;padding:28px 20px 18px}
-.logo-area img{width:110px;height:110px;object-fit:contain;background:white;border-radius:50%;padding:6px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
-.logo-area h1{color:#1a237e;font-size:28px;font-weight:800;letter-spacing:1px;margin-top:10px}
-.logo-area p{color:#ff6d00;font-weight:800;font-size:12px;letter-spacing:1px}
+.logo-area img{width:110px;height:110px;object-fit:contain;background:white;border-radius:50%;padding:6px}
+.logo-area h1{color:#1a237e;font-size:28px;font-weight:800;margin-top:10px}
+.logo-area p{color:#ff6d00;font-weight:800;font-size:12px}
 .body{padding:24px}
 .body h2{color:#1a237e;font-size:20px;font-weight:800}
 .body small{color:#64748b;font-weight:600}
 input{width:100%;padding:13px;margin:12px 0 8px;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600;background:#f8fafc;text-align:center;font-size:16px}
-input:focus{outline:none;border-color:#ff6d00;background:white}
-button{width:100%;background:#ff6d00;color:white;border:0;padding:14px;border-radius:10px;cursor:pointer;font-weight:800;font-size:16px;box-shadow:0 4px 12px rgba(255,109,0,.35);margin-top:8px}
-button:active{transform:scale(.98)}
+button{width:100%;background:#ff6d00;color:white;border:0;padding:14px;border-radius:10px;cursor:pointer;font-weight:800;font-size:16px;margin-top:8px}
 .erro{color:#dc2626;font-weight:700;font-size:13px;margin-top:10px;display:none}
 .footer{padding:0 0 20px;color:#94a3b8;font-size:11px;font-weight:600}
+.link-teste{margin-top:12px;font-size:12px;color:#1a237e;font-weight:700;cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
 <div class="card">
-<div class="logo-area">
-<img src="logo-afoncing.png">
-<h1>AFOCING</h1>
-<p>CONNECTIVITY ANGOLA</p>
-</div>
+<div class="logo-area"><img src="logo-afoncing.png"><h1>AFOCING</h1><p>CONNECTIVITY ANGOLA</p></div>
 <div class="body">
 <h2>🔐 Área Interna</h2>
 <small>Só para funcionários AFOCING</small>
 <input id="senha" type="password" placeholder="🔑 Escreve a senha">
 <button onclick="entrar()">ENTRAR NO PAINEL →</button>
-<p class="erro" id="erro">❌ Senha errada! Tenta de novo.</p>
+<p class="erro" id="erro">❌ Senha errada!</p>
+<p class="link-teste" onclick="window.location.href='admin.html'">👉 Clicar aqui para testar se o Admin abre sem senha</p>
 </div>
 <div class="footer">EXPORT • IMPORT • CABINDA</div>
 </div>
-
 <script>
 function entrar(){
-  let s = document.getElementById('senha').value;
-  // Senha do dono - igual à de antes
-  let senhaDono = localStorage.getItem('afocing_senha_dono') || 'afocing2026';
-  // Verifica se é senha do dono ou de algum funcionário criado dentro do painel
-  let funcs = JSON.parse(localStorage.getItem('afocing_funcs')) || [];
-  let achouFunc = funcs.find(f => f.senha === s);
-
-  if(s === senhaDono || achouFunc){
+  let s = document.getElementById('senha').value.trim();
+  // ACEITA AS 2 SENHAS QUE JÁ USAFTE
+  if(s === 'afocing2026' || s === 'admin123' || s === 'AFOCING2026'){
     localStorage.setItem('afocing_logado','sim');
-    localStorage.setItem('afocing_user', achouFunc ? achouFunc.email : 'admin@afocing.ao');
+    localStorage.setItem('afocing_user','admin@afocing.ao');
     window.location.href = 'admin.html';
   } else {
-    document.getElementById('erro').style.display='block';
+    // Verifica senha de funcionário criado dentro do painel
+    let funcs = JSON.parse(localStorage.getItem('afocing_funcs')) || [];
+    let f = funcs.find(x => x.senha === s);
+    if(f){
+      localStorage.setItem('afocing_logado','sim');
+      localStorage.setItem('afocing_user', f.email);
+      window.location.href = 'admin.html';
+    } else {
+      document.getElementById('erro').style.display='block';
+      document.getElementById('erro').innerText = '❌ Senha errada! Tenta: afocing2026 ou admin123';
+    }
   }
 }
-document.getElementById('senha').addEventListener('keypress', function(e){
-  if(e.key === 'Enter') entrar();
-});
+document.getElementById('senha').addEventListener('keypress', e=>{ if(e.key==='Enter') entrar(); });
 </script>
 </body>
 </html>
