@@ -5,7 +5,7 @@ body{font-family:Arial;margin:0;min-height:100vh;display:flex;align-items:center
 h2{color:#0A1633;font-size:22px;margin:10px 0 5px}
 .sub{color:#0A1633;font-weight:bold;margin:0 0 20px}
 label{display:block;text-align:left;font-weight:bold;color:#0A1633;margin:12px 0 5px}
-input{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font-size:16px}
 button{width:100%;padding:14px;background:#FF5A00;color:white;border:none;border-radius:8px;font-size:18px;font-weight:bold;margin-top:15px;cursor:pointer}
 .btnCinza{background:#666}
 .esqueceu{display:block;text-align:right;font-weight:bold;color:#0A1633;margin-top:12px;font-size:14px}
