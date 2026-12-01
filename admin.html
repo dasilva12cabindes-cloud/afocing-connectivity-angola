@@ -4,38 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Painel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{background:#eef2f7;display:flex}
-.sidebar{width:240px;background:#1a237e;background:linear-gradient(180deg,#1a237e 0%,#283593 60%,#3949ab 100%);color:white;min-height:100vh;padding:0;position:fixed}
+.sidebar{width:240px;background:linear-gradient(180deg,#1a237e 0%,#283593 60%,#3949ab 100%);color:white;min-height:100vh;position:fixed}
 .logo-box{text-align:center;padding:20px 10px 10px;background:#e8eaf6}
 .logo-box img{width:100px;height:100px;object-fit:contain;background:white;border-radius:50%;padding:5px;display:block;margin:0 auto}
-.logo-box h2{color:#1a237e;font-size:22px;margin-top:8px}
-.logo-box p{color:#ff6d00;font-weight:bold;font-size:12px;letter-spacing:1px}
-.logo-box span{color:#1a237e;font-size:10px;font-weight:bold}
-.sidebar button{display:block;width:100%;padding:14px 20px;text-align:left;background:transparent;border:0;color:white;cursor:pointer;font-size:14px;border-left:4px solid transparent}
+.logo-box h2{color:#1a237e;font-size:24px;font-weight:800;letter-spacing:1px;margin-top:8px}
+.logo-box p{color:#ff6d00;font-weight:800;font-size:12px;letter-spacing:1px}
+.logo-box span{color:#1a237e;font-size:10px;font-weight:700}
+.sidebar button{display:block;width:100%;padding:14px 20px;text-align:left;background:transparent;border:0;color:white;cursor:pointer;font-size:14px;font-weight:600;border-left:4px solid transparent}
 .sidebar button.active,.sidebar button:hover{background:#ff6d00;border-left:4px solid #fff}
 .main{margin-left:240px;flex:1;padding:20px;width:100%}
 .top{background:white;padding:18px 20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:5px solid #ff6d00}
-.top h1{color:#1a237e;font-size:22px}
+.top h1{color:#1a237e;font-size:24px;font-weight:800;letter-spacing:-0.5px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
 .card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:4px solid #ff6d00}
-.card small{color:#64748b}.card h3{font-size:22px;margin-top:5px;color:#1a237e}
+.card small{color:#64748b;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.card h3{font-size:26px;font-weight:800;margin-top:5px;color:#1a237e}
 .card.green{border-top-color:#16a34a}.card.green h3{color:#16a34a}
 .box{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:20px}
-.box h3{color:#1a237e;margin-bottom:12px}
-input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px}
-.btn{background:#ff6d00;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer;width:100%;font-weight:bold;font-size:15px}
+.box h3{color:#1a237e;margin-bottom:12px;font-size:19px;font-weight:800;letter-spacing:-0.3px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px;font-weight:600}
+.btn{background:#ff6d00;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer;width:100%;font-weight:700;font-size:15px}
 .btn:hover{background:#e65100}
 .btn-blue{background:#1a237e}.btn-green{background:#16a34a}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text-align:left;border-bottom:1px solid #e2e8f0}th{color:#1a237e}
-.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text-align:left;border-bottom:1px solid #e2e8f0}th{color:#1a237e;font-weight:700}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
 .pago{background:#dcfce7;color:#166534}.pendente{background:#ffedd5;color:#c2410c}
 .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
 .plan{border:2px solid #ff6d00;border-radius:12px;padding:15px;background:#fff7ed}
-.plan h4{color:#1a237e}.plan label{font-size:12px;color:#64748b}
+.plan label{font-size:11px;color:#1a237e;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.plan input{font-weight:600;color:#0f172a}
+.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.preview-card{background:linear-gradient(180deg,#1a237e,#283593);color:white;padding:22px;border-radius:16px;text-align:center;box-shadow:0 6px 18px rgba(26,35,126,.25)}
+.preview-card:nth-child(2){background:linear-gradient(180deg,#ff6d00,#ff8f00);transform:scale(1.03)}
+.preview-card h4{font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.preview-card .preco{font-size:27px;font-weight:800;margin:10px 0 2px}
+.preview-card .vel{background:rgba(255,255,255,.22);display:inline-block;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;margin:8px 0}
+.preview-card p{font-size:13px;opacity:.92;line-height:1.5;font-weight:400}
 .hidden{display:none}
-@media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.plan-grid{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.plan-grid,.preview-grid{grid-template-columns:1fr}.preview-card:nth-child(2){transform:none}}
 </style>
 </head>
 <body>
@@ -89,7 +99,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text
 <div class="plan-grid" id="planosEdit"></div>
 <button class="btn btn-green" style="margin-top:15px" onclick="guardarPlanos()">💾 Guardar Planos</button>
 </div>
-<div class="box"><h3>Como o cliente vai ver</h3><div id="previewPlanos"></div></div>
+<div class="box"><h3>✨ Como o cliente vai ver</h3><div id="previewPlanos"></div></div>
 </div>
 
 <div id="funcionarios" class="hidden">
@@ -141,7 +151,7 @@ document.getElementById('totalClientes').innerText=clientes.length;
 document.getElementById('totalAtivos').innerText=clientes.filter(c=>c.status=='Pago').length;
 document.getElementById('planoSelect').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade}</option>`).join('');
 document.getElementById('planosEdit').innerHTML=planos.map((p,i)=>`<div class="plan"><label>Nome</label><input id="p-nome-${i}" value="${p.nome}"><label>Preço (Kz)</label><input id="p-preco-${i}" type="number" value="${p.preco}"><label>Velocidade</label><input id="p-vel-${i}" value="${p.velocidade}"><label>Descrição</label><input id="p-desc-${i}" value="${p.desc}"></div>`).join('');
-document.getElementById('previewPlanos').innerHTML=planos.map(p=>`<p><b>${p.nome}</b> - ${fmt(p.preco)} - ${p.velocidade}<br><small>${p.desc}</small></p><hr>`).join('');
+document.getElementById('previewPlanos').innerHTML='<div class="preview-grid">'+planos.map(p=>`<div class="preview-card"><h4>${p.nome}</h4><div class="preco">${fmt(p.preco)}</div><div class="vel">⚡ ${p.velocidade}</div><p>${p.desc}</p></div>`).join('')+'</div>';
 document.getElementById('listaFunc').innerHTML=funcs.map((f,i)=>`<p><b>${f.nome}</b> - ${f.cargo} <button onclick="delFunc(${i})">🗑️</button></p>`).join('')||'<p>Nenhum funcionário ainda.</p>';
 }
 function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let status=document.getElementById('status').value;if(!nome) return alert('Escreve o nome');clientes.push({nome,telefone,plano,preco:Number(preco),status});save();alert('Cliente guardado!');}
