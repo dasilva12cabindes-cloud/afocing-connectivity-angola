@@ -5,22 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING CONNECTIVITY ANGOLA</title>
 <style>
-body{font-family:Arial;background:#f5f5f5;margin:0;padding:20px;text-align:center}
-.card{background:white;max-width:400px;margin:40px auto;padding:25px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.1)}
-img{width:150px}
-input{width:90%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
-button{width:95%;padding:12px;background:#FF6B00;color:white;border:none;border-radius:8px;font-weight:bold}
+*{box-sizing:border-box}
+body{font-family:Arial;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+background:linear-gradient(135deg,#0A1633 0%,#0A1633 20%,#E85D04 20%,#E85D04 75%,#C9C9C9 75%,#C9C9C9 100%)}
+.card{background:white;width:100%;max-width:420px;border-radius:20px;padding:75px 25px 25px;text-align:center;position:relative;box-shadow:0 10px 30px rgba(0,0,0,0.3);margin-top:60px}
+.logo{width:130px;height:130px;object-fit:cover;border-radius:50%;position:absolute;top:-65px;left:50%;transform:translateX(-50%);background:#F5E6CC;border:5px solid white;box-shadow:0 5px 15px rgba(0,0,0,0.2)}
+h2{color:#0A1633;font-size:22px;margin:10px 0 5px}
+.sub{color:#0A1633;font-weight:bold;margin:0 0 20px}
+label{display:block;text-align:left;font-weight:bold;color:#0A1633;margin:12px 0 5px}
+.field{display:flex;align-items:center;gap:8px}
+.field span{font-size:20px}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font-size:15px}
+button{width:100%;padding:14px;background:#FF5A00;color:white;border:none;border-radius:8px;font-size:20px;font-weight:bold;margin-top:20px}
+.esqueceu{display:block;text-align:right;font-weight:bold;color:#0A1633;margin-top:12px;font-size:14px}
+.footer{color:white;font-size:12px;margin-top:20px;text-align:center}
 </style>
 </head>
 <body>
+<div>
 <div class="card">
-<img src="logo.png">
+<img class="logo" src="logo1.png">
 <h2>AFOCING CONNECTIVITY ANGOLA</h2>
-<p>Gestão de Clientes, Planos e Pagamentos</p>
-<input type="email" placeholder="Email" value="dasilva12cabindes@gmail.com">
-<input type="password" placeholder="Palavra-passe">
-<button>ENTRAR</button>
-<p style="font-size:12px;color:#888">Dono: dasilva12cabindes@gmail.com</p>
+<p class="sub">Só dono e funcionários têm acesso</p>
+<label>Telefone ou Usuário</label>
+<div class="field"><span>👤</span><input type="text" placeholder="Digite seu telefone ou usuário"></div>
+<label>Senha</label>
+<div class="field"><span>🔒</span><input type="password" placeholder="Digite sua senha"></div>
+<button>Entrar</button>
+<a class="esqueceu" href="#">Esqueceu a senha?</a>
+</div>
+<p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos reservados</p>
 </div>
 </body>
 </html>
