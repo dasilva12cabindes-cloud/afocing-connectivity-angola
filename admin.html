@@ -6,28 +6,34 @@
 <title>AFOCING - Painel Admin</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f1f5f9;display:flex}
-.sidebar{width:230px;background:#0f172a;color:white;min-height:100vh;padding:20px;position:fixed}
-.sidebar img{width:90px;height:90px;object-fit:contain;background:white;border-radius:50%;padding:5px;display:block;margin:0 auto}
-.sidebar h2{text-align:center;font-size:18px;margin:10px 0 2px}
-.sidebar p{text-align:center;font-size:11px;color:#94a3b8;margin-bottom:20px}
-.sidebar button{display:block;width:100%;padding:12px;text-align:left;background:transparent;border:0;color:white;cursor:pointer;border-radius:8px;margin-bottom:5px;font-size:14px}
-.sidebar button.active,.sidebar button:hover{background:#1e40af}
-.main{margin-left:230px;flex:1;padding:20px;width:100%}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+body{background:#eef2f7;display:flex}
+.sidebar{width:240px;background:#1a237e;background:linear-gradient(180deg,#1a237e 0%,#283593 60%,#3949ab 100%);color:white;min-height:100vh;padding:0;position:fixed}
+.logo-box{text-align:center;padding:20px 10px 10px;background:#e8eaf6}
+.logo-box img{width:100px;height:100px;object-fit:contain;background:white;border-radius:50%;padding:5px;display:block;margin:0 auto}
+.logo-box h2{color:#1a237e;font-size:22px;margin-top:8px}
+.logo-box p{color:#ff6d00;font-weight:bold;font-size:12px;letter-spacing:1px}
+.logo-box span{color:#1a237e;font-size:10px;font-weight:bold}
+.sidebar button{display:block;width:100%;padding:14px 20px;text-align:left;background:transparent;border:0;color:white;cursor:pointer;font-size:14px;border-left:4px solid transparent}
+.sidebar button.active,.sidebar button:hover{background:#ff6d00;border-left:4px solid #fff}
+.main{margin-left:240px;flex:1;padding:20px;width:100%}
+.top{background:white;padding:18px 20px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:5px solid #ff6d00}
+.top h1{color:#1a237e;font-size:22px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
-.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.card small{color:#64748b}.card h3{font-size:22px;margin-top:5px}
-.box{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:20px}
+.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:4px solid #ff6d00}
+.card small{color:#64748b}.card h3{font-size:22px;margin-top:5px;color:#1a237e}
+.card.green{border-top-color:#16a34a}.card.green h3{color:#16a34a}
+.box{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:20px}
+.box h3{color:#1a237e;margin-bottom:12px}
 input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px}
-.btn{background:#1e40af;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer;width:100%;font-weight:bold}
-.btn-green{background:#16a34a}.btn-red{background:#dc2626}.btn-gray{background:#64748b}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text-align:left;border-bottom:1px solid #e2e8f0}
-.badge{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold}
-.pago{background:#dcfce7;color:#166534}.pendente{background:#fef9c3;color:#854d0e}
+.btn{background:#ff6d00;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer;width:100%;font-weight:bold;font-size:15px}
+.btn:hover{background:#e65100}
+.btn-blue{background:#1a237e}.btn-green{background:#16a34a}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text-align:left;border-bottom:1px solid #e2e8f0}th{color:#1a237e}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.pago{background:#dcfce7;color:#166534}.pendente{background:#ffedd5;color:#c2410c}
 .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.plan{border:2px solid #e2e8f0;border-radius:12px;padding:15px}
-.plan h4{margin-bottom:5px}.plan label{font-size:12px;color:#64748b}
+.plan{border:2px solid #ff6d00;border-radius:12px;padding:15px;background:#fff7ed}
+.plan h4{color:#1a237e}.plan label{font-size:12px;color:#64748b}
 .hidden{display:none}
 @media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.plan-grid{grid-template-columns:1fr}}
 </style>
@@ -35,47 +41,40 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text
 <body>
 
 <div class="sidebar">
+<div class="logo-box">
 <img src="logo-afoncing.png" alt="AFOCING">
 <h2>AFOCING</h2>
 <p>CONNECTIVITY ANGOLA</p>
+<span>EXPORT • IMPORT</span>
+</div>
 <button class="active" onclick="show('dash',this)">📊 Dashboard</button>
+<button onclick="show('pagamentos',this)">💰 Pagamentos</button>
 <button onclick="show('clientes',this)">👥 Clientes</button>
-<button onclick="show('planos',this)">⚙️ Gerir Planos</button>
-<button onclick="show('novo',this)">➕ Novo Cliente</button>
+<button onclick="show('planos',this)">📦 Planos</button>
+<button onclick="show('funcionarios',this)">👷 Funcionários</button>
+<button onclick="location.reload()">🚪 Sair</button>
 </div>
 
 <div class="main">
-<div class="top"><h1>Painel Admin</h1><span>👤 Admin</span></div>
+<div class="top"><h1>📊 Dashboard</h1></div>
 
-<!-- DASHBOARD -->
 <div id="dash">
 <div class="cards">
-<div class="card"><small>Total Recebido</small><h3 id="totalRecebido">0 Kz</h3></div>
+<div class="card green"><small>Total Recebido</small><h3 id="totalRecebido">0 Kz</h3></div>
 <div class="card"><small>Pendente</small><h3 id="totalPendente">0 Kz</h3></div>
 <div class="card"><small>Total Clientes</small><h3 id="totalClientes">0</h3></div>
 <div class="card"><small>Clientes Ativos</small><h3 id="totalAtivos">0</h3></div>
 </div>
-<div class="box"><h3>Clientes Recentes</h3><div id="listaDash"></div></div>
+<div class="box"><h3>Últimos Pagamentos</h3><div id="listaDash"></div></div>
 </div>
 
-<!-- CLIENTES -->
+<div id="pagamentos" class="hidden">
+<div class="box"><h3>💰 Pagamentos</h3><div id="listaPag"></div></div>
+</div>
+
 <div id="clientes" class="hidden">
-<div class="box"><h3>Lista de Clientes</h3><input id="pesquisa" placeholder="🔍 Pesquisar cliente..." oninput="render()"><div id="listaClientes"></div></div>
-</div>
-
-<!-- PLANOS - NOVO -->
-<div id="planos" class="hidden">
-<div class="box"><h3>⚙️ Gerir Planos - Muda aqui, muda no site dos clientes</h3>
-<p style="font-size:13px;color:#64748b;margin:8px 0">Altera o nome, preço e velocidade. Carrega em Guardar e o site atualiza sozinho.</p>
-<div class="plan-grid" id="planosEdit"></div>
-<button class="btn btn-green" style="margin-top:15px" onclick="guardarPlanos()">💾 Guardar Planos</button>
-</div>
-<div class="box"><h3>Pré-visualização - Como o cliente vai ver</h3><div id="previewPlanos"></div></div>
-</div>
-
-<!-- NOVO CLIENTE -->
-<div id="novo" class="hidden">
-<div class="box"><h3>➕ Adicionar Cliente</h3>
+<div class="box"><h3>👥 Lista de Clientes</h3><input id="pesquisa" placeholder="🔍 Pesquisar cliente..." oninput="render()"><div id="listaClientes"></div></div>
+<div class="box"><h3>➕ Novo Cliente</h3>
 <input id="nome" placeholder="Nome do cliente">
 <input id="telefone" placeholder="Telefone / WhatsApp">
 <select id="planoSelect"></select>
@@ -84,79 +83,73 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text
 </div>
 </div>
 
+<div id="planos" class="hidden">
+<div class="box"><h3>⚙️ Gerir Planos - Muda aqui, muda no site</h3>
+<p style="font-size:13px;color:#64748b;margin:8px 0">Altera nome, preço e velocidade. Carrega em Guardar.</p>
+<div class="plan-grid" id="planosEdit"></div>
+<button class="btn btn-green" style="margin-top:15px" onclick="guardarPlanos()">💾 Guardar Planos</button>
+</div>
+<div class="box"><h3>Como o cliente vai ver</h3><div id="previewPlanos"></div></div>
+</div>
+
+<div id="funcionarios" class="hidden">
+<div class="box"><h3>👷 Funcionários</h3>
+<input id="nomeFunc" placeholder="Nome do funcionário">
+<input id="cargoFunc" placeholder="Cargo ex: Técnico, Cobrador">
+<button class="btn btn-blue" onclick="addFunc()">Adicionar Funcionário</button>
+<div id="listaFunc" style="margin-top:15px"></div>
+</div>
+</div>
+
 </div>
 
 <script>
-// PLANOS PADRÃO
 let planosDefault=[
-{nome:"Básico",preco:15000,velocidade:"10 Mbps",desc:"Para casa, WhatsApp e Facebook"},
-{nome:"Família",preco:25000,velocidade:"25 Mbps",desc:"Para família, YouTube e aulas online"},
-{nome:"Premium",preco:45000,velocidade:"50 Mbps",desc:"Para empresas e streaming 4K"}
+{nome:"Básico",preco:15000,velocidade:"10 Mbps",desc:"WhatsApp e Facebook"},
+{nome:"Família",preco:25000,velocidade:"25 Mbps",desc:"YouTube e aulas online"},
+{nome:"Premium",preco:45000,velocidade:"50 Mbps",desc:"Empresas e streaming 4K"}
 ];
 let planos=JSON.parse(localStorage.getItem('afocing_planos'))||planosDefault;
 let clientes=JSON.parse(localStorage.getItem('afocing_clientes'))||[
-{nome:"Maria João",telefone:"923 000 000",plano:"Família",preco:25000,status:"Pago"},
-{nome:"Pedro Cabinda",telefone:"924 111 111",plano:"Básico",preco:15000,status:"Pendente"}
+{nome:"Maria Fernandes",telefone:"923 000 000",plano:"Família",preco:25000,status:"Pago"},
+{nome:"João Cabinda",telefone:"924 111 111",plano:"Básico",preco:15000,status:"Pendente"}
 ];
-
+let funcs=JSON.parse(localStorage.getItem('afocing_funcs'))||[];
 function show(id,btn){
-document.querySelectorAll('.main > div').forEach(d=>d.classList.add('hidden'));
+document.querySelectorAll('.main > div').forEach(d=>{if(d.id) d.classList.add('hidden')});
 document.getElementById(id).classList.remove('hidden');
 document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
 btn.classList.add('active');
 }
 function fmt(v){return v.toLocaleString('pt-AO')+' Kz'}
-function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));render();}
+function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));localStorage.setItem('afocing_funcs',JSON.stringify(funcs));render();}
 function render(){
 let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
 let lista=clientes.filter(c=>c.nome.toLowerCase().includes(filtro));
-let html='<table><tr><th>Nome</th><th>Plano</th><th>Valor</th><th>Status</th><th>Ação</th></tr>';
-lista.forEach((c,i)=>{
-let idx=clientes.indexOf(c);
-html+=`<tr><td><b>${c.nome}</b><br><small>${c.telefone}</small></td><td>${c.plano}</td><td>${fmt(c.preco)}</td><td><span class="badge ${c.status=='Pago'?'pago':'pendente'}">${c.status}</span></td><td><button onclick="mudarStatus(${idx})">🔄</button> <button onclick="apagar(${idx})">🗑️</button></td></tr>`;
-});
+let html='<table><tr><th>Cliente</th><th>Valor</th><th>Status</th><th>Ação</th></tr>';
+lista.forEach((c,i)=>{let idx=clientes.indexOf(c);
+html+=`<tr><td><b>${c.nome}</b><br><small>${c.telefone} - ${c.plano}</small></td><td>${fmt(c.preco)}</td><td><span class="badge ${c.status=='Pago'?'pago':'pendente'}">${c.status}</span></td><td><button onclick="mudarStatus(${idx})">🔄</button> <button onclick="apagar(${idx})">🗑️</button></td></tr>`;});
 html+='</table>';
 document.getElementById('listaClientes').innerHTML=html;
 document.getElementById('listaDash').innerHTML=html;
+document.getElementById('listaPag').innerHTML=html;
 let recebido=clientes.filter(c=>c.status=='Pago').reduce((s,c)=>s+c.preco,0);
 let pendente=clientes.filter(c=>c.status=='Pendente').reduce((s,c)=>s+c.preco,0);
 document.getElementById('totalRecebido').innerText=fmt(recebido);
 document.getElementById('totalPendente').innerText=fmt(pendente);
 document.getElementById('totalClientes').innerText=clientes.length;
 document.getElementById('totalAtivos').innerText=clientes.filter(c=>c.status=='Pago').length;
-// Select de planos
 document.getElementById('planoSelect').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade}</option>`).join('');
-// Edição de planos
-document.getElementById('planosEdit').innerHTML=planos.map((p,i)=>`
-<div class="plan">
-<label>Nome do Plano ${i+1}</label><input id="p-nome-${i}" value="${p.nome}">
-<label>Preço (Kz)</label><input id="p-preco-${i}" type="number" value="${p.preco}">
-<label>Velocidade</label><input id="p-vel-${i}" value="${p.velocidade}">
-<label>Descrição</label><input id="p-desc-${i}" value="${p.desc}">
-</div>`).join('');
-document.getElementById('previewPlanos').innerHTML=planos.map(p=>`<p><b>${p.nome}</b> - ${fmt(p.preco)} - ${p.velocidade} <br><small>${p.desc}</small></p><hr>`).join('');
+document.getElementById('planosEdit').innerHTML=planos.map((p,i)=>`<div class="plan"><label>Nome</label><input id="p-nome-${i}" value="${p.nome}"><label>Preço (Kz)</label><input id="p-preco-${i}" type="number" value="${p.preco}"><label>Velocidade</label><input id="p-vel-${i}" value="${p.velocidade}"><label>Descrição</label><input id="p-desc-${i}" value="${p.desc}"></div>`).join('');
+document.getElementById('previewPlanos').innerHTML=planos.map(p=>`<p><b>${p.nome}</b> - ${fmt(p.preco)} - ${p.velocidade}<br><small>${p.desc}</small></p><hr>`).join('');
+document.getElementById('listaFunc').innerHTML=funcs.map((f,i)=>`<p><b>${f.nome}</b> - ${f.cargo} <button onclick="delFunc(${i})">🗑️</button></p>`).join('')||'<p>Nenhum funcionário ainda.</p>';
 }
-function addCliente(){
-let nome=document.getElementById('nome').value;
-let telefone=document.getElementById('telefone').value;
-let [plano,preco]=document.getElementById('planoSelect').value.split('|');
-let status=document.getElementById('status').value;
-if(!nome) return alert('Escreve o nome');
-clientes.push({nome,telefone,plano,preco:Number(preco),status});
-save(); alert('Cliente guardado!'); show('clientes',document.querySelectorAll('.sidebar button')[1]);
-document.getElementById('nome').value='';document.getElementById('telefone').value='';
-}
+function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let status=document.getElementById('status').value;if(!nome) return alert('Escreve o nome');clientes.push({nome,telefone,plano,preco:Number(preco),status});save();alert('Cliente guardado!');}
 function mudarStatus(i){clientes[i].status=clientes[i].status=='Pago'?'Pendente':'Pago';save();}
-function apagar(i){if(confirm('Apagar este cliente?')){clientes.splice(i,1);save();}}
-function guardarPlanos(){
-planos=planos.map((p,i)=>({
-nome:document.getElementById('p-nome-'+i).value,
-preco:Number(document.getElementById('p-preco-'+i).value),
-velocidade:document.getElementById('p-vel-'+i).value,
-desc:document.getElementById('p-desc-'+i).value
-}));
-save(); alert('✅ Planos atualizados! O site dos clientes já vai mostrar os novos preços.');
-}
+function apagar(i){if(confirm('Apagar?')){clientes.splice(i,1);save();}}
+function guardarPlanos(){planos=planos.map((p,i)=>({nome:document.getElementById('p-nome-'+i).value,preco:Number(document.getElementById('p-preco-'+i).value),velocidade:document.getElementById('p-vel-'+i).value,desc:document.getElementById('p-desc-'+i).value}));save();alert('✅ Planos atualizados!');}
+function addFunc(){let n=document.getElementById('nomeFunc').value;let c=document.getElementById('cargoFunc').value;if(!n) return alert('Nome');funcs.push({nome:n,cargo:c});save();document.getElementById('nomeFunc').value='';document.getElementById('cargoFunc').value='';}
+function delFunc(i){funcs.splice(i,1);save();}
 render();
 </script>
 </body>
