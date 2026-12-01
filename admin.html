@@ -6,111 +6,157 @@
 <title>AFOCING - Painel Admin</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{display:flex;background:#f2f2f2;min-height:100vh}
-.sidebar{width:235px;background:#0A1931;color:#fff;padding:0 0 20px;position:fixed;height:100vh;left:0;top:0;z-index:10;text-align:center}
-.logo-area{background:#fff;padding:16px 10px 10px;border-bottom:4px solid #FF5A00}
-.logo-area img{width:95px;height:95px;object-fit:cover;border-radius:50%;background:#FDEBD0}
-.logo-area h2{color:#0A1931;font-size:19px;margin-top:6px;line-height:1.1}
-.logo-area h2 span{color:#FF5A00;font-size:12px;letter-spacing:1px}
-.logo-area p{color:#0A1931;font-size:11px;font-weight:bold}
-.sidebar a{display:block;padding:13px 20px;color:#dbeafe;text-decoration:none;font-size:14px;cursor:pointer;text-align:left}
-.sidebar a.active,.sidebar a:hover{background:#FF5A00;color:#fff;border-left:4px solid #fff}
-.main{flex:1;margin-left:235px;padding:20px;width:100%}
-.topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:14px 18px;border-radius:12px;margin-bottom:18px;box-shadow:0 1px 5px rgba(0,0,0,.08);border-top:4px solid #FF5A00}
-.topbar b{font-size:17px;color:#0A1931}
-.btn{background:#FF5A00;color:#fff;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
-.card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.06);border-left:5px solid #FF5A00}
-.card small{color:#64748b}
-.card h3{margin-top:6px;font-size:22px;color:#0A1931}
-.card.green h3{color:#16a34a}.card.red h3{color:#dc2626}
-.box{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 5px rgba(0,0,0,.06);margin-bottom:16px}
-.box h3{margin-bottom:12px;color:#0A1931}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:11px 8px;text-align:left;border-bottom:1px solid #e2e8f0}
-.badge{padding:4px 9px;border-radius:20px;font-size:12px;font-weight:bold}
-.pago{background:#dcfce7;color:#166534}.pendente{background:#fef9c3;color:#854d0e}.vencido{background:#fee2e2;color:#991b1b}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body{background:#f1f5f9;display:flex}
+.sidebar{width:230px;background:#0f172a;color:white;min-height:100vh;padding:20px;position:fixed}
+.sidebar img{width:90px;height:90px;object-fit:contain;background:white;border-radius:50%;padding:5px;display:block;margin:0 auto}
+.sidebar h2{text-align:center;font-size:18px;margin:10px 0 2px}
+.sidebar p{text-align:center;font-size:11px;color:#94a3b8;margin-bottom:20px}
+.sidebar button{display:block;width:100%;padding:12px;text-align:left;background:transparent;border:0;color:white;cursor:pointer;border-radius:8px;margin-bottom:5px;font-size:14px}
+.sidebar button.active,.sidebar button:hover{background:#1e40af}
+.main{margin-left:230px;flex:1;padding:20px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card small{color:#64748b}.card h3{font-size:22px;margin-top:5px}
+.box{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:20px}
+input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #cbd5e1;border-radius:8px}
+.btn{background:#1e40af;color:white;border:0;padding:12px;border-radius:8px;cursor:pointer;width:100%;font-weight:bold}
+.btn-green{background:#16a34a}.btn-red{background:#dc2626}.btn-gray{background:#64748b}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px;text-align:left;border-bottom:1px solid #e2e8f0}
+.badge{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.pago{background:#dcfce7;color:#166534}.pendente{background:#fef9c3;color:#854d0e}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.plan{border:2px solid #e2e8f0;border-radius:12px;padding:15px}
+.plan h4{margin-bottom:5px}.plan label{font-size:12px;color:#64748b}
 .hidden{display:none}
-@media(max-width:768px){.sidebar{width:100%;height:auto;position:relative}body{flex-direction:column}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.plan-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+
 <div class="sidebar">
-<div class="logo-area">
-<img src="logo-afoncing.png?v=2" alt="AFOCING">
-<h2>AFOCING<span><br>CONNECTIVITY ANGOLA</span></h2>
-<p>EXPORT • IMPORT</p>
+<img src="logo-afoncing.png" alt="AFOCING">
+<h2>AFOCING</h2>
+<p>CONNECTIVITY ANGOLA</p>
+<button class="active" onclick="show('dash',this)">📊 Dashboard</button>
+<button onclick="show('clientes',this)">👥 Clientes</button>
+<button onclick="show('planos',this)">⚙️ Gerir Planos</button>
+<button onclick="show('novo',this)">➕ Novo Cliente</button>
 </div>
-<a onclick="show('dashboard',this)" class="active">📊 Dashboard</a>
-<a onclick="show('pagamentos',this)">💰 Pagamentos</a>
-<a onclick="show('clientes',this)">👥 Clientes</a>
-<a onclick="show('planos',this)">📦 Planos</a>
-<a onclick="show('funcionarios',this)">🧑‍💼 Funcionários</a>
-<a href="index.html" style="margin-top:20px;color:#fca5a5">🚪 Sair</a>
-</div>
+
 <div class="main">
-<div class="topbar"><b id="titulo">Dashboard</b><button class="btn" onclick="document.getElementById('formCliente').scrollIntoView()">+ Novo Cliente</button></div>
-<div id="dashboard">
+<div class="top"><h1>Painel Admin</h1><span>👤 Admin</span></div>
+
+<!-- DASHBOARD -->
+<div id="dash">
 <div class="cards">
-<div class="card green"><small>Total Recebido</small><h3 id="totalRecebido">0 Kz</h3></div>
-<div class="card red"><small>Pendente</small><h3 id="totalPendente">0 Kz</h3></div>
-<div class="card"><small>Clientes Ativos</small><h3 id="totalClientes">0</h3></div>
-<div class="card"><small>Planos</small><h3>3</h3></div>
+<div class="card"><small>Total Recebido</small><h3 id="totalRecebido">0 Kz</h3></div>
+<div class="card"><small>Pendente</small><h3 id="totalPendente">0 Kz</h3></div>
+<div class="card"><small>Total Clientes</small><h3 id="totalClientes">0</h3></div>
+<div class="card"><small>Clientes Ativos</small><h3 id="totalAtivos">0</h3></div>
 </div>
-<div class="box"><h3>Últimos Pagamentos</h3><div id="ultimosPagamentos"></div></div>
+<div class="box"><h3>Clientes Recentes</h3><div id="listaDash"></div></div>
 </div>
-<div id="pagamentos" class="hidden">
-<div class="box"><h3>Registar Pagamento</h3>
-<div class="row"><input id="pagCliente" placeholder="Nome do cliente"><input id="pagValor" type="number" placeholder="Valor em Kz"></div>
-<div class="row"><select id="pagStatus"><option value="pago">Pago</option><option value="pendente">Pendente</option><option value="vencido">Vencido</option></select><input id="pagData" type="date"></div>
-<button class="btn" onclick="addPagamento()">Guardar Pagamento</button></div>
-<div class="box"><h3>Lista de Pagamentos</h3><div id="listaPagamentos"></div></div>
-</div>
+
+<!-- CLIENTES -->
 <div id="clientes" class="hidden">
-<div class="box" id="formCliente"><h3>Novo Cliente</h3>
-<div class="row"><input id="cliNome" placeholder="Nome completo"><input id="cliTelefone" placeholder="Telefone / WhatsApp"></div>
-<div class="row"><input id="cliBairro" placeholder="Bairro / Localização"><select id="cliPlano"><option>Básico - 15.000 Kz</option><option>Intermediário - 25.000 Kz</option><option>Premium - 45.000 Kz</option></select></div>
-<button class="btn" onclick="addCliente()">Guardar Cliente</button></div>
-<div class="box"><h3>Clientes</h3><div id="listaClientes"></div></div>
+<div class="box"><h3>Lista de Clientes</h3><input id="pesquisa" placeholder="🔍 Pesquisar cliente..." oninput="render()"><div id="listaClientes"></div></div>
 </div>
+
+<!-- PLANOS - NOVO -->
 <div id="planos" class="hidden">
-<div class="box"><h3>Planos AFOCING</h3>
-<table><tr><th>Plano</th><th>Velocidade</th><th>Preço</th></tr>
-<tr><td>Básico</td><td>10 Mbps</td><td>15.000 Kz / mês</td></tr>
-<tr><td>Intermediário</td><td>25 Mbps</td><td>25.000 Kz / mês</td></tr>
-<tr><td>Premium</td><td>50 Mbps</td><td>45.000 Kz / mês</td></tr>
-</table></div>
+<div class="box"><h3>⚙️ Gerir Planos - Muda aqui, muda no site dos clientes</h3>
+<p style="font-size:13px;color:#64748b;margin:8px 0">Altera o nome, preço e velocidade. Carrega em Guardar e o site atualiza sozinho.</p>
+<div class="plan-grid" id="planosEdit"></div>
+<button class="btn btn-green" style="margin-top:15px" onclick="guardarPlanos()">💾 Guardar Planos</button>
 </div>
-<div id="funcionarios" class="hidden">
-<div class="box"><h3>Novo Funcionário</h3>
-<div class="row"><input id="funNome" placeholder="Nome"><input id="funCargo" placeholder="Cargo"></div>
-<button class="btn" onclick="addFuncionario()">Guardar Funcionário</button></div>
-<div class="box"><h3>Funcionários</h3><div id="listaFuncionarios"></div></div>
+<div class="box"><h3>Pré-visualização - Como o cliente vai ver</h3><div id="previewPlanos"></div></div>
+</div>
+
+<!-- NOVO CLIENTE -->
+<div id="novo" class="hidden">
+<div class="box"><h3>➕ Adicionar Cliente</h3>
+<input id="nome" placeholder="Nome do cliente">
+<input id="telefone" placeholder="Telefone / WhatsApp">
+<select id="planoSelect"></select>
+<select id="status"><option value="Pago">Pago</option><option value="Pendente">Pendente</option></select>
+<button class="btn" onclick="addCliente()">Guardar Cliente</button>
 </div>
 </div>
+
+</div>
+
 <script>
-let pagamentos = JSON.parse(localStorage.getItem('afocing_pag')||'[{"cliente":"Maria Fernandes","valor":25000,"status":"pago","data":"2026-12-01"},{"cliente":"João Cabinda","valor":15000,"status":"pendente","data":"2026-12-01"}]');
-let clientes = JSON.parse(localStorage.getItem('afocing_cli')||'[{"nome":"Maria Fernandes","telefone":"923 000 000","bairro":"Cabinda","plano":"Intermediário - 25.000 Kz"}]');
-let funcionarios = JSON.parse(localStorage.getItem('afocing_fun')||'[{"nome":"Silva Bento","cargo":"Admin"}]');
-function save(){localStorage.setItem('afocing_pag',JSON.stringify(pagamentos));localStorage.setItem('afocing_cli',JSON.stringify(clientes));localStorage.setItem('afocing_fun',JSON.stringify(funcionarios));render();}
-function show(id,el){document.querySelectorAll('.main > div:not(.topbar)').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));if(el)el.classList.add('active');document.getElementById('titulo').innerText=el?el.innerText:'Dashboard';}
-function fmt(v){return v.toLocaleString('pt-AO')+' Kz'}
-function render(){
-let rec=pagamentos.filter(p=>p.status=='pago').reduce((s,p)=>s+Number(p.valor),0);
-let pen=pagamentos.filter(p=>p.status!='pago').reduce((s,p)=>s+Number(p.valor),0);
-document.getElementById('totalRecebido').innerText=fmt(rec);
-document.getElementById('totalPendente').innerText=fmt(pen);
-document.getElementById('totalClientes').innerText=clientes.length;
-document.getElementById('listaPagamentos').innerHTML='<table><tr><th>Cliente</th><th>Valor</th><th>Status</th><th>Data</th></tr>'+pagamentos.map(p=>`<tr><td>${p.cliente}</td><td>${fmt(Number(p.valor))}</td><td><span class="badge ${p.status}">${p.status}</span></td><td>${p.data}</td></tr>`).join('')+'</table>';
-document.getElementById('ultimosPagamentos').innerHTML=document.getElementById('listaPagamentos').innerHTML;
-document.getElementById('listaClientes').innerHTML='<table><tr><th>Nome</th><th>Telefone</th><th>Bairro</th><th>Plano</th></tr>'+clientes.map(c=>`<tr><td>${c.nome}</td><td>${c.telefone}</td><td>${c.bairro}</td><td>${c.plano}</td></tr>`).join('')+'</table>';
-document.getElementById('listaFuncionarios').innerHTML='<table><tr><th>Nome</th><th>Cargo</th></tr>'+funcionarios.map(f=>`<tr><td>${f.nome}</td><td>${f.cargo}</td></tr>`).join('')+'</table>';
+// PLANOS PADRÃO
+let planosDefault=[
+{nome:"Básico",preco:15000,velocidade:"10 Mbps",desc:"Para casa, WhatsApp e Facebook"},
+{nome:"Família",preco:25000,velocidade:"25 Mbps",desc:"Para família, YouTube e aulas online"},
+{nome:"Premium",preco:45000,velocidade:"50 Mbps",desc:"Para empresas e streaming 4K"}
+];
+let planos=JSON.parse(localStorage.getItem('afocing_planos'))||planosDefault;
+let clientes=JSON.parse(localStorage.getItem('afocing_clientes'))||[
+{nome:"Maria João",telefone:"923 000 000",plano:"Família",preco:25000,status:"Pago"},
+{nome:"Pedro Cabinda",telefone:"924 111 111",plano:"Básico",preco:15000,status:"Pendente"}
+];
+
+function show(id,btn){
+document.querySelectorAll('.main > div').forEach(d=>d.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
 }
-function addPagamento(){let c=document.getElementById('pagCliente').value,v=document.getElementById('pagValor').value,s=document.getElementById('pagStatus').value,d=document.getElementById('pagData').value||new Date().toISOString().slice(0,10);if(!c||!v)return alert('Preenche nome e valor');pagamentos.unshift({cliente:c,valor:v,status:s,data:d});save();alert('Pagamento guardado!');}
-function addCliente(){let n=document.getElementById('cliNome').value,t=document.getElementById('cliTelefone').value,b=document.getElementById('cliBairro').value,p=document.getElementById('cliPlano').value;if(!n)return alert('Preenche o nome');clientes.unshift({nome:n,telefone:t,bairro:b,plano:p});save();alert('Cliente guardado!');}
-function addFuncionario(){let n=document.getElementById('funNome').value,c=document.getElementById('funCargo').value;if(!n)return alert('Preenche o nome');funcionarios.unshift({nome:n,cargo:c});save();alert('Funcionário guardado!');}
+function fmt(v){return v.toLocaleString('pt-AO')+' Kz'}
+function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));render();}
+function render(){
+let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
+let lista=clientes.filter(c=>c.nome.toLowerCase().includes(filtro));
+let html='<table><tr><th>Nome</th><th>Plano</th><th>Valor</th><th>Status</th><th>Ação</th></tr>';
+lista.forEach((c,i)=>{
+let idx=clientes.indexOf(c);
+html+=`<tr><td><b>${c.nome}</b><br><small>${c.telefone}</small></td><td>${c.plano}</td><td>${fmt(c.preco)}</td><td><span class="badge ${c.status=='Pago'?'pago':'pendente'}">${c.status}</span></td><td><button onclick="mudarStatus(${idx})">🔄</button> <button onclick="apagar(${idx})">🗑️</button></td></tr>`;
+});
+html+='</table>';
+document.getElementById('listaClientes').innerHTML=html;
+document.getElementById('listaDash').innerHTML=html;
+let recebido=clientes.filter(c=>c.status=='Pago').reduce((s,c)=>s+c.preco,0);
+let pendente=clientes.filter(c=>c.status=='Pendente').reduce((s,c)=>s+c.preco,0);
+document.getElementById('totalRecebido').innerText=fmt(recebido);
+document.getElementById('totalPendente').innerText=fmt(pendente);
+document.getElementById('totalClientes').innerText=clientes.length;
+document.getElementById('totalAtivos').innerText=clientes.filter(c=>c.status=='Pago').length;
+// Select de planos
+document.getElementById('planoSelect').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade}</option>`).join('');
+// Edição de planos
+document.getElementById('planosEdit').innerHTML=planos.map((p,i)=>`
+<div class="plan">
+<label>Nome do Plano ${i+1}</label><input id="p-nome-${i}" value="${p.nome}">
+<label>Preço (Kz)</label><input id="p-preco-${i}" type="number" value="${p.preco}">
+<label>Velocidade</label><input id="p-vel-${i}" value="${p.velocidade}">
+<label>Descrição</label><input id="p-desc-${i}" value="${p.desc}">
+</div>`).join('');
+document.getElementById('previewPlanos').innerHTML=planos.map(p=>`<p><b>${p.nome}</b> - ${fmt(p.preco)} - ${p.velocidade} <br><small>${p.desc}</small></p><hr>`).join('');
+}
+function addCliente(){
+let nome=document.getElementById('nome').value;
+let telefone=document.getElementById('telefone').value;
+let [plano,preco]=document.getElementById('planoSelect').value.split('|');
+let status=document.getElementById('status').value;
+if(!nome) return alert('Escreve o nome');
+clientes.push({nome,telefone,plano,preco:Number(preco),status});
+save(); alert('Cliente guardado!'); show('clientes',document.querySelectorAll('.sidebar button')[1]);
+document.getElementById('nome').value='';document.getElementById('telefone').value='';
+}
+function mudarStatus(i){clientes[i].status=clientes[i].status=='Pago'?'Pendente':'Pago';save();}
+function apagar(i){if(confirm('Apagar este cliente?')){clientes.splice(i,1);save();}}
+function guardarPlanos(){
+planos=planos.map((p,i)=>({
+nome:document.getElementById('p-nome-'+i).value,
+preco:Number(document.getElementById('p-preco-'+i).value),
+velocidade:document.getElementById('p-vel-'+i).value,
+desc:document.getElementById('p-desc-'+i).value
+}));
+save(); alert('✅ Planos atualizados! O site dos clientes já vai mostrar os novos preços.');
+}
 render();
 </script>
 </body>
