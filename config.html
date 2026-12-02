@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Configurações</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;height:100vh;position:sticky;top:0}
+.sidebar .logo{text-align:center;padding:0 15px 15px}
+.sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
+.sidebar .logo h2{font-size:18px;margin-top:5px}
+.sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
+.menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
+.menu a.ativo,.menu a:hover{background:#ff6d00}
+.main{flex:1;padding:18px;overflow-y:auto;height:100vh}
+.top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{color:#1a237e;font-size:19px}
+.top p{font-size:12px;color:#555}
+.card{background:white;border-radius:14px;padding:22px;margin-top:14px}
+.card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
+.card p{font-size:13px;color:#555;margin:4px 0}
+label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:12px;margin-bottom:4px}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:14px;font-family:'Poppins',sans-serif;outline:none}
+input:focus{border-color:#1a237e}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:12px}
+.btn-laranja{background:#ff6d00}
+.btn-vermelho{background:#dc2626}
+.btn-cinza{background:#64748b}
+.badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.boxes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.box{background:white;border-radius:14px;padding:18px;text-align:center}
+.box b{font-size:28px;color:#1a237e}
+.box p{font-size:12px;font-weight:700;color:#555}
+.msg{padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:12px;display:none;text-align:center}
+.msg.sucesso{background:#dcfce7;color:#166534;display:block}
+.msg.erro{background:#fee2e2;color:#991b1b;display:block}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.boxes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
+
+<div class="sidebar">
+<div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
+<div class="menu">
+<a href="dashboard.html">📊 <span>Dashboard</span></a>
+<a href="clientes.html">👥 <span>Clientes</span></a>
+<a href="contratos.html">📄 <span>Contratos</span></a>
+<a href="planos.html">📦 <span>Planos</span></a>
+<a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
+<a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
+<a href="funcionarios.html">👤 <span>Funcionários</span></a>
+<a href="config.html" class="ativo">⚙️ <span>Configurações</span></a>
+<a href="#" onclick="sair()">🚪 <span>Sair</span></a>
+</div>
+</div>
+
+<div class="main">
+<div class="top"><div><h1>⚙️ Configurações - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
+
+<div class="boxes">
+<div class="box"><b id="totalClientes">0</b><p>CLIENTES</p></div>
+<div class="box"><b id="totalContratos">0</b><p>CONTRATOS</p></div>
+<div class="box"><b id="totalFunc">0</b><p>FUNCIONÁRIOS</p></div>
+</div>
+
+<div class="card">
+<h3>👤 Minha Conta</h3>
+<p>Email do Dono: <b id="emailDono"></b></p>
+<p>Empresa: <b>AFOCING - Connectivity Angola</b></p>
+<p>Local: <b>Cabinda, Angola</b></p>
+<p>Estado da Base de Dados: <b id="statusDB" style="color:#16a34a">● Ligado</b></p>
+</div>
+
+<div class="card">
+<h3>🔑 Mudar Senha do Painel</h3>
+<label>Senha Atual</label>
+<input id="senhaAtual" type="password" placeholder="Senha atual">
+<label>Nova Senha</label>
+<input id="novaSenha" type="password" placeholder="Nova senha - mínimo 4 caracteres">
+<div id="msg" class="msg"></div>
+<button class="btn btn-laranja" onclick="mudarSenha()">🔑 MUDAR SENHA</button>
+</div>
+
+<div class="card">
+<h3>⚠️ Zona de Perigo</h3>
+<p style="font-size:13px">Sair do painel e voltar para o login.</p>
+<button class="btn btn-vermelho" onclick="sair()">🚪 SAIR DO PAINEL</button>
+<button class="btn btn-cinza" onclick="window.location.href='dashboard.html'">⬅️ VOLTAR AO DASHBOARD</button>
+</div>
+</div>
+
+<script>
+// ==== SUPABASE AFOCING ====
+const SUPABASE_URL = "https://dcbaqqncoeowyqikftl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ======================================================
+
+let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+document.getElementById('emailTop').innerText = email;
+document.getElementById('emailDono').innerText = email;
+
+function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+
+async function carregar(){
+  try{
+    let cli = await supabaseClient.from('clientes').select('id');
+    let con = await supabaseClient.from('contratos').select('id');
+    let fun = await supabaseClient.from('funcionarios').select('id');
+    document.getElementById('totalClientes').innerText = cli.data ? cli.data.length : 0;
+    document.getElementById('totalContratos').innerText = con.data ? con.data.length : 0;
+    document.getElementById('totalFunc').innerText = fun.data ? fun.data.length : 0;
+    document.getElementById('statusDB').innerText = '● Ligado';
+    document.getElementById('statusDB').style.color = '#16a34a';
+  }catch(e){
+    document.getElementById('statusDB').innerText = '● Erro de Ligação';
+    document.getElementById('statusDB').style.color = '#dc2626';
+  }
+}
+carregar();
+
+function mudarSenha(){
+  let atual = document.getElementById('senhaAtual').value;
+  let nova = document.getElementById('novaSenha').value;
+  let msg = document.getElementById('msg');
+  let senhaGuardada = localStorage.getItem('afocing_senha') || '1234';
+
+  if(!atual || !nova){
+    msg.className = 'msg erro'; msg.innerText = '⚠️ Preenche os dois campos!'; return;
+  }
+  if(atual !== senhaGuardada){
+    msg.className = 'msg erro'; msg.innerText = '❌ Senha atual errada!'; return;
+  }
+  if(nova.length < 4){
+    msg.className = 'msg erro'; msg.innerText = '⚠️ Nova senha tem de ter no mínimo 4 caracteres!'; return;
+  }
+  localStorage.setItem('afocing_senha', nova);
+  msg.className = 'msg sucesso'; msg.innerText = '✅ Senha mudada com sucesso!';
+  document.getElementById('senhaAtual').value = '';
+  document.getElementById('novaSenha').value = '';
+}
+</script>
+</body>
+</html>
