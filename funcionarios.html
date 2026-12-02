@@ -65,9 +65,11 @@ input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;fo
 </div>
 </div>
 <script>
-const SUPABASE_URL = "https://dcbaqqncoeowyqikftl.supabase.co";
+// ==== SUPABASE AFOCING VIA PROXY ====
+const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
 const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ======================================================
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
