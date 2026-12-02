@@ -1,39 +1,77 @@
-<!-- TROCA OPCIONAL - FICA ESCONDIDA -->
-<div style="margin:15px 0;text-align:center">
-  <button onclick="document.getElementById('caixaTrocaDono').style.display = document.getElementById('caixaTrocaDono').style.display==='none' ? 'block' : 'none'" style="background:#ff6d00;color:white;border:0;padding:12px 18px;border-radius:10px;font-weight:800;cursor:pointer">⚙️ TROCAR EMAIL / SENHA (SÓ SE QUISERES)</button>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Painel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+body{background:#eef2ff;padding:15px}
+.top{background:#1a237e;color:white;padding:18px;border-radius:15px;text-align:center}
+.top h1{font-size:22px}
+.top p{font-size:13px;opacity:.9}
+.card{background:white;border-radius:15px;padding:16px;margin-top:12px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.card h2{color:#1a237e;font-size:17px;margin-bottom:8px}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;margin-top:8px;cursor:pointer}
+.btn-laranja{background:#ff6d00}
+.btn-cinza{background:#6b7280}
+input{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600}
+</style>
+</head>
+<body>
+<script>
+// Se não estiver logado, volta para o login
+if(localStorage.getItem('afocing_logado')!=='sim'){ window.location.href='login-admin.html'; }
+</script>
 
-  <div id="caixaTrocaDono" style="display:none;background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:15px;margin-top:10px;text-align:left">
-    <p style="color:#1a237e;font-weight:800;font-size:16px;margin-bottom:10px">⚙️ Trocar meu Email e Senha (Dono)</p>
-    
-    <label style="font-size:13px;font-weight:700">Novo Email do Dono:</label>
-    <input id="novoEmailDono" type="email" placeholder="Novo email" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
-    
-    <label style="font-size:13px;font-weight:700">Nova Senha:</label>
-    <input id="novaSenhaDono" type="password" placeholder="Nova senha" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
-    
-    <label style="font-size:13px;font-weight:700">Confirmar Nova Senha:</label>
-    <input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
-    
-    <button onclick="salvarEmailSenhaDono()" style="width:100%;background:#ff6d00;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer">💾 GUARDAR NOVO EMAIL / SENHA</button>
-    <p id="msgTrocaDono" style="font-size:13px;font-weight:700;margin-top:10px;text-align:center"></p>
-  </div>
+<div class="top">
+<h1>📊 Painel do Dono 👑</h1>
+<p>Logado como: <span id="emailLogado"></span></p>
+</div>
+
+<div class="card">
+<h2>⚙️ Troca de acesso - OPCIONAL</h2>
+<p style="font-size:13px">Só clica aqui se QUISERES trocar. Se não quiseres, ignora.</p>
+<button class="btn btn-laranja" onclick="document.getElementById('caixaTroca').style.display=document.getElementById('caixaTroca').style.display==='none'?'block':'none'">⚙️ TROCAR EMAIL / SENHA (SÓ SE QUISERES)</button>
+<div id="caixaTroca" style="display:none;margin-top:10px">
+<input id="novoEmailDono" type="email" placeholder="Novo email do dono">
+<input id="novaSenhaDono" type="password" placeholder="Nova senha">
+<input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha">
+<button class="btn btn-laranja" onclick="salvarTroca()">💾 GUARDAR NOVO EMAIL / SENHA</button>
+<p id="msgTroca" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p>
+</div>
+</div>
+
+<div class="card">
+<h2>📦 Gestão AFOCING</h2>
+<p style="font-size:14px">Aqui fica o teu painel normal.</p>
+<button class="btn" onclick="window.location.href='index.html'">🏠 VER SITE PRINCIPAL</button>
+<button class="btn" onclick="window.location.href='funcionarios.html'">👥 VER FUNCIONÁRIOS</button>
+<button class="btn" onclick="window.location.href='index.html'">📦 VER PRODUTOS</button>
+</div>
+
+<div class="card">
+<h2>🚪 Sair</h2>
+<button class="btn btn-cinza" onclick="sair()">Sair do Painel</button>
 </div>
 
 <script>
-function salvarEmailSenhaDono(){
-  let novoEmail = document.getElementById('novoEmailDono').value.trim().toLowerCase();
-  let novaSenha = document.getElementById('novaSenhaDono').value.trim();
-  let confirma = document.getElementById('confirmaSenhaDono').value.trim();
-  let msg = document.getElementById('msgTrocaDono');
-  if(!novoEmail || !novoEmail.includes('@')){ msg.style.color='red'; msg.innerText='❌ Escreve um email válido!'; return; }
-  if(novaSenha.length < 4){ msg.style.color='red'; msg.innerText='❌ A senha tem de ter no mínimo 4 letras!'; return; }
-  if(novaSenha !== confirma){ msg.style.color='red'; msg.innerText='❌ As senhas não são iguais!'; return; }
-  localStorage.setItem('afocing_email_dono', novoEmail);
-  localStorage.setItem('afocing_senha_dono', novaSenha);
-  msg.style.color='green';
-  msg.innerText='✅ Guardado! Próximo login usa: ' + novoEmail + ' / ' + novaSenha;
-  document.getElementById('novaSenhaDono').value='';
-  document.getElementById('confirmaSenhaDono').value='';
+document.getElementById('emailLogado').innerText = localStorage.getItem('afocing_user') || localStorage.getItem('afocing_email_dono') || 'silvabento145@gmail.com';
+function salvarTroca(){
+  let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();
+  let s=document.getElementById('novaSenhaDono').value.trim();
+  let c=document.getElementById('confirmaSenhaDono').value.trim();
+  let m=document.getElementById('msgTroca');
+  if(!e||!e.includes('@')){m.style.color='red';m.innerText='❌ Email inválido';return;}
+  if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta';return;}
+  if(s!==c){m.style.color='red';m.innerText='❌ Senhas diferentes';return;}
+  localStorage.setItem('afocing_email_dono',e);
+  localStorage.setItem('afocing_senha_dono',s);
+  localStorage.setItem('afocing_user',e);
+  m.style.color='green';m.innerText='✅ Guardado! Próximo login: '+e;
 }
+function sair(){localStorage.removeItem('afocing_logado');window.location.href='login-admin.html';}
 </script>
-<!-- FIM - TROCA OPCIONAL -->
+</body>
+</html>
