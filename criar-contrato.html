@@ -29,13 +29,38 @@ input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;fo
 input:focus,select:focus{border-color:#1a237e}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:14px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:18px;font-size:14px}
 .btn-laranja{background:#ff6d00}
+.btn-verde{background:#16a34a}
 .btn-cinza{background:#64748b}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 .msg{padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:12px;display:none;text-align:center}
 .msg.sucesso{background:#dcfce7;color:#166534;display:block}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.duas{grid-template-columns:1fr}}
+.aviso{background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:12px;font-size:13px;margin-top:12px;display:none}
+.aviso b{color:#1a237e}
+/* FOLHA */
+.folha-wrap{display:none;margin-top:14px}
+.folha{background:white;max-width:780px;margin:0 auto;padding:40px 45px;border:1px solid #ddd;box-shadow:0 10px 30px rgba(0,0,0,.15);color:#111;font-family:Arial,sans-serif}
+.folha-top{text-align:center;border-bottom:3px solid #1a237e;padding-bottom:12px;margin-bottom:18px}
+.folha-top h1{font-size:26px;color:#1a237e;letter-spacing:2px}
+.folha-top p{font-size:11px;color:#ff6d00;font-weight:800;letter-spacing:1px}
+.folha h2{text-align:center;font-size:18px;margin:10px 0 20px;text-decoration:underline}
+.folha p{font-size:14px;line-height:1.8;margin-bottom:10px;text-align:justify}
+.folha .linha{border-bottom:1px solid #999;padding:2px 4px;font-weight:700}
+.folha table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+.folha table td{border:1px solid #999;padding:10px}
+.folha table td:first-child{background:#f1f5f9;font-weight:700;width:35%}
+.folha .assinaturas{display:flex;justify-content:space-between;margin-top:50px;text-align:center;font-size:13px}
+.folha .assinaturas div{width:45%;border-top:1px solid #000;padding-top:6px}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.duas{grid-template-columns:1fr}.folha{padding:20px}}
+@media print{
+  body{background:white;display:block;height:auto;overflow:visible}
+  .sidebar,.top,.card:not(#cardFolha),.no-print{display:none!important}
+  .main{padding:0;overflow:visible;height:auto}
+  .folha-wrap{display:block!important;margin:0}
+  .folha{box-shadow:none;border:none;max-width:none;padding:0}
+  #cardFolha{margin:0;padding:0}
+}
 </style>
 </head>
 <body>
@@ -56,16 +81,19 @@ input:focus,select:focus{border-color:#1a237e}
 </div>
 <div class="main">
 <div class="top"><div><h1>📝 Criar Contrato - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
+
 <div class="card">
 <h3>📄 Dados do Contrato</h3>
+<div id="avisoCliente" class="aviso"></div>
 <div class="duas">
 <div><label>Nº da Ficha *</label><input id="ficha" placeholder="Ex: 001"></div>
 <div><label>Nome do Cliente *</label><input id="cliente" placeholder="Ex: João Silva" list="listaClientesNomes"><datalist id="listaClientesNomes"></datalist></div>
 </div>
 <div class="duas">
 <div><label>Nº do BI *</label><input id="bi" placeholder="Ex: 001234567LA045"></div>
-<div><label>Morador / Bairro *</label><input id="morador" placeholder="Ex: Cabinda - Deolinda Rodrigues"></div>
+<div><label>Telefone</label><input id="telefone" placeholder="Ex: 923 000 000"></div>
 </div>
+<div><label>Morador / Bairro *</label><input id="morador" placeholder="Ex: Cabinda - Deolinda Rodrigues"></div>
 <label>Serviço / Plano *</label>
 <select id="servico">
 <option value="">-- Escolhe o Plano --</option>
@@ -76,15 +104,28 @@ input:focus,select:focus{border-color:#1a237e}
 </select>
 <div class="duas">
 <div><label>Valor (Kz) *</label><input id="valor" placeholder="Ex: 25000" type="number"></div>
+<div><label>Entrada / 1º Pagamento (Kz)</label><input id="entrada" placeholder="Ex: 25000" type="number"></div>
+</div>
+<div class="duas">
+<div><label>Data do Contrato</label><input id="dataContrato" type="date"></div>
 <div><label>Estado</label><select id="estado"><option value="Ativo">✅ Ativo</option><option value="Pendente">⏳ Pendente</option><option value="Cancelado">❌ Cancelado</option></select></div>
 </div>
 <div id="msg" class="msg"></div>
-<button class="btn btn-laranja" onclick="salvar()" id="btnSalvar">✅ CRIAR CONTRATO</button>
+<button class="btn btn-laranja" onclick="gerarFolha()">👁️ GERAR PRÉ-VISUALIZAÇÃO</button>
+<button class="btn" onclick="salvar()" id="btnSalvar">✅ CRIAR CONTRATO / GUARDAR</button>
 <button class="btn btn-cinza" onclick="window.location.href='contratos.html'">📄 VER TODOS OS CONTRATOS</button>
 </div>
+
+<!-- FOLHA -->
+<div class="card folha-wrap" id="cardFolha">
+<h3 class="no-print">📄 Pré-visualização - Como vai sair na impressão</h3>
+<div class="folha" id="folha"></div>
+<button class="btn btn-verde no-print" onclick="window.print()">🖨️ IMPRIMIR FOLHA</button>
+<button class="btn btn-cinza no-print" onclick="document.getElementById('cardFolha').style.display='none'">❌ FECHAR PRÉ-VISUALIZAÇÃO</button>
+</div>
+
 </div>
 <script>
-// ==== FIREBASE AFOCING2 ====
 const firebaseConfig = {
   apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
   authDomain: "afocing2.firebaseapp.com",
@@ -95,12 +136,28 @@ const firebaseConfig = {
   measurementId: "G-4S8V176MJ1"
 };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
 const db = firebase.firestore();
-// ======================================================
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
+
+// DATA DE HOJE
+document.getElementById('dataContrato').valueAsDate = new Date();
+
+// 1. VEM DE CLIENTES -> PREENCHE SOZINHO
+let clienteVindo = null;
+try{ clienteVindo = JSON.parse(localStorage.getItem('afocing_cliente_contrato')||'null'); }catch(e){}
+if(clienteVindo){
+  document.getElementById('cliente').value = clienteVindo.nome || '';
+  document.getElementById('bi').value = clienteVindo.bi || '';
+  document.getElementById('telefone').value = clienteVindo.tel || clienteVindo.telefone || '';
+  document.getElementById('morador').value = clienteVindo.morador || clienteVindo.endereco || '';
+  let av = document.getElementById('avisoCliente');
+  av.style.display='block';
+  av.innerHTML = '✅ Cliente carregado de <b>Clientes</b>: <b>'+(clienteVindo.nome||'')+'</b> - só preenche o que falta (Ficha, Plano, Valor).';
+}
+
+// PLANO VINDO DE OUTRA PÁGINA
 let planoEscolhido = localStorage.getItem('afocing_plano_escolhido') || new URLSearchParams(window.location.search).get('plano');
 if(planoEscolhido){
   let sel = document.getElementById('servico');
@@ -109,6 +166,7 @@ if(planoEscolhido){
   if(planoEscolhido.includes('25000') || planoEscolhido.includes('25.000')) document.getElementById('valor').value = '25000';
   if(planoEscolhido.includes('50000') || planoEscolhido.includes('50.000')) document.getElementById('valor').value = '50000';
 }
+
 let listaClientesData = [];
 async function carregarClientes(){
   try{
@@ -117,7 +175,7 @@ async function carregarClientes(){
     document.getElementById('listaClientesNomes').innerHTML = listaClientesData.map(c=>'<option value="'+(c.nome||'')+'">').join('');
     document.getElementById('cliente').addEventListener('change', ()=>{
       let achado = listaClientesData.find(c=>c.nome === document.getElementById('cliente').value);
-      if(achado){ document.getElementById('bi').value = achado.bi || ''; document.getElementById('morador').value = achado.endereco || achado.morador || ''; }
+      if(achado){ document.getElementById('bi').value = achado.bi || ''; document.getElementById('morador').value = achado.endereco || achado.morador || ''; document.getElementById('telefone').value = achado.tel || achado.telefone || ''; }
     });
   }catch(e){}
 }
@@ -128,6 +186,60 @@ document.getElementById('servico').addEventListener('change', ()=>{
   if(v.includes('25.000')) document.getElementById('valor').value = '25000';
   if(v.includes('50.000')) document.getElementById('valor').value = '50000';
 });
+
+function formatarKz(v){ return Number(v||0).toLocaleString('pt-AO') + ' Kz'; }
+function formatarData(v){
+  if(!v) return new Date().toLocaleDateString('pt-PT');
+  let d = new Date(v+'T12:00:00');
+  return d.toLocaleDateString('pt-PT',{day:'2-digit',month:'long',year:'numeric'});
+}
+
+// 2. GERAR FOLHA
+function gerarFolha(){
+  let ficha = document.getElementById('ficha').value.trim();
+  let cliente = document.getElementById('cliente').value.trim();
+  let bi = document.getElementById('bi').value.trim();
+  let telefone = document.getElementById('telefone').value.trim();
+  let morador = document.getElementById('morador').value.trim();
+  let servico = document.getElementById('servico').value;
+  let valor = document.getElementById('valor').value.trim();
+  let entrada = document.getElementById('entrada').value.trim();
+  let data = document.getElementById('dataContrato').value;
+  let estado = document.getElementById('estado').value;
+  let msg = document.getElementById('msg');
+  if(!ficha || !cliente || !bi || !morador || !servico || !valor){ msg.className='msg erro'; msg.innerText='⚠️ Preenche todos os campos antes de gerar!'; return; }
+  msg.className='msg'; msg.style.display='none';
+
+  document.getElementById('folha').innerHTML = `
+    <div class="folha-top"><h1>AFOCING</h1><p>CONNECTIVITY ANGOLA • CABINDA</p></div>
+    <h2>CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h2>
+    <p style="text-align:right"><b>Ficha Nº:</b> ${ficha}</p>
+    <p>Entre a empresa <b>AFOCING - Connectivity Angola</b>, com sede em Cabinda, e o cliente abaixo identificado, é celebrado o presente contrato de prestação de serviços de internet:</p>
+    <table>
+      <tr><td>Nome do Cliente</td><td>${cliente}</td></tr>
+      <tr><td>Nº do BI</td><td>${bi}</td></tr>
+      <tr><td>Telefone</td><td>${telefone||'-'}</td></tr>
+      <tr><td>Morador / Bairro</td><td>${morador}</td></tr>
+      <tr><td>Serviço / Plano</td><td>${servico}</td></tr>
+      <tr><td>Valor Mensal</td><td><b>${formatarKz(valor)}</b></td></tr>
+      <tr><td>Entrada / 1º Pagamento</td><td><b>${entrada?formatarKz(entrada):'-'}</b></td></tr>
+      <tr><td>Estado</td><td>${estado}</td></tr>
+      <tr><td>Data do Contrato</td><td>${formatarData(data)}</td></tr>
+    </table>
+    <p><b>1.</b> A AFOCING compromete-se a prestar o serviço de internet conforme o plano escolhido pelo cliente.</p>
+    <p><b>2.</b> O cliente compromete-se a pagar o valor mensal de <b>${formatarKz(valor)}</b> até ao dia combinado.</p>
+    <p><b>3.</b> Este contrato entra em vigor na data da sua assinatura.</p>
+    <p style="margin-top:16px">Cabinda, ${formatarData(data)}</p>
+    <div class="assinaturas">
+      <div>Pela AFOCING<br><br><br>_________________________<br><small>Assinatura e Carimbo</small></div>
+      <div>O Cliente<br><br><br>_________________________<br><small>${cliente}</small></div>
+    </div>
+  `;
+  document.getElementById('cardFolha').style.display='block';
+  document.getElementById('cardFolha').scrollIntoView({behavior:'smooth'});
+}
+
+// 3. GUARDAR NO FIREBASE
 async function salvar(){
   let ficha = document.getElementById('ficha').value.trim();
   let cliente = document.getElementById('cliente').value.trim();
@@ -135,20 +247,22 @@ async function salvar(){
   let morador = document.getElementById('morador').value.trim();
   let servico = document.getElementById('servico').value;
   let valor = document.getElementById('valor').value.trim();
+  let entrada = document.getElementById('entrada').value.trim();
+  let telefone = document.getElementById('telefone').value.trim();
+  let data = document.getElementById('dataContrato').value;
   let estado = document.getElementById('estado').value;
   let msg = document.getElementById('msg');
-  if(!ficha || !cliente || !bi || !morador || !servico || !valor){ msg.className = 'msg erro'; msg.innerText = '⚠️ Preenche todos os campos!'; return; }
-  document.getElementById('btnSalvar').innerText = 'A CRIAR...';
-  document.getElementById('btnSalvar').disabled = true;
+  if(!ficha || !cliente || !bi || !morador || !servico || !valor){ msg.className='msg erro'; msg.innerText='⚠️ Preenche todos os campos!'; return; }
+  document.getElementById('btnSalvar').innerText='A CRIAR...'; document.getElementById('btnSalvar').disabled=true;
   try{
-    await db.collection('contratos').add({ficha:ficha, cliente:cliente, nome:cliente, bi:bi, morador:morador, endereco:morador, servico:servico, plano:servico, valor:valor, estado:estado, criado: Date.now()});
-    msg.className = 'msg sucesso';
-    msg.innerText = '✅ Contrato criado com sucesso!';
+    await db.collection('contratos').add({ficha:ficha, cliente:cliente, nome:cliente, bi:bi, morador:morador, endereco:morador, telefone:telefone, tel:telefone, servico:servico, plano:servico, valor:valor, entrada:entrada, data:data, estado:estado, criado:Date.now()});
+    msg.className='msg sucesso'; msg.innerText='✅ Contrato criado com sucesso!';
     localStorage.removeItem('afocing_plano_escolhido');
-    setTimeout(()=>{ window.location.href = 'contratos.html'; }, 1200);
+    localStorage.removeItem('afocing_cliente_contrato');
+    setTimeout(()=>{ window.location.href='contratos.html'; },1200);
   }catch(e){
-    msg.className = 'msg erro'; msg.innerText = '❌ Erro: ' + e.message;
-    document.getElementById('btnSalvar').innerText = '✅ CRIAR CONTRATO'; document.getElementById('btnSalvar').disabled = false;
+    msg.className='msg erro'; msg.innerText='❌ Erro: '+e.message;
+    document.getElementById('btnSalvar').innerText='✅ CRIAR CONTRATO / GUARDAR'; document.getElementById('btnSalvar').disabled=false;
   }
 }
 </script>
