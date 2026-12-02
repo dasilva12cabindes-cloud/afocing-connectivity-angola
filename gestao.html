@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Gestão de Clientes</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0}
+.sidebar .logo{text-align:center;padding:0 15px 15px}
+.sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
+.sidebar .logo h2{font-size:18px;margin-top:5px}
+.sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
+.menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
+.menu a.ativo,.menu a:hover{background:#ff6d00}
+.main{flex:1;padding:18px;overflow-y:auto}
+.top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{color:#1a237e;font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.mini{background:white;border-radius:14px;padding:16px;text-align:center}
+.mini b{font-size:26px;display:block}
+.mini span{font-size:12px;color:#555}
+.mini.verde b{color:#16a34a}.mini.laranja b{color:#f97316}.mini.vermelho b{color:#dc2626}.mini.azul b{color:#1a237e}
+.card{background:white;border-radius:14px;padding:20px;margin-top:14px}
+input,select{padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px}
+input{width:100%;margin-bottom:12px}
+.filtros{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filtros button{padding:9px 14px;border:1px solid #ddd;background:#f8fafc;border-radius:20px;font-weight:700;cursor:pointer;font-size:12px}
+.filtros button.ativo{background:#1a237e;color:white}
+.cliente{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.cliente.vencido{border-left:5px solid #dc2626;background:#fef2f2}
+.cliente.avencer{border-left:5px solid #f97316;background:#fff7ed}
+.cliente.ativo{border-left:5px solid #16a34a}
+.cliente b{color:#1a237e}
+.cliente small{color:#555;display:block;line-height:1.5}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;color:white}
+.bg-verde{background:#16a34a}.bg-laranja{background:#f97316}.bg-vermelho{background:#dc2626}.bg-cinza{background:#64748b}
+.btn{padding:9px 12px;border:0;border-radius:8px;font-weight:800;cursor:pointer;color:white;font-size:12px}
+.btn-renovar{background:#16a34a}
+.btn-wpp{background:#25D366}
+.btn-ver{background:#1a237e}
+.btn-cinza{background:#64748b}
+.barra{height:8px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:6px}
+.barra div{height:100%}
+@media(max-width:800px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.cards{grid-template-columns:1fr 1fr}.cliente{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
+<div class="sidebar">
+<div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
+<div class="menu">
+<a href="dashboard.html">📊 <span>Dashboard</span></a>
+<a href="clientes.html">👥 <span>Clientes</span></a>
+<a href="contratos.html">📄 <span>Contratos</span></a>
+<a href="gestao.html" class="ativo">📅 <span>Gestão / Vencimentos</span></a>
+<a href="planos.html">📦 <span>Planos</span></a>
+<a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
+<a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
+<a href="funcionarios.html">👤 <span>Funcionários</span></a>
+<a href="config.html">⚙️ <span>Configurações</span></a>
+<a href="#" onclick="sair()">🚪 <span>Sair</span></a>
+</div>
+</div>
+<div class="main">
+<div class="top"><div><h1>📅 Gestão - Do Contrato até Vencer</h1><p>Hoje: <b id="hoje"></b> | Vencimento = Data do Contrato + 30 dias</p></div><div class="badge bg-verde">DONO</div></div>
+
+<div class="cards">
+<div class="mini azul"><b id="tTotal">0</b><span>TOTAL CONTRATOS</span></div>
+<div class="mini verde"><b id="tAtivo">0</b><span>✅ ATIVOS</span></div>
+<div class="mini laranja"><b id="tAvencer">0</b><span>⚠️ A VENCER (5 dias)</span></div>
+<div class="mini vermelho"><b id="tVencido">0</b><span>❌ VENCIDOS</span></div>
+</div>
+
+<div class="card">
+<h3>🔍 Pesquisar / Filtrar</h3>
+<input id="pesquisa" placeholder="🔍 Pesquisar por nome, morador, BI..." oninput="mostrar()">
+<div class="filtros">
+<button class="ativo" onclick="setFiltro('todos',this)">TODOS</button>
+<button onclick="setFiltro('ativo',this)">✅ ATIVOS</button>
+<button onclick="setFiltro('avencer',this)">⚠️ A VENCER</button>
+<button onclick="setFiltro('vencido',this)">❌ VENCIDOS</button>
+<button onclick="setFiltro('pago',this)">💰 PAGOS</button>
+<button onclick="setFiltro('pendente',this)">⏳ PENDENTES</button>
+</div>
+<div id="lista"><p>A carregar...</p></div>
+</div>
+</div>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+let todos = [];
+let filtroAtual = 'todos';
+let hoje = new Date(); hoje.setHours(0,0,0,0);
+document.getElementById('hoje').innerText = hoje.toLocaleDateString('pt-PT');
+
+function parseData(d){
+  if(!d) return null;
+  if(d.seconds) return new Date(d.seconds*1000);
+  return new Date(d+'T12:00:00');
+}
+function calcVencimento(dataContrato){
+  let d = parseData(dataContrato);
+  if(!d) return null;
+  let v = new Date(d); v.setDate(v.getDate()+30);
+  return v;
+}
+function diasRestantes(venc){
+  if(!venc) return 999;
+  let h = new Date(); h.setHours(0,0,0,0);
+  return Math.ceil((venc - h)/(1000*60*60*24));
+}
+function getStatus(c){
+  let venc = calcVencimento(c.data);
+  let dias = diasRestantes(venc);
+  if(dias < 0) return {tipo:'vencido', texto:'❌ VENCIDO há '+Math.abs(dias)+' dias', cor:'bg-vermelho', classe:'vencido', dias:dias, venc:venc};
+  if(dias <= 5) return {tipo:'avencer', texto:'⚠️ VENCE EM '+dias+' DIAS', cor:'bg-laranja', classe:'avencer', dias:dias, venc:venc};
+  return {tipo:'ativo', texto:'✅ ATIVO - faltam '+dias+' dias', cor:'bg-verde', classe:'ativo', dias:dias, venc:venc};
+}
+async function carregar(){
+  todos = [];
+  let snap = await db.collection('contratos').orderBy('criado','desc').get();
+  snap.forEach(doc=>{ let c=doc.data(); c._id=doc.id; todos.push(c); });
+  mostrar();
+}
+function setFiltro(f, btn){
+  filtroAtual = f;
+  document.querySelectorAll('.filtros button').forEach(b=>b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  mostrar();
+}
+function mostrar(){
+  let q = document.getElementById('pesquisa').value.toLowerCase();
+  let lista = document.getElementById('lista');
+  // contadores
+  let tA=0, tV=0, tVe=0;
+  todos.forEach(c=>{ let s=getStatus(c); if(s.tipo==='ativo') tA++; if(s.tipo==='avencer') tV++; if(s.tipo==='vencido') tVe++; });
+  document.getElementById('tTotal').innerText = todos.length;
+  document.getElementById('tAtivo').innerText = tA;
+  document.getElementById('tAvencer').innerText = tV;
+  document.getElementById('tVencido').innerText = tVe;
+
+  let filtrados = todos.filter(c=>{
+    if(q && !((c.cliente||c.nome||'').toLowerCase().includes(q) || (c.morador||'').toLowerCase().includes(q) || (c.bi||'').toLowerCase().includes(q))) return false;
+    if(filtroAtual==='todos') return true;
+    if(filtroAtual==='pago') return (c.estado||'').toUpperCase()==='PAGO';
+    if(filtroAtual==='pendente') return (c.estado||'').toUpperCase()==='PENDENTE';
+    return getStatus(c).tipo===filtroAtual;
+  });
+  // ordena: vencidos primeiro, depois a vencer
+  filtrados.sort((a,b)=> getStatus(a).dias - getStatus(b).dias);
+
+  if(filtrados.length===0){ lista.innerHTML='<p>Nenhum contrato neste filtro.</p>'; return; }
+  lista.innerHTML = filtrados.map(c=>{
+    let s = getStatus(c);
+    let inicio = parseData(c.data);
+    let inicioTxt = inicio ? inicio.toLocaleDateString('pt-PT') : '-';
+    let vencTxt = s.venc ? s.venc.toLocaleDateString('pt-PT') : '-';
+    let pct = Math.max(0, Math.min(100, ((30 - s.dias)/30)*100));
+    let corBarra = s.tipo==='vencido' ? '#dc2626' : s.tipo==='avencer' ? '#f97316' : '#16a34a';
+    let tel = (c.telefone||c.tel||'').replace(/\s/g,'');
+    let msgWpp = encodeURIComponent(`Olá ${c.cliente||c.nome}, aqui é AFOCING. O teu plano de internet vence dia ${vencTxt}. Queres renovar agora por ${Number(c.valor||0).toLocaleString('pt-AO')} Kz para continuar sem interrupção?`);
+    let idx = todos.indexOf(c);
+    return `<div class="cliente ${s.classe}">
+      <div style="flex:1">
+        <b>${c.cliente||c.nome||''} - Ficha Nº ${c.ficha||''}</b>
+        <small>📍 ${c.morador||''} | Município: ${c.municipio||'CABINDA'} | BI: ${c.bi||'-'} | Tel: ${c.telefone||c.tel||'-'}</small>
+        <small>📦 ${c.servico||c.tipoServico||''} | 💰 ${Number(c.valor||0).toLocaleString('pt-AO')} Kz / mês | Estado: ${c.estado||''}</small>
+        <small>📅 Início: <b>${inicioTxt}</b> → Vence: <b>${vencTxt}</b> | <span class="badge ${s.cor}">${s.texto}</span></small>
+        <div class="barra"><div style="width:${pct}%;background:${corBarra}"></div></div>
+        <small>Tempo usado: ${Math.round(pct)}% do mês</small>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:150px">
+        <button class="btn btn-renovar" onclick="renovar(${idx})">🔄 RENOVAR +30 DIAS</button>
+        ${tel ? `<button class="btn btn-wpp" onclick="window.open('https://wa.me/244${tel.replace(/^0+/,'')}?text=${msgWpp}','_blank')">💬 WHATSAPP</button>` : ''}
+        <button class="btn btn-ver" onclick="verContrato(${idx})">👁️ VER FICHA</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function renovar(idx){
+  let c = todos[idx];
+  if(!confirm('Renovar '+ (c.cliente||c.nome) + ' por mais 30 dias?\nNovo vencimento será calculado a partir de hoje.')) return;
+  let hojeStr = new Date().toISOString().split('T')[0];
+  try{
+    // 1. Marca o antigo como renovado
+    await db.collection('contratos').doc(c._id).update({estado:'RENOVADO', renovadoEm:Date.now()});
+    // 2. Cria novo contrato com nova data
+    let novo = {...c}; delete novo._id;
+    novo.data = hojeStr;
+    novo.estado = 'PAGO';
+    novo.criado = Date.now();
+    novo.renovacaoDe = c._id;
+    await db.collection('contratos').add(novo);
+    alert('✅ Renovado! Novo vencimento: ' + calcVencimento(hojeStr).toLocaleDateString('pt-PT'));
+    carregar();
+  }catch(e){ alert('Erro: '+e.message); }
+}
+function verContrato(idx){
+  let c = todos[idx];
+  localStorage.setItem('afocing_cliente_contrato', JSON.stringify(c));
+  window.location.href='criar-contrato.html';
+}
+carregar();
+</script>
+</body>
+</html>
