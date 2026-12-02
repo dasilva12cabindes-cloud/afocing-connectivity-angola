@@ -1,18 +1,22 @@
-<!-- INICIO - TROCAR EMAIL E SENHA DO DONO -->
-<div style="background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:15px;margin:15px 0;text-align:left">
-  <p style="color:#1a237e;font-weight:800;font-size:16px;margin-bottom:10px">⚙️ Trocar meu Email e Senha (Dono)</p>
-  
-  <label style="font-size:13px;font-weight:700">Novo Email do Dono:</label>
-  <input id="novoEmailDono" type="email" placeholder="Novo email" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
-  
-  <label style="font-size:13px;font-weight:700">Nova Senha:</label>
-  <input id="novaSenhaDono" type="password" placeholder="Nova senha" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
-  
-  <label style="font-size:13px;font-weight:700">Confirmar Nova Senha:</label>
-  <input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
-  
-  <button onclick="salvarEmailSenhaDono()" style="width:100%;background:#ff6d00;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer">💾 GUARDAR NOVO EMAIL / SENHA</button>
-  <p id="msgTrocaDono" style="font-size:13px;font-weight:700;margin-top:10px;text-align:center"></p>
+<!-- TROCA OPCIONAL - FICA ESCONDIDA -->
+<div style="margin:15px 0;text-align:center">
+  <button onclick="document.getElementById('caixaTrocaDono').style.display = document.getElementById('caixaTrocaDono').style.display==='none' ? 'block' : 'none'" style="background:#ff6d00;color:white;border:0;padding:12px 18px;border-radius:10px;font-weight:800;cursor:pointer">⚙️ TROCAR EMAIL / SENHA (SÓ SE QUISERES)</button>
+
+  <div id="caixaTrocaDono" style="display:none;background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:15px;margin-top:10px;text-align:left">
+    <p style="color:#1a237e;font-weight:800;font-size:16px;margin-bottom:10px">⚙️ Trocar meu Email e Senha (Dono)</p>
+    
+    <label style="font-size:13px;font-weight:700">Novo Email do Dono:</label>
+    <input id="novoEmailDono" type="email" placeholder="Novo email" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
+    
+    <label style="font-size:13px;font-weight:700">Nova Senha:</label>
+    <input id="novaSenhaDono" type="password" placeholder="Nova senha" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
+    
+    <label style="font-size:13px;font-weight:700">Confirmar Nova Senha:</label>
+    <input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha" style="width:100%;padding:12px;margin:6px 0 10px;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600">
+    
+    <button onclick="salvarEmailSenhaDono()" style="width:100%;background:#ff6d00;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;font-size:15px;cursor:pointer">💾 GUARDAR NOVO EMAIL / SENHA</button>
+    <p id="msgTrocaDono" style="font-size:13px;font-weight:700;margin-top:10px;text-align:center"></p>
+  </div>
 </div>
 
 <script>
@@ -32,4 +36,4 @@ function salvarEmailSenhaDono(){
   document.getElementById('confirmaSenhaDono').value='';
 }
 </script>
-<!-- FIM - TROCAR EMAIL E SENHA DO DONO -->
+<!-- FIM - TROCA OPCIONAL -->
