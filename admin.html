@@ -46,9 +46,10 @@ label{font-size:12px;font-weight:700;color:#1a237e;display:block;margin-top:8px;
 .ficha-obs-titulo u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .ficha-obs-texto{font-size:12px;line-height:1.9;letter-spacing:0.3px;text-align:justify;margin-top:8px;background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 26px, #111 26px, #111 27px);padding-bottom:4px;min-height:80px}
 .ficha-obs-texto span{background:white;padding:0 2px}
+/* ASSINATURAS NO FIM - SEM AS 2 LINHAS COMPRIDAS */
 .ficha-ass{margin-top:auto;padding-top:24px;display:flex;justify-content:space-between;gap:20px;font-size:12px}
 .ass-item{flex:1;text-align:center}
-.ass-linha{border-bottom:1.5px solid #111;padding-bottom:6px;margin-bottom:6px;font-size:12px}
+.ass-linha{border-bottom:none;padding-bottom:2px;margin-bottom:6px;font-size:12px}
 .ass-nome{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.5px}
 .ass-cargo{font-size:10px;color:#555;margin-top:2px}
 @media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.grid2{grid-template-columns:1fr}.ficha{padding:16px 12px;min-height:auto}}
@@ -122,7 +123,6 @@ function mostrarFuncs(){let html='<div class="func"><span>Cosme Bento<br><small>
 function criarFunc(){let n=document.getElementById('nomeFunc').value.trim();let e=document.getElementById('emailFunc').value.trim();let s=document.getElementById('senhaFunc').value.trim();let c=document.getElementById('cargoFunc').value;let m=document.getElementById('msgFunc');if(!n||!e){m.style.color='red';m.innerText='Preenche nome e email';return;}let f=getFuncs();f.push({nome:n,email:e,senha:s,cargo:c});localStorage.setItem('afocing_funcs',JSON.stringify(f));m.style.color='green';m.innerText='Criado: '+n;mostrarFuncs();}
 function getContratos(){try{return JSON.parse(localStorage.getItem('afocing_contratos')||'[]')}catch(e){return[]}}
 function mostrarContratos(){let c=getContratos();let html=c.length?c.map(x=>'<div class="contrato"><b>Ficha '+x.ficha+' - '+x.cliente+'</b><br><small>BI: '+x.bi+' | Morador: '+x.morador+' | '+x.servico+' | '+x.valor+' Kz | '+x.estado+'</small></div>').join(''):'<p style="font-size:13px">Nenhum contrato ainda.</p>';document.getElementById('listaContratos').innerHTML=html;document.getElementById('listaContratosDash').innerHTML=html;document.getElementById('listaContratosCriar').innerHTML=html;}
-// FOLHA VIRGEM + PREENCHIDA - MESMA FUNÇÃO
 function renderFicha(d){
 let v=function(x){return x||'________________________________________';};
 let obs=d.obs||'';
@@ -154,7 +154,7 @@ function getClientes(){try{return JSON.parse(localStorage.getItem('afocing_clien
 function mostrarClientes(){let cl=getClientes();document.getElementById('listaClientes').innerHTML=cl.length?cl.map(x=>'<div class="func"><span>'+x.nome+'<br><small>BI: '+x.bi+' | '+x.tel+' | '+x.end+'</small></span></div>').join(''):'<p style="font-size:13px">Nenhum cliente ainda.</p>';}
 function salvarCliente(){let n=document.getElementById('cliNome').value.trim();let t=document.getElementById('cliTel').value.trim();let bi=document.getElementById('cliBI').value.trim();let en=document.getElementById('cliEnd').value.trim();let m=document.getElementById('msgCli');if(!n){m.style.color='red';m.innerText='Escreve o nome';return;}let cl=getClientes();cl.push({nome:n,tel:t,bi:bi,end:en});localStorage.setItem('afocing_clientes',JSON.stringify(cl));m.style.color='green';m.innerText='Cliente guardado!';mostrarClientes();}
 mostrarFuncs();mostrarContratos();mostrarClientes();
-renderFicha({}); // MOSTRA A FOLHA VIRGEM LOGO AO ENTRAR
+renderFicha({});
 </script>
 </body>
 </html>
