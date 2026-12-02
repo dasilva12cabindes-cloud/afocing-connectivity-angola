@@ -28,6 +28,8 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 .btn-laranja{background:#ff6d00}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 .cliente{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.acoes{display:flex;gap:8px;flex-wrap:wrap}
+.btn-contrato{background:#ff6d00;color:white;border:0;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
 .btn-remover{background:#dc2626;color:white;border:0;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
 @media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}}
 </style>
@@ -71,6 +73,9 @@ const db = firebase.firestore();
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
+
+let cacheClientes = {};
+
 async function carregar(){
   try{
     let snap = await db.collection('clientes').orderBy('criado','desc').get().catch(async ()=> await db.collection('clientes').get());
@@ -79,11 +84,28 @@ async function carregar(){
     let html = '';
     snap.forEach(doc=>{
       let x = doc.data();
-      html += '<div class="cliente"><span><b>'+(x.nome||'-')+'</b><br><small>BI: '+(x.bi||'-')+' | Tel: '+(x.tel||x.telefone||'-')+' | Morador: '+(x.endereco||x.morador||'-')+'</small></span><button class="btn-remover" onclick="remover(\''+doc.id+'\')">❌ REMOVER</button></div>';
+      cacheClientes[doc.id] = x;
+      html += '<div class="cliente"><span><b>'+(x.nome||'-')+'</b><br><small>BI: '+(x.bi||'-')+' | Tel: '+(x.tel||x.telefone||'-')+' | Morador: '+(x.endereco||x.morador||'-')+'</small></span><div class="acoes"><button class="btn-contrato" onclick="criarContrato(\''+doc.id+'\')">📝 CRIAR CONTRATO</button><button class="btn-remover" onclick="remover(\''+doc.id+'\')">❌ REMOVER</button></div></div>';
     });
     document.getElementById('listaClientes').innerHTML = html;
   }catch(e){ document.getElementById('listaClientes').innerHTML = '<p style="font-size:13px;color:red">Erro: '+e.message+'</p>'; }
 }
+
+function criarContrato(id){
+  let x = cacheClientes[id] || {};
+  // Guarda os dados do cliente para a página de criar contrato usar
+  localStorage.setItem('afocing_cliente_contrato', JSON.stringify({
+    id: id,
+    nome: x.nome || '',
+    bi: x.bi || '',
+    tel: x.tel || x.telefone || '',
+    telefone: x.tel || x.telefone || '',
+    endereco: x.endereco || x.morador || '',
+    morador: x.endereco || x.morador || ''
+  }));
+  window.location.href = 'criar-contrato.html';
+}
+
 async function remover(id){
   if(!confirm('Remover este cliente?')) return;
   await db.collection('clientes').doc(id).delete();
