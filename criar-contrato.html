@@ -37,8 +37,6 @@ input:focus,select:focus,textarea:focus{border-color:#1a237e}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .aviso{background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:12px;font-size:13px;margin-top:12px;display:none}
-
-/* ===== FOLHA BRANCA FINAL - CORRIGIDA ===== */
 .folha-wrap{display:none;margin-top:14px}
 .folha{background:#fff;max-width:780px;margin:0 auto;padding:10px;color:#000;font-family:Arial,Helvetica,sans-serif}
 .folha-inner{border:2.5px solid #000;padding:32px 38px 28px;position:relative}
@@ -56,7 +54,6 @@ input:focus,select:focus,textarea:focus{border-color:#1a237e}
 .folha .campo .valor{font-size:16px;border-bottom:1px solid #000;padding-bottom:4px;display:block;text-transform:uppercase;min-height:24px}
 .folha .duas-campos{display:flex;gap:28px}
 .folha .duas-campos .campo{flex:1}
-/* BI E MUNICIPIO - AREA MAIOR */
 .folha .campo-grande{margin:20px 0;padding:12px 0;border-top:1px dashed #000;border-bottom:1px dashed #000}
 .folha .campo-grande small{display:block;font-size:12.5px;font-weight:800;margin-bottom:10px}
 .folha .campo-grande .valor{font-size:16px;letter-spacing:1px;border-bottom:1px solid #000;padding-bottom:6px;display:block;text-transform:uppercase;min-height:28px}
@@ -65,8 +62,6 @@ input:focus,select:focus,textarea:focus{border-color:#1a237e}
 .folha .obs{margin-top:20px}
 .folha .obs small{display:block;font-size:12.5px;font-weight:800;margin-bottom:8px}
 .folha .obs p{font-size:12.5px;line-height:1.6;text-align:justify;text-transform:uppercase}
-
-/* ===== ASSINATURAS CORRIGIDAS - NÃO QUEBRA ===== */
 .folha .assinaturas{display:flex;justify-content:space-between;align-items:flex-start;margin-top:48px;gap:30px}
 .folha .assinaturas .bloco{width:48%;text-align:center}
 .folha .assinaturas .linha-ass{border-top:1.2px solid #000;height:1px;margin-top:48px;margin-bottom:8px}
@@ -103,7 +98,6 @@ input:focus,select:focus,textarea:focus{border-color:#1a237e}
 </div>
 <div class="main">
 <div class="top"><div><h1>📝 Criar Contrato - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
-
 <div class="card">
 <h3>📄 Dados da Ficha de Adesão</h3>
 <div id="avisoCliente" class="aviso"></div>
@@ -137,14 +131,12 @@ input:focus,select:focus,textarea:focus{border-color:#1a237e}
 <button class="btn" onclick="salvar()" id="btnSalvar">✅ CRIAR CONTRATO / GUARDAR</button>
 <button class="btn btn-cinza" onclick="window.location.href='contratos.html'">📄 VER TODOS OS CONTRATOS</button>
 </div>
-
 <div class="card folha-wrap" id="cardFolha">
 <h3 class="no-print">📄 Pré-visualização - Folha Branca com Borda</h3>
 <div class="folha" id="folha"></div>
 <button class="btn btn-verde no-print" onclick="window.print()">🖨️ IMPRIMIR FOLHA</button>
 <button class="btn btn-cinza no-print" onclick="document.getElementById('cardFolha').style.display='none'">❌ FECHAR PRÉ-VISUALIZAÇÃO</button>
 </div>
-
 </div>
 <script>
 const firebaseConfig = {
@@ -270,7 +262,12 @@ async function salvar(){
   document.getElementById('btnSalvar').innerText='A CRIAR...'; document.getElementById('btnSalvar').disabled=true;
   try{
     await db.collection('contratos').add({ficha:ficha, cliente:cliente, nome:cliente, bi:bi, municipio:municipio, telefone:telefone, tel:telefone, morador:morador, endereco:morador, servico:tipo, tipoServico:tipo, plano:tipo, valor:valor, instalacao:instalacao, equipamento:equipamento, servicoInstalacao:servInst, estado:estado, obs:obs, data:data, modelo:'branca-com-borda-v2', criado:Date.now()});
-    msg.className='msg sucesso'; msg.innerText='✅ Contrato criado com sucesso!';
+    // CORREÇÃO: TAMBÉM GUARDAR EM CLIENTES
+    let jaExiste = await db.collection('clientes').where('nome','==',cliente).get();
+    if(jaExiste.empty){
+      await db.collection('clientes').add({nome:cliente, bi:bi, municipio:municipio, telefone:telefone, tel:telefone, endereco:morador, morador:morador, plano:tipo, criado:Date.now()});
+    }
+    msg.className='msg sucesso'; msg.innerText='✅ Contrato e Cliente criados com sucesso!';
     localStorage.removeItem('afocing_cliente_contrato');
     setTimeout(()=>{ window.location.href='contratos.html'; },1200);
   }catch(e){
