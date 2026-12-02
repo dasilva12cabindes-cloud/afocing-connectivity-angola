@@ -11,27 +11,27 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
-.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;height:100vh;position:sticky;top:0}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;height:100vh}
 .sidebar .logo{text-align:center;padding:0 15px 15px}
 .sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
 .sidebar .logo h2{font-size:18px;margin-top:5px}
 .sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
 .menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
 .menu a.ativo,.menu a:hover{background:#ff6d00}
-.main{flex:1;padding:18px;overflow-y:auto;height:100vh}
+.main{flex:1;padding:18px;overflow-y:auto}
 .top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .top h1{color:#1a237e;font-size:19px}
-.top p{font-size:12px;color:#555}
-.card{background:white;border-radius:14px;padding:22px;margin-top:14px}
-.card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
-.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
-.btn-laranja{background:#ff6d00}
+.card{background:white;border-radius:14px;padding:20px;margin-top:14px}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px}
+.cliente{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cliente b{color:#1a237e}
+.cliente small{color:#555;display:block}
+.btn{padding:9px 12px;border:0;border-radius:8px;font-weight:800;cursor:pointer;color:white;font-size:12px}
+.btn-azul{background:#1a237e}
+.btn-vermelho{background:#dc2626}
+.btn-laranja{background:#ff6d00;width:100%;padding:14px;border-radius:10px;margin-top:10px}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
-.cliente{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.acoes{display:flex;gap:8px;flex-wrap:wrap}
-.btn-contrato{background:#ff6d00;color:white;border:0;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
-.btn-remover{background:#dc2626;color:white;border:0;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
-@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.cliente{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -52,11 +52,15 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 </div>
 <div class="main">
 <div class="top"><div><h1>👥 Clientes - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
-<div class="card"><h3>Todos os Clientes <span id="total" style="font-size:12px;color:#ff6d00"></span></h3><div id="listaClientes"><p style="font-size:13px">A carregar...</p></div></div>
-<div class="card"><button class="btn btn-laranja" onclick="window.location.href='novo-cliente.html'">➕ NOVO CLIENTE</button></div>
+<div class="card">
+<h3>Todos os Clientes (<span id="total">0</span>)</h3>
+<input id="pesquisa" placeholder="🔍 Pesquisar cliente, BI, morador..." oninput="filtrar()">
+<div id="lista"><p>A carregar...</p></div>
+<button class="btn-laranja" onclick="window.location.href='novo-cliente.html'">➕ NOVO CLIENTE</button>
+<button class="btn-laranja" style="background:#16a34a" onclick="carregar(true)">🔄 SINCRONIZAR CLIENTES DOS CONTRATOS</button>
+</div>
 </div>
 <script>
-// ==== FIREBASE AFOCING2 ====
 const firebaseConfig = {
   apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
   authDomain: "afocing2.firebaseapp.com",
@@ -67,51 +71,64 @@ const firebaseConfig = {
   measurementId: "G-4S8V176MJ1"
 };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
 const db = firebase.firestore();
-// ======================================================
-let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
-document.getElementById('emailTop').innerText = email;
-function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
-
-let cacheClientes = {};
-
-async function carregar(){
-  try{
-    let snap = await db.collection('clientes').orderBy('criado','desc').get().catch(async ()=> await db.collection('clientes').get());
-    document.getElementById('total').innerText = '('+snap.size+')';
-    if(snap.empty){ document.getElementById('listaClientes').innerHTML = '<p style="font-size:13px">Nenhum cliente ainda. Clica em Novo Cliente.</p>'; return; }
-    let html = '';
-    snap.forEach(doc=>{
-      let x = doc.data();
-      cacheClientes[doc.id] = x;
-      html += '<div class="cliente"><span><b>'+(x.nome||'-')+'</b><br><small>BI: '+(x.bi||'-')+' | Tel: '+(x.tel||x.telefone||'-')+' | Morador: '+(x.endereco||x.morador||'-')+'</small></span><div class="acoes"><button class="btn-contrato" onclick="criarContrato(\''+doc.id+'\')">📝 CRIAR CONTRATO</button><button class="btn-remover" onclick="remover(\''+doc.id+'\')">❌ REMOVER</button></div></div>';
-    });
-    document.getElementById('listaClientes').innerHTML = html;
-  }catch(e){ document.getElementById('listaClientes').innerHTML = '<p style="font-size:13px;color:red">Erro: '+e.message+'</p>'; }
+document.getElementById('emailTop').innerText = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+let todos = [];
+async function carregar(forcarSync){
+  let lista = document.getElementById('lista');
+  lista.innerHTML = 'A carregar...';
+  todos = [];
+  // 1. Busca em clientes
+  let snap = await db.collection('clientes').get();
+  snap.forEach(d=>{ let c=d.data(); c._id=d.id; c._origem='clientes'; todos.push(c); });
+  // 2. Busca em contratos e junta quem não está em clientes
+  let snap2 = await db.collection('contratos').get();
+  let nomesClientes = todos.map(x=>(x.nome||'').toLowerCase().trim());
+  let novos = [];
+  snap2.forEach(d=>{
+    let ct=d.data();
+    let nome=(ct.cliente||ct.nome||'').trim();
+    if(!nome) return;
+    if(!nomesClientes.includes(nome.toLowerCase())){
+      let novo={nome:nome, bi:ct.bi||'', tel:ct.telefone||ct.tel||'', telefone:ct.telefone||ct.tel||'', endereco:ct.morador||ct.endereco||'', morador:ct.morador||ct.endereco||'', municipio:ct.municipio||'CABINDA', plano:ct.servico||ct.tipoServico||'', _origem:'contrato'};
+      todos.push(novo);
+      nomesClientes.push(nome.toLowerCase());
+      novos.push(novo);
+    }
+  });
+  // 3. Se encontrou novos, guarda mesmo em clientes para da próxima vez já aparecer
+  if(novos.length>0 && forcarSync!==false){
+    for(let n of novos){
+      try{ await db.collection('clientes').add({...n, criado:Date.now()}); }catch(e){}
+    }
+  }
+  mostrar();
 }
-
-function criarContrato(id){
-  let x = cacheClientes[id] || {};
-  // Guarda os dados do cliente para a página de criar contrato usar
-  localStorage.setItem('afocing_cliente_contrato', JSON.stringify({
-    id: id,
-    nome: x.nome || '',
-    bi: x.bi || '',
-    tel: x.tel || x.telefone || '',
-    telefone: x.tel || x.telefone || '',
-    endereco: x.endereco || x.morador || '',
-    morador: x.endereco || x.morador || ''
-  }));
-  window.location.href = 'criar-contrato.html';
+function mostrar(){
+  let lista = document.getElementById('lista');
+  let q = document.getElementById('pesquisa').value.toLowerCase();
+  let f = todos.filter(c=> (c.nome||'').toLowerCase().includes(q) || (c.bi||'').toLowerCase().includes(q) || (c.endereco||c.morador||'').toLowerCase().includes(q));
+  document.getElementById('total').innerText = f.length;
+  if(f.length===0){ lista.innerHTML='<p>Nenhum cliente ainda. Clica em Novo Cliente.</p>'; return; }
+  lista.innerHTML = f.map((c,i)=>{
+    let idx = todos.indexOf(c);
+    return `<div class="cliente"><div><b>${c.nome||''}</b><small>BI: ${c.bi||'-'} | Morador: ${c.endereco||c.morador||'-'} | Município: ${c.municipio||'CABINDA'} | Tel: ${c.telefone||c.tel||'-'} | Plano: ${c.plano||c.servico||'-'}</small></div><div style="display:flex;gap:6px"><button class="btn btn-azul" onclick="criarContrato(${idx})">📝 CONTRATO</button><button class="btn btn-vermelho" onclick="apagar('${c._id||''}',${idx})">🗑️</button></div></div>`;
+  }).join('');
 }
-
-async function remover(id){
-  if(!confirm('Remover este cliente?')) return;
-  await db.collection('clientes').doc(id).delete();
-  carregar();
+function filtrar(){ mostrar(); }
+function criarContrato(idx){
+  let c = todos[idx];
+  localStorage.setItem('afocing_cliente_contrato', JSON.stringify(c));
+  window.location.href='criar-contrato.html';
 }
-carregar();
+async function apagar(id, idx){
+  if(!confirm('Apagar este cliente?')) return;
+  if(id){ await db.collection('clientes').doc(id).delete(); }
+  todos.splice(idx,1);
+  mostrar();
+}
+carregar(true);
 </script>
 </body>
 </html>
