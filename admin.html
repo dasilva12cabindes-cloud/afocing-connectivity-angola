@@ -24,18 +24,20 @@ body{background:#eef2ff;display:flex;min-height:100vh}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600}
 label{font-size:12px;font-weight:700;color:#1a237e}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
-.btn-laranja{background:#ff6d00}
-.btn-verde{background:#16a34a}
+.btn-laranja{background:#ff6d00}.btn-verde{background:#16a34a}
 .func,.contrato{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px}
 .secao{display:none}.secao.ativa{display:block}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ficha{background:white;border:2px solid #1a237e;border-radius:10px;padding:16px;margin-top:12px}
+.ficha h4{text-align:center;color:#1a237e;font-size:14px}
+.ficha p{font-size:13px;margin:6px 0}
 @media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.grid2{grid-template-columns:1fr}}
+@media print{body *{visibility:hidden}.ficha,.ficha *{visibility:visible}.ficha{position:absolute;top:0;left:0;width:100%}}
 </style>
 </head>
 <body>
 <script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
-
 <div class="sidebar">
 <div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
 <div class="menu">
@@ -48,66 +50,70 @@ label{font-size:12px;font-weight:700;color:#1a237e}
 <a onclick="mostrar('funcionarios',this)">👤 <span>Funcionários</span></a>
 <a onclick="mostrar('config',this)">⚙️ <span>Configurações</span></a>
 <a onclick="sair()">🚪 <span>Sair</span></a>
-</div>
-</div>
-
+</div></div>
 <div class="main">
 <div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado como: <span id="emailTop"></span></p></div><div class="badge">👑 DONO</div></div>
 
 <div id="dashboard" class="secao ativa">
-<div class="card"><h3>👑 Painel do Dono</h3><p style="font-size:13px">Logado como: <b id="emailDono"></b></p><p style="font-size:13px;margin-top:8px">Bem-vindo. Para trocar senha ou criar funcionário, vai em <b>⚙️ Configurações</b>.</p><button class="btn btn-laranja" onclick="mostrar('config',document.querySelectorAll('.menu a')[7])">⚙️ IR PARA CONFIGURAÇÕES</button></div>
+<div class="card"><h3>👑 Painel do Dono</h3><p style="font-size:13px">Logado: <b id="emailDono"></b></p><p style="font-size:13px;margin-top:8px">Para trocar senha ou criar funcionário, vai em <b>⚙️ Configurações</b>.</p><button class="btn btn-laranja" onclick="mostrar('config',document.querySelectorAll('.menu a')[7])">⚙️ IR PARA CONFIGURAÇÕES</button></div>
 <div class="card"><h3>📄 Contratos Recentes</h3><div id="listaContratosDash"></div></div>
-<div class="card"><h3>👥 Funcionários Cadastrados</h3><div id="listaFuncDash"></div></div>
 </div>
 
 <div id="clientes" class="secao"><div class="card"><h3>👥 Clientes</h3><div id="listaClientes"></div></div></div>
 <div id="contratos" class="secao"><div class="card"><h3>📄 Todos os Contratos</h3><div id="listaContratos"></div></div></div>
-<div id="planos" class="secao"><div class="card"><h3>📦 Planos</h3><p>📦 Básico - 15.000 Kz / mês<br>📦 Intermédio - 25.000 Kz / mês<br>📦 Premium - 40.000 Kz / mês<br>📦 Empresarial - 75.000 Kz / mês</p></div></div>
+<div id="planos" class="secao"><div class="card"><h3>📦 Planos</h3><p>📦 Básico - 15.000 Kz<br>📦 Intermédio - 25.000 Kz<br>📦 Premium - 40.000 Kz<br>📦 Empresarial - 75.000 Kz</p></div></div>
+<div id="novo" class="secao"><div class="card"><h3>➕ Novo Cliente</h3><label>Nome Completo</label><input id="cliNome" placeholder="Nome do cliente"><label>Telefone</label><input id="cliTel" placeholder="Ex: 923 000 000"><label>Morador / Bairro</label><input id="cliEnd" placeholder="Ex: Cabassango, Cabinda"><button class="btn btn-verde" onclick="salvarCliente()">💾 Guardar Cliente</button><p id="msgCli" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div></div>
 
-<div id="novo" class="secao"><div class="card"><h3>➕ Novo Cliente</h3><label>Nome Completo</label><input id="cliNome" placeholder="Nome do cliente"><label>Telefone</label><input id="cliTel" placeholder="Ex: 923 000 000"><label>Email</label><input id="cliEmail" placeholder="Email"><label>Bairro / Endereço</label><input id="cliEnd" placeholder="Bairro, Cabinda"><button class="btn btn-verde" onclick="salvarCliente()">💾 Guardar Cliente</button><p id="msgCli" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div></div>
-
-<!-- CRIAR CONTRATOS - VOLTOU COMO ESTAVA -->
+<!-- CRIAR CONTRATOS - MODELO DA FICHA DE PAPEL -->
 <div id="criar-contrato" class="secao">
 <div class="card">
-<h3>📝 Criar Contratos</h3>
-<label>Cliente</label><input id="ctCliente" placeholder="Nome do cliente">
-<div class="grid2"><div><label>Plano</label><select id="ctPlano"><option>Básico - 15.000 Kz</option><option>Intermédio - 25.000 Kz</option><option>Premium - 40.000 Kz</option><option>Empresarial - 75.000 Kz</option></select></div><div><label>Valor Mensal (Kz)</label><input id="ctValor" type="number" placeholder="Ex: 15000"></div></div>
-<div class="grid2"><div><label>Data de Início</label><input id="ctInicio" type="date"></div><div><label>Data de Fim</label><input id="ctFim" type="date"></div></div>
-<label>Duração</label><select id="ctDuracao"><option>1 Mês</option><option>3 Meses</option><option>6 Meses</option><option>12 Meses</option></select>
-<label>Estado</label><select id="ctEstado"><option>✅ Ativo</option><option>⏳ Pendente</option><option>❌ Inativo</option></select>
-<label>Observações</label><textarea id="ctObs" rows="2" placeholder="Ex: Instalação em Cabinda..."></textarea>
-<button class="btn" onclick="criarContrato()">📝 Criar Contrato</button>
+<h3>📝 Criar Contratos - Modelo Ficha AFOCING</h3>
+<p style="font-size:12px;color:#555">AFOCING CONNECTIVITY ANGOLA - PRESTAÇÃO DE SERVIÇOS, COMÉRCIO GERAL, IMPORTAÇÃO E EXPORTAÇÃO</p>
+<div class="grid2"><div><label>FICHA DE ADESÃO N.º</label><input id="ctFicha" placeholder="Ex: 24 AFOC/026"></div><div><label>Nº Ref / Data</label><input id="ctData" type="date"></div></div>
+<label>CLIENTE:</label><input id="ctCliente" placeholder="Ex: José Cabinda Chana Bungo">
+<label>MORADOR:</label><input id="ctMorador" placeholder="Ex: Cabassango">
+<label>TIPOS DE SERVIÇO:</label><select id="ctServico"><option>INTERNET ILIMITADA</option><option>INTERNET + TV</option><option>INSTALAÇÃO</option></select>
+<div class="grid2"><div><label>CAPACIDADE MENSAL</label><input id="ctCapacidade" placeholder="Ex: 10 Mbps"></div><div><label>CUSTO DE INSTALAÇÃO</label><input id="ctInstalacao" type="number" placeholder="Ex: 85000"></div></div>
+<label>VALOR MENSAL (Kz)</label><input id="ctValor" type="number" placeholder="Ex: 25000">
+<label>EQUIPAMENTO FORNECIDO:</label><input id="ctEquip" value="ANTENA, PoE, CABOS E ROTEADOR">
+<label>SERVIÇO DE INSTALAÇÃO:</label><select id="ctServInst"><option>INSTALAÇÃO NOVA</option><option>MANUTENÇÃO</option><option>REINSTALAÇÃO</option></select>
+<label>SITUAÇÃO DO CONTRATO:</label><select id="ctEstado"><option>✅ ATIVO</option><option>⏳ PENDENTE</option><option>❌ INATIVO</option></select>
+<label>OBSERVAÇÃO:</label><textarea id="ctObs" rows="3">A ANTENA, CABOS, PoE, E OUTROS SEUS COMPONENTES, SÃO PROPRIEDADE DA EMPRESA E O SERVIÇO SÓ SERÁ EXCLUÍDO APÓS A EMPRESA DE APRESENTAÇÃO DE PROVA DE PAGAMENTO. CARO CLIENTE, INFORMAMOS QUE O TÉCNICO IRÁ FAZER A INSTALAÇÃO DENTRO DE 72 HORAS.</textarea>
+<button class="btn" onclick="criarContrato()">📝 CRIAR CONTRATO / GERAR FICHA</button>
+<button class="btn btn-laranja" onclick="window.print()">🖨️ IMPRIMIR FICHA</button>
 <p id="msgContrato" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p>
+<div id="fichaPreview"></div>
 </div>
 <div class="card"><h3>📄 Contratos Criados</h3><div id="listaContratosCriar"></div></div>
 </div>
 
-<div id="funcionarios" class="secao"><div class="card"><h3>👥 Funcionários Cadastrados</h3><div id="listaFunc2"></div></div></div>
+<div id="funcionarios" class="secao"><div class="card"><h3>👥 Funcionários</h3><div id="listaFunc2"></div></div></div>
 
-<!-- CONFIGURAÇÕES -->
 <div id="config" class="secao">
 <div class="card" style="border:2px solid #ff6d00"><h3>⚙️ Configurações</h3><p style="font-size:13px">Aqui geres o Administrador e os Funcionários.</p></div>
-<div class="card"><h3>👑 1. Administrador - Trocar Email / Senha</h3><p style="font-size:13px">Email atual: <b id="emailAtual"></b></p><input id="novoEmailDono" type="email" placeholder="Novo email do administrador"><input id="novaSenhaDono" type="password" placeholder="Nova senha"><input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha"><button class="btn btn-laranja" onclick="salvarTroca()">💾 GUARDAR NOVO EMAIL / SENHA DO ADMIN</button><p id="msgTroca" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div>
-<div class="card"><h3>👤 2. Criar Funcionário</h3><input id="nomeFunc" placeholder="Nome do funcionário"><input id="emailFunc" type="email" placeholder="Email do funcionário"><input id="senhaFunc" type="password" placeholder="Senha do funcionário"><select id="cargoFunc"><option>Funcionário</option><option>Admin</option></select><button class="btn btn-verde" onclick="criarFunc()">➕ Criar Funcionário</button><p id="msgFunc" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div>
+<div class="card"><h3>👑 1. Administrador - Trocar Email / Senha</h3><p style="font-size:13px">Email atual: <b id="emailAtual"></b></p><input id="novoEmailDono" type="email" placeholder="Novo email"><input id="novaSenhaDono" type="password" placeholder="Nova senha"><input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha"><button class="btn btn-laranja" onclick="salvarTroca()">💾 GUARDAR NOVO EMAIL / SENHA</button><p id="msgTroca" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div>
+<div class="card"><h3>👤 2. Criar Funcionário</h3><input id="nomeFunc" placeholder="Nome"><input id="emailFunc" type="email" placeholder="Email"><input id="senhaFunc" type="password" placeholder="Senha"><select id="cargoFunc"><option>Funcionário</option><option>Admin</option></select><button class="btn btn-verde" onclick="criarFunc()">➕ Criar Funcionário</button><p id="msgFunc" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div>
 <div class="card"><h3>👥 Funcionários Cadastrados</h3><div id="listaFunc"></div></div>
 </div>
 </div>
-
 <script>
-let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+let email=localStorage.getItem('afocing_user')||'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText=email;document.getElementById('emailDono').innerText=email;document.getElementById('emailAtual').innerText=email;
+document.getElementById('ctData').value=new Date().toISOString().slice(0,10);
 function mostrar(id,el){document.querySelectorAll('.secao').forEach(s=>s.classList.remove('ativa'));document.getElementById(id).classList.add('ativa');document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('ativo'));if(el)el.classList.add('ativo');}
-function salvarTroca(){let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();let s=document.getElementById('novaSenhaDono').value.trim();let c=document.getElementById('confirmaSenhaDono').value.trim();let m=document.getElementById('msgTroca');if(!e||!e.includes('@')){m.style.color='red';m.innerText='❌ Email inválido';return;}if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta';return;}if(s!==c){m.style.color='red';m.innerText='❌ Senhas diferentes';return;}localStorage.setItem('afocing_email_dono',e);localStorage.setItem('afocing_senha_dono',s);localStorage.setItem('afocing_user',e);m.style.color='green';m.innerText='✅ Guardado! Próximo login: '+e;document.getElementById('emailAtual').innerText=e;document.getElementById('emailTop').innerText=e;}
+function salvarTroca(){let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();let s=document.getElementById('novaSenhaDono').value.trim();let c=document.getElementById('confirmaSenhaDono').value.trim();let m=document.getElementById('msgTroca');if(!e||!e.includes('@')){m.style.color='red';m.innerText='❌ Email inválido';return;}if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta';return;}if(s!==c){m.style.color='red';m.innerText='❌ Senhas diferentes';return;}localStorage.setItem('afocing_email_dono',e);localStorage.setItem('afocing_senha_dono',s);localStorage.setItem('afocing_user',e);m.style.color='green';m.innerText='✅ Guardado! Próximo login: '+e;document.getElementById('emailAtual').innerText=e;}
 function sair(){localStorage.removeItem('afocing_logado');window.location.href='login-admin.html';}
 function getFuncs(){try{return JSON.parse(localStorage.getItem('afocing_funcs')||'[]')}catch(e){return[]}}
-function mostrarFuncs(){let html='<div class="func"><span>👤 Cosme Bento<br><small>dasilva12cabindes@gmail.com</small></span><span>Funcionário</span></div>';let f=getFuncs();html+=f.map(x=>'<div class="func"><span>👤 '+x.nome+'<br><small>'+x.email+'</small></span><span>'+x.cargo+'</span></div>').join('');document.getElementById('listaFunc').innerHTML=html;document.getElementById('listaFuncDash').innerHTML=html;document.getElementById('listaFunc2').innerHTML=html;}
-function criarFunc(){let n=document.getElementById('nomeFunc').value.trim();let e=document.getElementById('emailFunc').value.trim();let s=document.getElementById('senhaFunc').value.trim();let c=document.getElementById('cargoFunc').value;let m=document.getElementById('msgFunc');if(!n||!e){m.style.color='red';m.innerText='❌ Preenche nome e email';return;}let f=getFuncs();f.push({nome:n,email:e,senha:s,cargo:c});localStorage.setItem('afocing_funcs',JSON.stringify(f));m.style.color='green';m.innerText='✅ Funcionário criado: '+n;document.getElementById('nomeFunc').value='';document.getElementById('emailFunc').value='';document.getElementById('senhaFunc').value='';mostrarFuncs();}
+function mostrarFuncs(){let html='<div class="func"><span>👤 Cosme Bento<br><small>dasilva12cabindes@gmail.com</small></span><span>Funcionário</span></div>';let f=getFuncs();html+=f.map(x=>'<div class="func"><span>👤 '+x.nome+'<br><small>'+x.email+'</small></span><span>'+x.cargo+'</span></div>').join('');document.getElementById('listaFunc').innerHTML=html;document.getElementById('listaFunc2').innerHTML=html;}
+function criarFunc(){let n=document.getElementById('nomeFunc').value.trim();let e=document.getElementById('emailFunc').value.trim();let s=document.getElementById('senhaFunc').value.trim();let c=document.getElementById('cargoFunc').value;let m=document.getElementById('msgFunc');if(!n||!e){m.style.color='red';m.innerText='❌ Preenche nome e email';return;}let f=getFuncs();f.push({nome:n,email:e,senha:s,cargo:c});localStorage.setItem('afocing_funcs',JSON.stringify(f));m.style.color='green';m.innerText='✅ Funcionário criado: '+n;mostrarFuncs();}
 function getContratos(){try{return JSON.parse(localStorage.getItem('afocing_contratos')||'[]')}catch(e){return[]}}
-function mostrarContratos(){let c=getContratos();let html=c.length?c.map(x=>'<div class="contrato"><b>📄 '+x.cliente+'</b><br><small>'+x.plano+' | '+x.valor+' Kz | '+x.duracao+' | '+x.estado+'<br>De '+x.inicio+' até '+x.fim+'</small></div>').join(''):'<p style="font-size:13px">Nenhum contrato ainda.</p>';document.getElementById('listaContratos').innerHTML=html;document.getElementById('listaContratosDash').innerHTML=html;document.getElementById('listaContratosCriar').innerHTML=html;}
-function criarContrato(){let cliente=document.getElementById('ctCliente').value.trim();let plano=document.getElementById('ctPlano').value;let valor=document.getElementById('ctValor').value;let inicio=document.getElementById('ctInicio').value;let fim=document.getElementById('ctFim').value;let dur=document.getElementById('ctDuracao').value;let est=document.getElementById('ctEstado').value;let obs=document.getElementById('ctObs').value;let m=document.getElementById('msgContrato');if(!cliente){m.style.color='red';m.innerText='❌ Escreve o nome do cliente';return;}let c=getContratos();c.push({cliente,plano,valor:valor||'0',inicio,fim,duracao:dur,estado:est,obs});localStorage.setItem('afocing_contratos',JSON.stringify(c));m.style.color='green';m.innerText='✅ Contrato criado para '+cliente;mostrarContratos();}
+function mostrarContratos(){let c=getContratos();let html=c.length?c.map(x=>'<div class="contrato"><b>📄 Ficha '+x.ficha+' - '+x.cliente+'</b><br><small>Morador: '+x.morador+' | '+x.servico+' | '+x.valor+' Kz | '+x.estado+'<br>Equip: '+x.equip+'</small></div>').join(''):'<p style="font-size:13px">Nenhum contrato ainda.</p>';document.getElementById('listaContratos').innerHTML=html;document.getElementById('listaContratosDash').innerHTML=html;document.getElementById('listaContratosCriar').innerHTML=html;}
+function criarContrato(){let ficha=document.getElementById('ctFicha').value.trim();let data=document.getElementById('ctData').value;let cliente=document.getElementById('ctCliente').value.trim();let morador=document.getElementById('ctMorador').value.trim();let servico=document.getElementById('ctServico').value;let capacidade=document.getElementById('ctCapacidade').value;let instalacao=document.getElementById('ctInstalacao').value;let valor=document.getElementById('ctValor').value;let equip=document.getElementById('ctEquip').value;let servInst=document.getElementById('ctServInst').value;let estado=document.getElementById('ctEstado').value;let obs=document.getElementById('ctObs').value;let m=document.getElementById('msgContrato');if(!cliente){m.style.color='red';m.innerText='❌ Escreve o nome do cliente';return;}let c=getContratos();c.push({ficha,cliente,morador,servico,capacidade,instalacao,valor,equip,servInst,estado,obs,data});localStorage.setItem('afocing_contratos',JSON.stringify(c));m.style.color='green';m.innerText='✅ Contrato criado para '+cliente;
+document.getElementById('fichaPreview').innerHTML='<div class="ficha"><h4>AFOCING CONNECTIVITY ANGOLA</h4><p style="text-align:center;font-size:11px">PRESTAÇÃO DE SERVIÇOS, COMÉRCIO GERAL, IMPORTAÇÃO E EXPORTAÇÃO<br>CONTACTO: +244 923 000 000 - E-MAIL: afocing.geral@gmail.com</p><hr><p><b>FICHA DE ADESÃO N.º:</b> '+ficha+' &nbsp; | &nbsp; <b>Data:</b> '+data+'</p><p><b>CLIENTE:</b> '+cliente+'</p><p><b>MORADOR:</b> '+morador+'</p><p><b>TIPOS DE SERVIÇO:</b> '+servico+'</p><p><b>CAPACIDADE MENSAL:</b> '+capacidade+' &nbsp; | &nbsp; <b>CUSTO DE INSTALAÇÃO:</b> '+instalacao+' Kz</p><p><b>VALOR MENSAL:</b> '+valor+' Kz</p><p><b>EQUIPAMENTO FORNECIDO:</b> '+equip+'</p><p><b>SERVIÇO DE INSTALAÇÃO:</b> '+servInst+'</p><p><b>SITUAÇÃO DO CONTRATO:</b> '+estado+'</p><p><b>OBSERVAÇÃO:</b> '+obs+'</p><br><p>Assinatura do Cliente: ____________________ &nbsp;&nbsp; Assinatura AFOCING: ____________________</p></div>';
+mostrarContratos();}
 function getClientes(){try{return JSON.parse(localStorage.getItem('afocing_clientes')||'[]')}catch(e){return[]}}
-function mostrarClientes(){let cl=getClientes();document.getElementById('listaClientes').innerHTML=cl.length?cl.map(x=>'<div class="func"><span>👤 '+x.nome+'<br><small>'+x.tel+' | '+x.email+'</small></span></div>').join(''):'<p style="font-size:13px">Nenhum cliente ainda.</p>';}
-function salvarCliente(){let n=document.getElementById('cliNome').value.trim();let t=document.getElementById('cliTel').value.trim();let e=document.getElementById('cliEmail').value.trim();let en=document.getElementById('cliEnd').value.trim();let m=document.getElementById('msgCli');if(!n){m.style.color='red';m.innerText='❌ Escreve o nome';return;}let cl=getClientes();cl.push({nome:n,tel:t,email:e,end:en});localStorage.setItem('afocing_clientes',JSON.stringify(cl));m.style.color='green';m.innerText='✅ Cliente guardado!';mostrarClientes();}
+function mostrarClientes(){let cl=getClientes();document.getElementById('listaClientes').innerHTML=cl.length?cl.map(x=>'<div class="func"><span>👤 '+x.nome+'<br><small>'+x.tel+' | '+x.end+'</small></span></div>').join(''):'<p style="font-size:13px">Nenhum cliente ainda.</p>';}
+function salvarCliente(){let n=document.getElementById('cliNome').value.trim();let t=document.getElementById('cliTel').value.trim();let en=document.getElementById('cliEnd').value.trim();let m=document.getElementById('msgCli');if(!n){m.style.color='red';m.innerText='❌ Escreve o nome';return;}let cl=getClientes();cl.push({nome:n,tel:t,end:en});localStorage.setItem('afocing_clientes',JSON.stringify(cl));m.style.color='green';m.innerText='✅ Cliente guardado!';mostrarClientes();}
 mostrarFuncs();mostrarContratos();mostrarClientes();
 </script>
 </body>
