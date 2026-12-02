@@ -13,7 +13,7 @@ body{background:#eef2ff;display:flex;min-height:100vh}
 .sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
 .sidebar .logo h2{font-size:18px;margin-top:5px}
 .sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
-.menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
+.menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600;cursor:pointer}
 .menu a.ativo,.menu a:hover{background:#ff6d00}
 .main{flex:1;padding:18px;overflow:auto}
 .top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
@@ -26,6 +26,9 @@ input,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;bor
 .btn-laranja{background:#ff6d00}
 .btn-verde{background:#16a34a}
 .func{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between}
+.secao{display:none}
+.secao.ativa{display:block}
+.badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 @media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}}
 </style>
 </head>
@@ -35,35 +38,51 @@ input,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;bor
 <div class="sidebar">
 <div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
 <div class="menu">
-<a href="#" class="ativo">📊 <span>Dashboard</span></a>
-<a href="#">👥 <span>Clientes</span></a>
-<a href="#">📄 <span>Contratos</span></a>
-<a href="#">📦 <span>Planos</span></a>
-<a href="#">➕ <span>Novo Cliente</span></a>
-<a href="#">📝 <span>Criar Contratos</span></a>
-<a href="#funcionarios">👤 <span>Funcionários</span></a>
-<a href="#" onclick="sair()">🚪 <span>Sair</span></a>
+<a onclick="mostrar('dashboard',this)" class="ativo">📊 <span>Dashboard</span></a>
+<a onclick="mostrar('clientes',this)">👥 <span>Clientes</span></a>
+<a onclick="mostrar('contratos',this)">📄 <span>Contratos</span></a>
+<a onclick="mostrar('planos',this)">📦 <span>Planos</span></a>
+<a onclick="mostrar('novo',this)">➕ <span>Novo Cliente</span></a>
+<a onclick="mostrar('criar-contrato',this)">📝 <span>Criar Contratos</span></a>
+<a onclick="mostrar('funcionarios',this)">👤 <span>Funcionários</span></a>
+<a onclick="mostrar('config',this)">⚙️ <span>Configurações</span></a>
+<a onclick="sair()">🚪 <span>Sair</span></a>
 </div>
 </div>
 
 <div class="main">
-<div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado como: <span id="emailTop"></span></p></div><div style="font-weight:800;color:#ff6d00">DONO</div></div>
+<div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado como: <span id="emailTop"></span></p></div><div class="badge">👑 DONO</div></div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="secao ativa">
+<div class="card"><h3>👑 Painel do Dono</h3><p style="font-size:13px">Logado como: <b id="emailDono"></b></p><p style="font-size:13px;margin-top:8px">Bem-vindo ao painel AFOCING. Usa o menu do lado para navegar.<br>Para trocar senha ou criar funcionário, vai em <b>⚙️ Configurações</b>.</p><button class="btn btn-laranja" onclick="mostrar('config',document.querySelectorAll('.menu a')[7])">⚙️ IR PARA CONFIGURAÇÕES</button></div>
+<div class="card"><h3>👥 Funcionários Cadastrados</h3><div id="listaFuncDash"></div></div>
+</div>
+
+<!-- OUTRAS SEÇÕES SIMPLES -->
+<div id="clientes" class="secao"><div class="card"><h3>👥 Clientes</h3><p style="font-size:13px">Lista de clientes aqui.</p></div></div>
+<div id="contratos" class="secao"><div class="card"><h3>📄 Contratos</h3><p style="font-size:13px">Lista de contratos aqui.</p></div></div>
+<div id="planos" class="secao"><div class="card"><h3>📦 Planos</h3><p style="font-size:13px">Lista de planos aqui.</p></div></div>
+<div id="novo" class="secao"><div class="card"><h3>➕ Novo Cliente</h3><input placeholder="Nome do cliente"><input placeholder="Telefone"><button class="btn">Guardar Cliente</button></div></div>
+<div id="criar-contrato" class="secao"><div class="card"><h3>📝 Criar Contratos</h3><input placeholder="Cliente"><input placeholder="Plano"><button class="btn">Criar Contrato</button></div></div>
+<div id="funcionarios" class="secao"><div class="card"><h3>👥 Funcionários Cadastrados</h3><div id="listaFunc2"></div></div></div>
+
+<!-- CONFIGURAÇÕES - A NOVA ÁREA -->
+<div id="config" class="secao">
+<div class="card" style="border:2px solid #ff6d00"><h3>⚙️ Configurações</h3><p style="font-size:13px">Aqui geres o Administrador e os Funcionários.</p></div>
 
 <div class="card">
-<h3>Painel do Dono</h3>
-<p style="font-size:13px">Logado como: <b id="emailDono"></b></p>
-<button class="btn btn-laranja" onclick="document.getElementById('caixaTroca').style.display=document.getElementById('caixaTroca').style.display==='none'?'block':'none'">⚙️ Trocar minha senha (dono) - SÓ SE QUISERES</button>
-<div id="caixaTroca" style="display:none;margin-top:10px">
-<input id="novoEmailDono" type="email" placeholder="Novo email do dono">
-<input id="novaSenhaDono" type="password" placeholder="Nova senha">
+<h3>👑 1. Administrador - Trocar Email / Senha</h3>
+<p style="font-size:13px">Email atual: <b id="emailAtual"></b></p>
+<input id="novoEmailDono" type="email" placeholder="Novo email do administrador">
+<input id="novaSenhaDono" type="password" placeholder="Nova senha do administrador">
 <input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha">
-<button class="btn btn-laranja" onclick="salvarTroca()">💾 GUARDAR NOVO EMAIL / SENHA</button>
+<button class="btn btn-laranja" onclick="salvarTroca()">💾 GUARDAR NOVO EMAIL / SENHA DO ADMIN</button>
 <p id="msgTroca" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p>
 </div>
-</div>
 
-<div class="card" id="funcionarios">
-<h3>➕ Criar Funcionário</h3>
+<div class="card">
+<h3>👤 2. Criar Funcionário</h3>
 <input id="nomeFunc" placeholder="Nome do funcionário">
 <input id="emailFunc" type="email" placeholder="Email do funcionário">
 <input id="senhaFunc" type="password" placeholder="Senha do funcionário">
@@ -72,34 +91,43 @@ input,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;bor
 <p id="msgFunc" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p>
 </div>
 
-<div class="card">
-<h3>👥 Funcionários Cadastrados</h3>
-<div id="listaFunc"></div>
+<div class="card"><h3>👥 Funcionários Cadastrados</h3><div id="listaFunc"></div></div>
 </div>
+
 </div>
 
 <script>
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText=email;
 document.getElementById('emailDono').innerText=email;
+document.getElementById('emailAtual').innerText=email;
+function mostrar(id,el){
+document.querySelectorAll('.secao').forEach(s=>s.classList.remove('ativa'));
+document.getElementById(id).classList.add('ativa');
+document.querySelectorAll('.menu a').forEach(a=>a.classList.remove('ativo'));
+if(el) el.classList.add('ativo');
+}
 function salvarTroca(){
 let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();
 let s=document.getElementById('novaSenhaDono').value.trim();
 let c=document.getElementById('confirmaSenhaDono').value.trim();
 let m=document.getElementById('msgTroca');
 if(!e||!e.includes('@')){m.style.color='red';m.innerText='❌ Email inválido';return;}
-if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta';return;}
+if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta - mínimo 4';return;}
 if(s!==c){m.style.color='red';m.innerText='❌ Senhas diferentes';return;}
 localStorage.setItem('afocing_email_dono',e);localStorage.setItem('afocing_senha_dono',s);localStorage.setItem('afocing_user',e);
 m.style.color='green';m.innerText='✅ Guardado! Próximo login: '+e;
+document.getElementById('emailAtual').innerText=e;document.getElementById('emailTop').innerText=e;
 }
 function sair(){localStorage.removeItem('afocing_logado');window.location.href='login-admin.html';}
 function getFuncs(){try{return JSON.parse(localStorage.getItem('afocing_funcs')||'[]')}catch(e){return[]}}
 function mostrarFuncs(){
-let lista=document.getElementById('listaFunc');
+let html='<div class="func"><span>👤 Cosme Bento<br><small>dasilva12cabindes@gmail.com</small></span><span>Funcionário</span></div>';
 let f=getFuncs();
-if(f.length===0){lista.innerHTML='<p style="font-size:13px">👤 Cosme Bento - Funcionário</p>';return;}
-lista.innerHTML=f.map(x=>'<div class="func"><span>👤 '+x.nome+'<br><small>'+x.email+'</small></span><span>'+x.cargo+'</span></div>').join('');
+html+=f.map(x=>'<div class="func"><span>👤 '+x.nome+'<br><small>'+x.email+'</small></span><span>'+x.cargo+'</span></div>').join('');
+document.getElementById('listaFunc').innerHTML=html;
+document.getElementById('listaFuncDash').innerHTML=html;
+document.getElementById('listaFunc2').innerHTML=html;
 }
 function criarFunc(){
 let n=document.getElementById('nomeFunc').value.trim();
@@ -109,7 +137,7 @@ let c=document.getElementById('cargoFunc').value;
 let m=document.getElementById('msgFunc');
 if(!n||!e){m.style.color='red';m.innerText='❌ Preenche nome e email';return;}
 let f=getFuncs();f.push({nome:n,email:e,senha:s,cargo:c});localStorage.setItem('afocing_funcs',JSON.stringify(f));
-m.style.color='green';m.innerText='✅ Funcionário criado!';
+m.style.color='green';m.innerText='✅ Funcionário criado: '+n;
 document.getElementById('nomeFunc').value='';document.getElementById('emailFunc').value='';document.getElementById('senhaFunc').value='';
 mostrarFuncs();
 }
