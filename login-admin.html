@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Login Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden;background:#1a237e}
+body::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:#ff6d00;clip-path:polygon(0 0, 0 38%, 48% 0);z-index:0}
+body::after{content:"";position:absolute;bottom:0;right:0;width:100%;height:100%;background:#d3d5d8;clip-path:polygon(100% 100%, 100% 62%, 58% 100%);z-index:0}
+.wrap{width:100%;max-width:380px;position:relative;z-index:2}
+.card{background:white;width:100%;border-radius:22px;box-shadow:0 15px 35px rgba(0,0,0,.3);text-align:center;padding:0 24px 22px;position:relative;margin-top:65px}
+.logo{width:135px;height:135px;object-fit:cover;background:#e8ddc8;border-radius:50%;padding:5px;display:block;margin:0 auto;border:6px solid white;box-shadow:0 4px 12px rgba(0,0,0,.15);margin-top:-65px}
+h1{color:#1a237e;font-size:26px;font-weight:800;margin-top:16px;line-height:1.2}
+.sub{color:#ff6d00;font-weight:800;font-size:15px;margin-top:6px}
+.box{background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:14px;text-align:left;margin:14px 0}
+.box p{font-size:13px;color:#111827;line-height:1.6;font-weight:600}
+input{width:100%;padding:13px;margin:8px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600;background:#f8fafc;text-align:center;font-size:15px}
+input:focus{outline:none;border-color:#1a237e;background:white}
+.senha-box{position:relative}
+.senha-box input{padding-right:45px}
+.olho{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:18px}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:14px;border-radius:10px;cursor:pointer;font-weight:800;font-size:16px;margin-top:10px}
+.btn-cinza{width:100%;background:#6b7280;color:white;border:0;padding:13px;border-radius:10px;cursor:pointer;font-weight:800;font-size:15px;margin-top:12px}
+.erro{color:#dc2626;font-weight:700;font-size:13px;margin-top:10px;display:none}
+.footer{color:white;font-size:11px;font-weight:600;text-align:center;margin-top:16px;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<img src="logo-afoncing.png" class="logo">
+<div id="telaLogin">
+<h1>👑 Bem-vindo<br>Dono / Admin</h1>
+<p class="sub">Login AFOCING - ADMIN</p>
+<input id="email" type="email" placeholder="Email do dono" value="Silvabento145@gmail.com">
+<div class="senha-box">
+<input id="senha" type="password" placeholder="Senha do dono">
+<button class="olho" onclick="verSenha()" type="button">👁️</button>
+</div>
+<button class="btn" onclick="entrar()">ENTRAR COMO ADMIN →</button>
+<p class="erro" id="erro">❌ Email ou senha de dono errada!</p>
+<div class="box"><p>👑 Só o dono entra aqui.<br>✅ Acesso total: Clientes, Contratos, Planos, Funcionários e Dinheiro.</p><p style="margin-top:8px">👷 És funcionário? <a href="index.html" style="color:#1a237e">Clica aqui para o login do funcionário</a></p></div>
+</div>
+<div id="telaLogado" class="hidden">
+<h1>Bem-vindo Dono 👑</h1>
+<p class="sub">Logado como: <span id="mostraEmail"></span></p>
+<div class="box"><p>✅ Acesso total à AFOCING.</p></div>
+<button class="btn" onclick="irPainel()">📊 IR PARA O PAINEL ADMIN →</button>
+<button class="btn-cinza" onclick="sair()">Sair</button>
+</div>
+</div>
+<p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos<br>reservados</p>
+</div>
+<script>
+function verSenha(){let c=document.getElementById('senha');c.type=c.type==='password'?'text':'password';}
+function entrar(){
+  let email=document.getElementById('email').value.trim().toLowerCase();
+  let senha=document.getElementById('senha').value.trim();
+  let senhaDonoSalva=localStorage.getItem('afocing_senha_dono');
+  let isDonoEmail=(email==='silvabento145@gmail.com'||email==='admin@afocing.ao');
+  let isDonoSenha=(senha==='afocing2026'||senha==='admin123'||(senhaDonoSalva&&senha===senhaDonoSalva));
+  if(isDonoEmail&&isDonoSenha){
+    localStorage.setItem('afocing_logado','sim');
+    localStorage.setItem('afocing_user',email);
+    localStorage.setItem('afocing_tipo','dono');
+    localStorage.removeItem('afocing_func_logado');
+    document.getElementById('mostraEmail').innerText=email;
+    document.getElementById('telaLogin').classList.add('hidden');
+    document.getElementById('telaLogado').classList.remove('hidden');
+  }else{
+    document.getElementById('erro').style.display='block';
+  }
+}
+function irPainel(){window.location.href='admin.html';}
+function sair(){localStorage.removeItem('afocing_logado');localStorage.removeItem('afocing_tipo');document.getElementById('telaLogado').classList.add('hidden');document.getElementById('telaLogin').classList.remove('hidden');}
+document.getElementById('senha').addEventListener('keypress',e=>{if(e.key==='Enter')entrar();});
+</script>
+</body>
+</html>
