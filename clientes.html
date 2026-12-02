@@ -24,13 +24,23 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 .card{background:white;border-radius:14px;padding:20px;margin-top:14px}
 input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px}
 .cliente{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cliente.vencido{border-left:5px solid #dc2626;background:#fef2f2}
+.cliente.avencer{border-left:5px solid #f97316;background:#fff7ed}
+.cliente.ativo{border-left:5px solid #16a34a}
 .cliente b{color:#1a237e}
-.cliente small{color:#555;display:block}
+.cliente small{color:#555;display:block;line-height:1.5}
 .btn{padding:9px 12px;border:0;border-radius:8px;font-weight:800;cursor:pointer;color:white;font-size:12px}
 .btn-azul{background:#1a237e}
 .btn-vermelho{background:#dc2626}
+.btn-verde{background:#16a34a}
+.btn-wpp{background:#25D366}
 .btn-laranja{background:#ff6d00;width:100%;padding:14px;border-radius:10px;margin-top:10px}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.badge2{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;color:white}
+.bg-verde{background:#16a34a}.bg-laranja{background:#f97316}.bg-vermelho{background:#dc2626}.bg-cinza{background:#64748b}
+.filtros{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.filtros button{padding:8px 12px;border:1px solid #ddd;background:#fff;border-radius:20px;font-weight:700;cursor:pointer;font-size:12px}
+.filtros button.ativo{background:#1a237e;color:white}
 @media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.cliente{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
@@ -42,6 +52,7 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bo
 <a href="dashboard.html">📊 <span>Dashboard</span></a>
 <a href="clientes.html" class="ativo">👥 <span>Clientes</span></a>
 <a href="contratos.html">📄 <span>Contratos</span></a>
+<a href="gestao.html">📅 <span>Gestão / Vencimentos</span></a>
 <a href="planos.html">📦 <span>Planos</span></a>
 <a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
 <a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
@@ -51,13 +62,20 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bo
 </div>
 </div>
 <div class="main">
-<div class="top"><div><h1>👥 Clientes - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
+<div class="top"><div><h1>👥 Clientes - AFOCING</h1><p>Logado: <span id="emailTop"></span> | Hoje: <b id="hoje"></b></p></div><div class="badge">DONO</div></div>
 <div class="card">
 <h3>Todos os Clientes (<span id="total">0</span>)</h3>
-<input id="pesquisa" placeholder="🔍 Pesquisar cliente, BI, morador..." oninput="filtrar()">
+<input id="pesquisa" placeholder="🔍 Pesquisar cliente, BI, morador..." oninput="mostrar()">
+<div class="filtros">
+<button class="ativo" onclick="setFiltro('todos',this)">TODOS</button>
+<button onclick="setFiltro('ativo',this)">✅ ATIVOS</button>
+<button onclick="setFiltro('avencer',this)">⚠️ A VENCER</button>
+<button onclick="setFiltro('vencido',this)">❌ VENCIDOS</button>
+</div>
 <div id="lista"><p>A carregar...</p></div>
 <button class="btn-laranja" onclick="window.location.href='novo-cliente.html'">➕ NOVO CLIENTE</button>
 <button class="btn-laranja" style="background:#16a34a" onclick="carregar(true)">🔄 SINCRONIZAR CLIENTES DOS CONTRATOS</button>
+<button class="btn-laranja" style="background:#1a237e" onclick="window.location.href='gestao.html'">📅 VER GESTÃO / VENCIMENTOS</button>
 </div>
 </div>
 <script>
@@ -73,47 +91,81 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 document.getElementById('emailTop').innerText = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+document.getElementById('hoje').innerText = new Date().toLocaleDateString('pt-PT');
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
 let todos = [];
+let contratosPorNome = {};
+let filtroAtual = 'todos';
+function parseData(d){ if(!d) return null; if(d.seconds) return new Date(d.seconds*1000); return new Date(d+'T12:00:00'); }
+function calcVencimento(data){ let d=parseData(data); if(!d) return null; let v=new Date(d); v.setDate(v.getDate()+30); return v; }
+function diasRestantes(venc){ if(!venc) return 999; let h=new Date(); h.setHours(0,0,0,0); return Math.ceil((venc-h)/(1000*60*60*24)); }
+function getStatusPorContrato(c){
+  if(!c) return {tipo:'sem', texto:'SEM CONTRATO', cor:'bg-cinza', classe:'', dias:999, venc:null};
+  let venc = calcVencimento(c.data);
+  let dias = diasRestantes(venc);
+  if(dias<0) return {tipo:'vencido', texto:'❌ VENCIDO há '+Math.abs(dias)+' dias', cor:'bg-vermelho', classe:'vencido', dias:dias, venc:venc};
+  if(dias<=5) return {tipo:'avencer', texto:'⚠️ VENCE EM '+dias+' DIAS', cor:'bg-laranja', classe:'avencer', dias:dias, venc:venc};
+  return {tipo:'ativo', texto:'✅ ATIVO - faltam '+dias+' dias', cor:'bg-verde', classe:'ativo', dias:dias, venc:venc};
+}
 async function carregar(forcarSync){
   let lista = document.getElementById('lista');
   lista.innerHTML = 'A carregar...';
-  todos = [];
-  // 1. Busca em clientes
+  todos = []; contratosPorNome = {};
   let snap = await db.collection('clientes').get();
   snap.forEach(d=>{ let c=d.data(); c._id=d.id; c._origem='clientes'; todos.push(c); });
-  // 2. Busca em contratos e junta quem não está em clientes
-  let snap2 = await db.collection('contratos').get();
+  let snap2 = await db.collection('contratos').orderBy('criado','desc').get().catch(async()=> await db.collection('contratos').get());
   let nomesClientes = todos.map(x=>(x.nome||'').toLowerCase().trim());
   let novos = [];
   snap2.forEach(d=>{
-    let ct=d.data();
+    let ct=d.data(); ct._id=d.id;
     let nome=(ct.cliente||ct.nome||'').trim();
     if(!nome) return;
-    if(!nomesClientes.includes(nome.toLowerCase())){
+    let chave = nome.toLowerCase();
+    // guarda só o contrato mais recente por nome
+    if(!contratosPorNome[chave]) contratosPorNome[chave]=ct;
+    if(!nomesClientes.includes(chave)){
       let novo={nome:nome, bi:ct.bi||'', tel:ct.telefone||ct.tel||'', telefone:ct.telefone||ct.tel||'', endereco:ct.morador||ct.endereco||'', morador:ct.morador||ct.endereco||'', municipio:ct.municipio||'CABINDA', plano:ct.servico||ct.tipoServico||'', _origem:'contrato'};
       todos.push(novo);
-      nomesClientes.push(nome.toLowerCase());
+      nomesClientes.push(chave);
       novos.push(novo);
     }
   });
-  // 3. Se encontrou novos, guarda mesmo em clientes para da próxima vez já aparecer
   if(novos.length>0 && forcarSync!==false){
-    for(let n of novos){
-      try{ await db.collection('clientes').add({...n, criado:Date.now()}); }catch(e){}
-    }
+    for(let n of novos){ try{ await db.collection('clientes').add({...n, criado:Date.now()}); }catch(e){} }
   }
+  mostrar();
+}
+function setFiltro(f,btn){
+  filtroAtual=f;
+  document.querySelectorAll('.filtros button').forEach(b=>b.classList.remove('ativo'));
+  btn.classList.add('ativo');
   mostrar();
 }
 function mostrar(){
   let lista = document.getElementById('lista');
   let q = document.getElementById('pesquisa').value.toLowerCase();
-  let f = todos.filter(c=> (c.nome||'').toLowerCase().includes(q) || (c.bi||'').toLowerCase().includes(q) || (c.endereco||c.morador||'').toLowerCase().includes(q));
-  document.getElementById('total').innerText = f.length;
-  if(f.length===0){ lista.innerHTML='<p>Nenhum cliente ainda. Clica em Novo Cliente.</p>'; return; }
-  lista.innerHTML = f.map((c,i)=>{
+  let filtrados = todos.filter(c=>{
+    if(q && !((c.nome||'').toLowerCase().includes(q) || (c.bi||'').toLowerCase().includes(q) || (c.endereco||c.morador||'').toLowerCase().includes(q))) return false;
+    if(filtroAtual==='todos') return true;
+    let ct = contratosPorNome[(c.nome||'').toLowerCase()];
+    return getStatusPorContrato(ct).tipo===filtroAtual;
+  });
+  // ordena vencidos primeiro
+  filtrados.sort((a,b)=>{
+    let sa=getStatusPorContrato(contratosPorNome[(a.nome||'').toLowerCase()]);
+    let sb=getStatusPorContrato(contratosPorNome[(b.nome||'').toLowerCase()]);
+    return sa.dias - sb.dias;
+  });
+  document.getElementById('total').innerText = filtrados.length;
+  if(filtrados.length===0){ lista.innerHTML='<p>Nenhum cliente neste filtro.</p>'; return; }
+  lista.innerHTML = filtrados.map(c=>{
     let idx = todos.indexOf(c);
-    return `<div class="cliente"><div><b>${c.nome||''}</b><small>BI: ${c.bi||'-'} | Morador: ${c.endereco||c.morador||'-'} | Município: ${c.municipio||'CABINDA'} | Tel: ${c.telefone||c.tel||'-'} | Plano: ${c.plano||c.servico||'-'}</small></div><div style="display:flex;gap:6px"><button class="btn btn-azul" onclick="criarContrato(${idx})">📝 CONTRATO</button><button class="btn btn-vermelho" onclick="apagar('${c._id||''}',${idx})">🗑️</button></div></div>`;
+    let ct = contratosPorNome[(c.nome||'').toLowerCase()];
+    let s = getStatusPorContrato(ct);
+    let vencTxt = s.venc ? s.venc.toLocaleDateString('pt-PT') : '-';
+    let tel = (c.telefone||c.tel||'').replace(/\s/g,'');
+    let msgWpp = encodeURIComponent(`Olá ${c.nome}, aqui é AFOCING. O teu plano vence dia ${vencTxt}. Queres renovar agora para continuar sem interrupção?`);
+    return `<div class="cliente ${s.classe}"><div><b>${c.nome||''}</b><small>BI: ${c.bi||'-'} | Morador: ${c.endereco||c.morador||'-'} | Município: ${c.municipio||'CABINDA'} | Tel: ${c.telefone||c.tel||'-'} | Plano: ${c.plano||c.servico||'-'}</small><small>📅 Contrato: ${ct ? 'Ficha '+(ct.ficha||'-')+' | Vence: '+vencTxt : 'Sem contrato'} <span class="badge2 ${s.cor}">${s.texto}</span></small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-verde" onclick="renovarCliente(${idx})">🔄 RENOVAR</button>${tel?`<button class="btn btn-wpp" onclick="window.open('https://wa.me/244${tel.replace(/^0+/,'')}?text=${msgWpp}','_blank')">💬</button>`:''}<button class="btn btn-azul" onclick="criarContrato(${idx})">📝 CONTRATO</button><button class="btn btn-vermelho" onclick="apagar('${c._id||''}',${idx})">🗑️</button></div></div>`;
   }).join('');
 }
 function filtrar(){ mostrar(); }
@@ -121,6 +173,21 @@ function criarContrato(idx){
   let c = todos[idx];
   localStorage.setItem('afocing_cliente_contrato', JSON.stringify(c));
   window.location.href='criar-contrato.html';
+}
+async function renovarCliente(idx){
+  let c = todos[idx];
+  let ct = contratosPorNome[(c.nome||'').toLowerCase()];
+  if(!ct){ alert('Este cliente ainda não tem contrato. Cria um contrato primeiro.'); criarContrato(idx); return; }
+  if(!confirm('Renovar '+c.nome+' por mais 30 dias a partir de hoje?')) return;
+  let hojeStr = new Date().toISOString().split('T')[0];
+  try{
+    await db.collection('contratos').doc(ct._id).update({estado:'RENOVADO', renovadoEm:Date.now()});
+    let novo = {...ct}; delete novo._id;
+    novo.data = hojeStr; novo.estado='PAGO'; novo.criado=Date.now(); novo.renovacaoDe=ct._id;
+    await db.collection('contratos').add(novo);
+    alert('✅ Renovado! Novo vencimento: '+calcVencimento(hojeStr).toLocaleDateString('pt-PT'));
+    carregar(false);
+  }catch(e){ alert('Erro: '+e.message); }
 }
 async function apagar(id, idx){
   if(!confirm('Apagar este cliente?')) return;
