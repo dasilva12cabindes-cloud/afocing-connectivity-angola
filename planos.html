@@ -28,18 +28,13 @@ label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:10px
 input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none}
 input:focus,select:focus{border-color:#1a237e}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:14px}
 .btn-laranja{background:#ff6d00}
-.btn-verde{background:#16a34a}
 .btn-cinza{background:#64748b}
-.btn-peq{width:auto;padding:8px 12px;font-size:12px;margin-top:0}
-.btn-vermelho{background:#dc2626}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 .msg{padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:12px;display:none;text-align:center}
 .msg.sucesso{background:#dcfce7;color:#166534;display:block}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
-/* PLANOS */
 .planos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
 .plano{background:white;border-radius:14px;padding:20px;text-align:center;position:relative;border:2px solid #e2e8f0}
 .plano.destaque{border-color:#ff6d00;box-shadow:0 4px 20px rgba(255,109,0,.2)}
@@ -47,12 +42,17 @@ input:focus,select:focus{border-color:#1a237e}
 .plano h4{font-size:14px;color:#1a237e;margin-top:8px}
 .plano .preco{font-size:24px;font-weight:800;color:#1a237e;margin:8px 0 2px}
 .plano .preco small{font-size:13px;font-weight:600}
-.plano .sub{font-size:12px;color:#777;margin-bottom:12px}
 .plano ul{list-style:none;text-align:left;font-size:13px;line-height:2}
 .plano ul li:before{content:'✅ '}
 .plano .acoes{display:flex;gap:6px;margin-top:14px}
 .plano .acoes button{flex:1;padding:10px;border:0;border-radius:8px;font-weight:800;color:white;cursor:pointer;font-size:12px}
-@media(max-width:900px){.planos{grid-template-columns:1fr 1fr}.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.duas,.tres{grid-template-columns:1fr}}
+.vel-box{display:flex;gap:8px;margin:10px 0}
+.vel-box div{flex:1;background:#eef2ff;border-radius:10px;padding:10px}
+.vel-box div b{font-size:16px;color:#1a237e;display:block}
+.vel-box div span{font-size:11px;font-weight:700;color:#555}
+.vel-box .up{background:#dcfce7}
+.vel-box .down{background:#dbeafe}
+@media(max-width:900px){.planos{grid-template-columns:1fr 1fr}.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.duas{grid-template-columns:1fr}}
 @media(max-width:550px){.planos{grid-template-columns:1fr}}
 </style>
 </head>
@@ -76,30 +76,28 @@ input:focus,select:focus{border-color:#1a237e}
 <div class="main">
 <div class="top"><div><h1>📦 Planos - AFOCING</h1><p>Logado: <span id="emailTop"></span> | <span id="totalPlanos">0</span> planos</p></div><div class="badge">DONO</div></div>
 
-<!-- CRIAR PLANO -->
 <div class="card">
 <h3>➕ Criar Novo Plano</h3>
 <div class="duas">
-<div><label>Nome do Plano *</label><input id="nome" placeholder="Ex: BÁSICO, FAMILIAR, EMPRESARIAL"></div>
-<div><label>Preço por Mês (Kz) *</label><input id="preco" type="number" placeholder="Ex: 15000"></div>
+<div><label>Nome do Plano *</label><input id="nome" placeholder="Ex: MAIMBE, BÁSICO, FAMILIAR"></div>
+<div><label>Preço por Mês (Kz) *</label><input id="preco" type="number" placeholder="Ex: 25000"></div>
 </div>
-<div class="tres">
-<div><label>Velocidade</label><input id="velocidade" placeholder="Ex: 10 Mbps"></div>
-<div><label>Para quem?</label><input id="descricao" placeholder="Ex: Para casa pequena"></div>
+<div class="duas" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
+<div><label>⬇️ DOWNLOAD (Mbps) *</label><input id="download" type="number" placeholder="Ex: 25"></div>
+<div><label>⬆️ UPLOAD (Mbps) *</label><input id="upload" type="number" placeholder="Ex: 10"></div>
+</div>
+<div class="duas">
 <div><label>Instalação (Kz)</label><input id="instalacao" type="number" placeholder="Ex: 85000" value="85000"></div>
+<div><label>Plano em Destaque?</label><select id="destaque"><option value="nao">Não - Normal</option><option value="sim">Sim - MAIS VENDIDO ⭐</option></select></div>
 </div>
+<div><label>Cor do Botão</label><select id="cor"><option value="#1a237e">Azul AFOCING</option><option value="#ff6d00">Laranja</option><option value="#16a34a">Verde</option></select></div>
 <label>Benefícios (um por linha)</label>
 <textarea id="beneficios" rows="4" placeholder="Internet ilimitada&#10;Suporte WhatsApp&#10;Instalação Grátis&#10;Router Grátis"></textarea>
-<div class="duas">
-<div><label>Plano em Destaque?</label><select id="destaque"><option value="nao">Não - Normal</option><option value="sim">Sim - MAIS VENDIDO ⭐</option></select></div>
-<div><label>Cor do Botão</label><select id="cor"><option value="#1a237e">Azul AFOCING</option><option value="#ff6d00">Laranja</option><option value="#16a34a">Verde</option></select></div>
-</div>
 <div id="msg" class="msg"></div>
 <button class="btn btn-laranja" onclick="salvarPlano()" id="btnSalvar">✅ CRIAR PLANO</button>
 <button class="btn btn-cinza" onclick="limparForm()" id="btnCancelar" style="display:none">❌ CANCELAR EDIÇÃO</button>
 </div>
 
-<!-- LISTA DE PLANOS -->
 <div class="planos" id="listaPlanos"><p style="font-size:13px">A carregar planos...</p></div>
 
 <div class="card">
@@ -128,12 +126,11 @@ async function carregar(){
   let snap = await db.collection('planos').orderBy('criado','asc').get().catch(async()=> await db.collection('planos').get());
   planos = [];
   snap.forEach(doc=>{ let p=doc.data(); p._id=doc.id; planos.push(p); });
-  // Se ainda não há planos, cria os 3 padrão da foto
   if(planos.length===0){
     let padrao = [
-      {nome:'BÁSICO', preco:15000, velocidade:'10 Mbps', descricao:'Para casa pequena', instalacao:85000, beneficios:'Internet ilimitada\nSuporte WhatsApp\nInstalação Grátis', destaque:'nao', cor:'#1a237e', criado:Date.now()},
-      {nome:'FAMILIAR', preco:25000, velocidade:'25 Mbps', descricao:'Para família toda', instalacao:85000, beneficios:'Internet ilimitada\nSuporte Prioritário\nRouter Grátis\nInstalação Grátis', destaque:'sim', cor:'#ff6d00', criado:Date.now()+1},
-      {nome:'EMPRESARIAL', preco:50000, velocidade:'50 Mbps', descricao:'Para empresas', instalacao:85000, beneficios:'Internet ilimitada\nIP Fixo\nSuporte 24h\nRouter Grátis', destaque:'nao', cor:'#1a237e', criado:Date.now()+2}
+      {nome:'BÁSICO', preco:15000, download:10, upload:5, instalacao:85000, beneficios:'Internet ilimitada\nSuporte WhatsApp\nInstalação Grátis', destaque:'nao', cor:'#1a237e', criado:Date.now()},
+      {nome:'FAMILIAR', preco:25000, download:25, upload:10, instalacao:85000, beneficios:'Internet ilimitada\nSuporte Prioritário\nRouter Grátis\nInstalação Grátis', destaque:'sim', cor:'#ff6d00', criado:Date.now()+1},
+      {nome:'EMPRESARIAL', preco:50000, download:50, upload:25, instalacao:85000, beneficios:'Internet ilimitada\nIP Fixo\nSuporte 24h\nRouter Grátis', destaque:'nao', cor:'#1a237e', criado:Date.now()+2}
     ];
     for(let p of padrao){ let r=await db.collection('planos').add(p); p._id=r.id; planos.push(p); }
   }
@@ -145,11 +142,16 @@ function mostrar(){
   if(planos.length===0){ el.innerHTML='<p>Nenhum plano. Cria o primeiro em cima.</p>'; return; }
   el.innerHTML = planos.map(p=>{
     let bens = (p.beneficios||'').split('\n').filter(x=>x.trim()).map(b=>`<li>${b.trim()}</li>`).join('');
+    let down = p.download || '-';
+    let up = p.upload || '-';
     return `<div class="plano ${p.destaque==='sim'?'destaque':''}">
       ${p.destaque==='sim'?'<div class="tag">⭐ MAIS VENDIDO</div>':''}
       <h4>${p.nome||''}</h4>
       <div class="preco">${Number(p.preco||0).toLocaleString('pt-AO')} Kz <small>/ mês</small></div>
-      <div class="sub">${p.velocidade||''} - ${p.descricao||''}</div>
+      <div class="vel-box">
+        <div class="down"><span>⬇️ DOWNLOAD</span><b>${down} Mbps</b></div>
+        <div class="up"><span>⬆️ UPLOAD</span><b>${up} Mbps</b></div>
+      </div>
       <ul>${bens}</ul>
       <p style="font-size:12px;margin-top:10px;color:#555">Instalação: <b>${Number(p.instalacao||0).toLocaleString('pt-AO')} Kz</b></p>
       <div class="acoes">
@@ -162,8 +164,8 @@ function mostrar(){
 async function salvarPlano(){
   let nome = document.getElementById('nome').value.trim();
   let preco = document.getElementById('preco').value.trim();
-  let velocidade = document.getElementById('velocidade').value.trim();
-  let descricao = document.getElementById('descricao').value.trim();
+  let download = document.getElementById('download').value.trim();
+  let upload = document.getElementById('upload').value.trim();
   let instalacao = document.getElementById('instalacao').value.trim();
   let beneficios = document.getElementById('beneficios').value.trim();
   let destaque = document.getElementById('destaque').value;
@@ -171,7 +173,7 @@ async function salvarPlano(){
   let msg = document.getElementById('msg');
   if(!nome || !preco){ msg.className='msg erro'; msg.innerText='⚠️ Preenche Nome e Preço!'; return; }
   try{
-    let dados = {nome:nome.toUpperCase(), preco:Number(preco), velocidade:velocidade, descricao:descricao, instalacao:Number(instalacao||0), beneficios:beneficios, destaque:destaque, cor:cor, criado:Date.now()};
+    let dados = {nome:nome.toUpperCase(), preco:Number(preco), download:Number(download||0), upload:Number(upload||0), velocidade:(download||'')+' Mbps', instalacao:Number(instalacao||0), beneficios:beneficios, destaque:destaque, cor:cor, criado:Date.now()};
     if(editandoId){
       await db.collection('planos').doc(editandoId).update(dados);
       msg.className='msg sucesso'; msg.innerText='✅ Plano atualizado!';
@@ -189,8 +191,8 @@ function editar(id){
   editandoId = id;
   document.getElementById('nome').value = p.nome||'';
   document.getElementById('preco').value = p.preco||'';
-  document.getElementById('velocidade').value = p.velocidade||'';
-  document.getElementById('descricao').value = p.descricao||'';
+  document.getElementById('download').value = p.download||'';
+  document.getElementById('upload').value = p.upload||'';
   document.getElementById('instalacao').value = p.instalacao||'';
   document.getElementById('beneficios').value = p.beneficios||'';
   document.getElementById('destaque').value = p.destaque||'nao';
@@ -206,7 +208,7 @@ async function apagar(id){
 }
 function limparForm(){
   editandoId=null;
-  ['nome','preco','velocidade','descricao','beneficios'].forEach(i=>document.getElementById(i).value='');
+  ['nome','preco','download','upload','beneficios'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('instalacao').value='85000';
   document.getElementById('destaque').value='nao';
   document.getElementById('btnSalvar').innerText='✅ CRIAR PLANO';
