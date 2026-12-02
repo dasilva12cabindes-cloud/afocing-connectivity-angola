@@ -3,51 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFOCING - Painel Admin</title>
+<title>AFOCING - Controlo de Contratos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
-body{background:#1a237e;min-height:100vh;padding:15px;position:relative}
-body::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:#ff6d00;clip-path:polygon(0 0,0 30%,40% 0);z-index:0}
-.wrap{max-width:520px;margin:0 auto;position:relative;z-index:2}
-.top{background:white;border-radius:22px;padding:20px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.3);margin-top:10px}
-.top h1{color:#1a237e;font-size:22px;font-weight:800}
-.top p{color:#ff6d00;font-weight:700;font-size:13px;margin-top:5px}
-.card{background:white;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.card h2{color:#1a237e;font-size:16px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mini{background:#eef2ff;border-radius:12px;padding:14px;text-align:center}
-.mini b{font-size:20px;color:#1a237e;display:block}
-.mini span{font-size:12px;font-weight:700;color:#555}
-.btn{width:100%;background:#1a237e;color:white;border:0;padding:14px;border-radius:12px;font-weight:800;font-size:14px;margin-top:9px;cursor:pointer}
+body{background:#eef2ff;display:flex;min-height:100vh}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0}
+.sidebar .logo{text-align:center;padding:0 15px 15px}
+.sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
+.sidebar .logo h2{font-size:18px;margin-top:5px}
+.sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
+.menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
+.menu a.ativo,.menu a:hover{background:#ff6d00}
+.main{flex:1;padding:18px;overflow:auto}
+.top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{color:#1a237e;font-size:19px}
+.top p{font-size:12px;color:#555}
+.card{background:white;border-radius:14px;padding:16px;margin-top:14px}
+.card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
+input,select{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
 .btn-laranja{background:#ff6d00}
-.btn-cinza{background:#6b7280}
 .btn-verde{background:#16a34a}
-input{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600}
-.footer{color:white;text-align:center;font-size:11px;margin-top:14px;font-weight:600}
+.func{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}}
 </style>
 </head>
 <body>
 <script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
-<div class="wrap">
-<div class="top">
-<h1>👑 Painel do Dono</h1>
-<p>AFOCING CONNECTIVITY ANGOLA</p>
-<p style="color:#333">Logado: <span id="emailLogado"></span></p>
+
+<div class="sidebar">
+<div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
+<div class="menu">
+<a href="#" class="ativo">📊 <span>Dashboard</span></a>
+<a href="#">👥 <span>Clientes</span></a>
+<a href="#">📄 <span>Contratos</span></a>
+<a href="#">📦 <span>Planos</span></a>
+<a href="#">➕ <span>Novo Cliente</span></a>
+<a href="#">📝 <span>Criar Contratos</span></a>
+<a href="#funcionarios">👤 <span>Funcionários</span></a>
+<a href="#" onclick="sair()">🚪 <span>Sair</span></a>
+</div>
 </div>
 
-<div class="card">
-<h2>📊 Resumo Rápido</h2>
-<div class="grid">
-<div class="mini"><b>✅</b><span>Site Online</span></div>
-<div class="mini"><b>👑</b><span>Modo Dono</span></div>
-</div>
-</div>
+<div class="main">
+<div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado como: <span id="emailTop"></span></p></div><div style="font-weight:800;color:#ff6d00">👑 DONO</div></div>
 
 <div class="card">
-<h2>⚙️ Acesso do Dono - OPCIONAL</h2>
-<p style="font-size:13px">Não precisas trocar. Só se quiseres.</p>
-<button class="btn btn-laranja" onclick="document.getElementById('caixaTroca').style.display=document.getElementById('caixaTroca').style.display==='none'?'block':'none'">⚙️ TROCAR EMAIL / SENHA (SÓ SE QUISERES)</button>
+<h3>👑 Painel do Dono</h3>
+<p style="font-size:13px">Logado como: <b id="emailDono"></b></p>
+<button class="btn btn-laranja" onclick="document.getElementById('caixaTroca').style.display=document.getElementById('caixaTroca').style.display==='none'?'block':'none'">⚙️ Trocar minha senha (dono) - SÓ SE QUISERES</button>
 <div id="caixaTroca" style="display:none;margin-top:10px">
 <input id="novoEmailDono" type="email" placeholder="Novo email do dono">
 <input id="novaSenhaDono" type="password" placeholder="Nova senha">
@@ -57,17 +62,26 @@ input{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;border-rad
 </div>
 </div>
 
+<div class="card" id="funcionarios">
+<h3>➕ Criar Funcionário</h3>
+<input id="nomeFunc" placeholder="Nome do funcionário">
+<input id="emailFunc" type="email" placeholder="Email do funcionário">
+<input id="senhaFunc" type="password" placeholder="Senha do funcionário">
+<select id="cargoFunc"><option>Funcionário</option><option>Admin</option></select>
+<button class="btn btn-verde" onclick="criarFunc()">➕ Criar Funcionário</button>
+<p id="msgFunc" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p>
+</div>
+
 <div class="card">
-<h2>📦 Gestão</h2>
-<button class="btn" onclick="window.location.href='index.html'">🏠 VER SITE PRINCIPAL</button>
-<button class="btn btn-verde" onclick="window.location.href='funcionarios.html'">👥 FUNCIONÁRIOS</button>
-<button class="btn btn-laranja" onclick="window.location.href='index.html'">📦 PRODUTOS / LOJA</button>
-<button class="btn btn-cinza" onclick="sair()">🚪 SAIR DO PAINEL</button>
+<h3>👥 Funcionários Cadastrados</h3>
+<div id="listaFunc"></div>
 </div>
-<p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos reservados</p>
 </div>
+
 <script>
-document.getElementById('emailLogado').innerText=localStorage.getItem('afocing_user')||'silvabento145@gmail.com';
+let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+document.getElementById('emailTop').innerText=email;
+document.getElementById('emailDono').innerText=email;
 function salvarTroca(){
 let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();
 let s=document.getElementById('novaSenhaDono').value.trim();
@@ -76,12 +90,30 @@ let m=document.getElementById('msgTroca');
 if(!e||!e.includes('@')){m.style.color='red';m.innerText='❌ Email inválido';return;}
 if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta';return;}
 if(s!==c){m.style.color='red';m.innerText='❌ Senhas diferentes';return;}
-localStorage.setItem('afocing_email_dono',e);
-localStorage.setItem('afocing_senha_dono',s);
-localStorage.setItem('afocing_user',e);
+localStorage.setItem('afocing_email_dono',e);localStorage.setItem('afocing_senha_dono',s);localStorage.setItem('afocing_user',e);
 m.style.color='green';m.innerText='✅ Guardado! Próximo login: '+e;
 }
 function sair(){localStorage.removeItem('afocing_logado');window.location.href='login-admin.html';}
+function getFuncs(){try{return JSON.parse(localStorage.getItem('afocing_funcs')||'[]')}catch(e){return[]}}
+function mostrarFuncs(){
+let lista=document.getElementById('listaFunc');
+let f=getFuncs();
+if(f.length===0){lista.innerHTML='<p style="font-size:13px">👤 Cosme Bento - Funcionário</p>';return;}
+lista.innerHTML=f.map(x=>'<div class="func"><span>👤 '+x.nome+'<br><small>'+x.email+'</small></span><span>'+x.cargo+'</span></div>').join('');
+}
+function criarFunc(){
+let n=document.getElementById('nomeFunc').value.trim();
+let e=document.getElementById('emailFunc').value.trim();
+let s=document.getElementById('senhaFunc').value.trim();
+let c=document.getElementById('cargoFunc').value;
+let m=document.getElementById('msgFunc');
+if(!n||!e){m.style.color='red';m.innerText='❌ Preenche nome e email';return;}
+let f=getFuncs();f.push({nome:n,email:e,senha:s,cargo:c});localStorage.setItem('afocing_funcs',JSON.stringify(f));
+m.style.color='green';m.innerText='✅ Funcionário criado!';
+document.getElementById('nomeFunc').value='';document.getElementById('emailFunc').value='';document.getElementById('senhaFunc').value='';
+mostrarFuncs();
+}
+mostrarFuncs();
 </script>
 </body>
 </html>
