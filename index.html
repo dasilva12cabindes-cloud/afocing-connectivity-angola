@@ -38,9 +38,7 @@ input:focus{outline:none;border-color:#ff6d00;background:white}
 <div id="telaLogin">
 <h1>Bem-vindo<br>Funcionário 👋</h1>
 <p class="sub">Login AFOCING</p>
-<!-- SÓ DIZ "Email" - SEM EXEMPLO -->
 <input id="email" type="email" placeholder="Email">
-<!-- SENHA COM OLHO PARA VER -->
 <div class="senha-box">
 <input id="senha" type="password" placeholder="Senha">
 <button class="olho" onclick="verSenha()" type="button">👁️</button>
@@ -51,11 +49,11 @@ input:focus{outline:none;border-color:#ff6d00;background:white}
 </div>
 
 <div id="telaLogado" class="hidden">
-<h1>Bem-vindo Funcionário 👋</h1>
+<h1 id="tituloLogado">Bem-vindo 👋</h1>
 <p class="sub">Logado como: <span id="mostraEmail"></span></p>
+<p id="tipoConta" style="font-size:13px;font-weight:800;color:#ff6d00;margin-top:6px"></p>
 <div class="box-verde">
-<p>✅ Tens acesso ao sistema da AFOCING.</p>
-<p style="margin-top:8px">Aqui depois vamos colocar: Clientes, Pagamentos, Recargas, etc.</p>
+<p id="textoAcesso">✅ Tens acesso ao sistema da AFOCING.</p>
 </div>
 <button class="btn-laranja" onclick="irPainel()">📊 IR PARA O PAINEL →</button>
 <button class="btn-cinza" onclick="sair()">Sair</button>
@@ -73,25 +71,59 @@ function verSenha(){
 function entrar(){
   let email = document.getElementById('email').value.trim().toLowerCase();
   let senha = document.getElementById('senha').value.trim();
+  if(!email || !senha){
+    document.getElementById('erro').innerText = '❌ Escreve email e senha!';
+    document.getElementById('erro').style.display='block';
+    return;
+  }
   let funcs = JSON.parse(localStorage.getItem('afocing_funcs')) || [];
-  let okDono = (email === 'silvabento145@gmail.com' || email === 'admin@afocing.ao') && (senha === 'afocing2026' || senha === 'admin123');
+  // --- DONO ---
+  let senhaDonoSalva = localStorage.getItem('afocing_senha_dono');
+  let isDonoEmail = (email === 'silvabento145@gmail.com' || email === 'admin@afocing.ao');
+  let isDonoSenha = (senha === 'afocing2026' || senha === 'admin123' || (senhaDonoSalva && senha === senhaDonoSalva));
+  // --- FUNCIONÁRIO ---
   let f = funcs.find(x => x.email.toLowerCase() === email && x.senha === senha);
-  if(okDono || f){
-    let emailFinal = f ? f.email : email;
+
+  if(isDonoEmail && isDonoSenha){
     localStorage.setItem('afocing_logado','sim');
-    localStorage.setItem('afocing_user', emailFinal);
-    document.getElementById('mostraEmail').innerText = emailFinal;
-    document.getElementById('telaLogin').classList.add('hidden');
-    document.getElementById('telaLogado').classList.remove('hidden');
+    localStorage.setItem('afocing_user', email);
+    localStorage.setItem('afocing_tipo','dono');
+    localStorage.removeItem('afocing_func_logado');
+    mostrarLogado(email, '👑 Conta do DONO - Acesso total', 'Bem-vindo Dono 👑');
+  } else if(f){
+    localStorage.setItem('afocing_logado','sim');
+    localStorage.setItem('afocing_user', f.email);
+    localStorage.setItem('afocing_tipo','funcionario');
+    localStorage.setItem('afocing_func_logado', JSON.stringify(f));
+    mostrarLogado(f.email, '👷 Conta de FUNCIONÁRIO - ' + (f.cargo||'Funcionário') + ' | Sem acesso a Planos, Funcionários e Dinheiro', 'Bem-vindo ' + f.nome + ' 👋');
   } else {
+    document.getElementById('erro').innerText = '❌ Email ou senha errada!';
     document.getElementById('erro').style.display='block';
   }
 }
-function irPainel(){ window.location.href = 'admin.html'; }
+function mostrarLogado(email, tipoTexto, titulo){
+  document.getElementById('mostraEmail').innerText = email;
+  document.getElementById('tipoConta').innerText = tipoTexto;
+  document.getElementById('tituloLogado').innerText = titulo;
+  document.getElementById('textoAcesso').innerText = tipoTexto.includes('DONO') ? '✅ Tens acesso total: Clientes, Contratos, Planos, Funcionários e Dinheiro.' : '✅ Tens acesso a: Clientes, Contratos e Criar Contrato. Não podes mexer em Planos nem apagar.';
+  document.getElementById('telaLogin').classList.add('hidden');
+  document.getElementById('telaLogado').classList.remove('hidden');
+}
+function irPainel(){
+  let tipo = localStorage.getItem('afocing_tipo');
+  if(tipo === 'funcionario'){
+    window.location.href = 'funcionario.html';
+  } else {
+    window.location.href = 'admin.html';
+  }
+}
 function sair(){
   localStorage.removeItem('afocing_logado');
+  localStorage.removeItem('afocing_tipo');
+  localStorage.removeItem('afocing_func_logado');
   document.getElementById('telaLogado').classList.add('hidden');
   document.getElementById('telaLogin').classList.remove('hidden');
+  document.getElementById('erro').style.display='none';
 }
 document.getElementById('senha').addEventListener('keypress', e=>{ if(e.key==='Enter') entrar(); });
 </script>
