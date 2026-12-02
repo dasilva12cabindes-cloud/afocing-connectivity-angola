@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Controlo de Contratos</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
@@ -22,14 +24,19 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 .top p{font-size:12px;color:#555}
 .card{background:white;border-radius:14px;padding:22px;margin-top:14px}
 .card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
-input,select,textarea{width:100%;padding:14px;margin:8px 0 14px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600;line-height:1.6;letter-spacing:0.3px}
+/* SEM BORDA */
+input,select,textarea{width:100%;padding:14px;margin:8px 0 14px 0;border:none;outline:none;border-radius:10px;font-weight:600;line-height:1.6;letter-spacing:0.3px;background:#f1f5f9}
+input:focus,select:focus,textarea:focus{background:#eef2ff;box-shadow:0 0 0 2px #1a237e}
 label{font-size:12px;font-weight:700;color:#1a237e;display:block;margin-top:8px;letter-spacing:0.4px}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
 .btn-laranja{background:#ff6d00}.btn-verde{background:#16a34a}
-.func,.contrato{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.func,.contrato{background:#f8fafc;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .btn-remover{background:#dc2626;color:white;border:0;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
+.btn-peq{background:#ff6d00;color:white;border:0;padding:8px 12px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px}
 .secao{display:none}.secao.ativa{display:block}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.badge2{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800;color:white}
+.bg-verde{background:#16a34a}.bg-laranja{background:#f97316}.bg-vermelho{background:#dc2626}.bg-cinza{background:#64748b}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ficha-titulo-preview{font-size:12px;font-weight:800;color:#1a237e;text-align:center;margin-top:14px;letter-spacing:0.5px}
 .ficha{background:white;border:2px solid #111;padding:20px 24px 18px 24px;margin-top:10px;color:#111;line-height:1.55;letter-spacing:0.3px;min-height:1020px;display:flex;flex-direction:column}
@@ -52,6 +59,7 @@ label{font-size:12px;font-weight:700;color:#1a237e;display:block;margin-top:8px;
 .ass-linha{border-bottom:none;padding-bottom:2px;margin-bottom:6px;font-size:12px}
 .ass-nome{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:0.5px}
 .ass-cargo{font-size:10px;color:#555;margin-top:2px}
+.info-plano{font-size:12px;font-weight:700;color:#166534;background:#dcfce7;padding:8px 10px;border-radius:8px;margin-top:-8px;margin-bottom:10px;display:none}
 @media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.grid2{grid-template-columns:1fr}.ficha{padding:16px 12px;min-height:auto}}
 @page{size:A4;margin:10mm}
 @media print{body{background:white;display:block;height:auto;overflow:visible}body *{visibility:hidden}.sidebar,.main .top,.card:not(:has(#fichaPreview)),.btn,.ficha-titulo-preview{display:none!important}.main{overflow:visible;height:auto}.ficha,.ficha *{visibility:visible}.ficha{position:absolute;top:0;left:0;width:100%;height:277mm;min-height:277mm;border:2px solid #111;margin:0;padding:18px 22px 16px 22px;page-break-inside:avoid;break-inside:avoid}}
@@ -75,19 +83,21 @@ label{font-size:12px;font-weight:700;color:#1a237e;display:block;margin-top:8px;
 <div class="main">
 <div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
 <div id="dashboard" class="secao ativa"><div class="card"><h3>Painel do Dono</h3><p style="font-size:13px">Logado: <b id="emailDono"></b></p><button class="btn btn-laranja" onclick="mostrar('config',document.querySelectorAll('.menu a')[7])">IR PARA CONFIGURAÇÕES</button></div><div class="card"><h3>Contratos Recentes</h3><div id="listaContratosDash"></div></div></div>
-<div id="clientes" class="secao"><div class="card"><h3>Clientes</h3><div id="listaClientes"></div></div></div>
+<div id="clientes" class="secao"><div class="card"><h3>Clientes</h3><p style="font-size:12px;color:#555">Quem ainda não tem contrato aparece como SEM CONTRATO e só tem FAZER CONTRATO.</p><div id="listaClientes"></div></div></div>
 <div id="contratos" class="secao"><div class="card"><h3>Todos os Contratos</h3><div id="listaContratos"></div></div></div>
-<div id="planos" class="secao"><div class="card"><h3>Planos</h3><p>Básico - 15.000 Kz<br><br>Intermédio - 25.000 Kz<br><br>Premium - 40.000 Kz<br><br>Empresarial - 75.000 Kz</p></div></div>
+<div id="planos" class="secao"><div class="card"><h3>Planos</h3><div id="listaPlanos"></div></div></div>
 <div id="novo" class="secao"><div class="card"><h3>Novo Cliente</h3><label>Nome</label><input id="cliNome" placeholder="Nome do cliente"><label>Telefone</label><input id="cliTel" placeholder="923 000 000"><label>Nº do BI</label><input id="cliBI" placeholder="Ex: 004123456LA041" style="font-size:16px;letter-spacing:2px;font-weight:800"><label>Morador / Bairro</label><input id="cliEnd" placeholder="Ex: Cabassango"><button class="btn btn-verde" onclick="salvarCliente()">Guardar Cliente</button><p id="msgCli" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div></div>
 <div id="criar-contrato" class="secao">
 <div class="card"><h3>Criar Contratos - Modelo Ficha AFOCING</h3>
 <div class="grid2"><div><label>FICHA DE ADESÃO N.º</label><input id="ctFicha" placeholder="Ex: 24 AFOC/026"></div><div><label>Data</label><input id="ctData" type="date"></div></div>
 <label>CLIENTE:</label><input id="ctCliente" placeholder="Ex: José Cabinda Chana Bungo">
-<label>NÚMERO DO BI:</label><input id="ctBI" placeholder="Ex: 004123456LA041" style="font-size:17px;letter-spacing:3px;font-weight:800;padding:16px;border:2px solid #1a237e">
+<label>NÚMERO DO BI:</label><input id="ctBI" placeholder="Ex: 004123456LA041" style="font-size:17px;letter-spacing:3px;font-weight:800;padding:16px">
 <label>MORADOR:</label><input id="ctMorador" placeholder="Ex: Cabassango">
+<label>📦 ESCOLHER PLANO DISPONÍVEL:</label><select id="ctPlanoSelect" onchange="escolherPlano()"><option value="">-- Escolhe o plano --</option></select><div class="info-plano" id="infoPlano"></div>
 <label>TIPOS DE SERVIÇO:</label><select id="ctServico"><option>INTERNET ILIMITADA</option><option>INTERNET + TV</option><option>INSTALAÇÃO</option></select>
 <div class="grid2"><div><label>CAPACIDADE MENSAL</label><input id="ctCapacidade" placeholder="Ex: 25Mbps"></div><div><label>CUSTO DE INSTALAÇÃO (Kz)</label><input id="ctInstalacao" type="number" placeholder="85000"></div></div>
 <label>VALOR MENSAL (Kz)</label><input id="ctValor" type="number" placeholder="25000">
+<div class="grid2"><div><label>📊 TOTAL Mbps</label><input id="ctTotal" type="number" placeholder="Ex: 8" readonly></div><div><label>⬇️ DOWNLOAD / ⬆️ UPLOAD</label><input id="ctDownUp" placeholder="Ex: 4 / 4" readonly></div></div>
 <label>EQUIPAMENTO FORNECIDO:</label><input id="ctEquip" value="ANTENA, PoE, CABOS E ROTEADOR">
 <label>SERVIÇO DE INSTALAÇÃO:</label><select id="ctServInst"><option>INSTALAÇÃO NOVA</option><option>MANUTENÇÃO</option><option>REINSTALAÇÃO</option></select>
 <label>SITUAÇÃO DO CONTRATO:</label><select id="ctEstado"><option>ATIVO</option><option>PENDENTE</option><option>INATIVO</option></select>
@@ -109,11 +119,18 @@ label{font-size:12px;font-weight:700;color:#1a237e;display:block;margin-top:8px;
 </div>
 </div>
 <script>
-// ==== SUPABASE AFOCING VIA PROXY ====
-const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
-const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-// ======================================================
+// ==== FIREBASE AFOCING (igual aos outros ficheiros) ====
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 let email=localStorage.getItem('afocing_user')||'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText=email;document.getElementById('emailDono').innerText=email;document.getElementById('emailAtual').innerText=email;
 document.getElementById('ctData').value=new Date().toISOString().slice(0,10);
@@ -124,11 +141,51 @@ function getFuncs(){try{return JSON.parse(localStorage.getItem('afocing_funcs')|
 function removerFunc(i){if(!confirm('Tirar acesso deste funcionário?'))return;let f=getFuncs();f.splice(i,1);localStorage.setItem('afocing_funcs',JSON.stringify(f));mostrarFuncs();}
 function mostrarFuncs(){let f=getFuncs();let html=f.length?f.map((x,i)=>'<div class="func"><span><b>'+x.nome+'</b><br><small>'+x.email+' - '+x.cargo+'</small></span><button class="btn-remover" onclick="removerFunc('+i+')">❌ REMOVER</button></div>').join(''):'<p style="font-size:13px">Nenhum funcionário criado.</p>';document.getElementById('listaFunc').innerHTML=html;document.getElementById('listaFunc2').innerHTML=html;}
 function criarFunc(){let n=document.getElementById('nomeFunc').value.trim();let e=document.getElementById('emailFunc').value.trim();let s=document.getElementById('senhaFunc').value.trim();let c=document.getElementById('cargoFunc').value;let m=document.getElementById('msgFunc');if(!n||!e){m.style.color='red';m.innerText='Preenche nome e email';return;}let f=getFuncs();f.push({nome:n,email:e,senha:s,cargo:c});localStorage.setItem('afocing_funcs',JSON.stringify(f));m.style.color='green';m.innerText='Criado: '+n;mostrarFuncs();}
+let planos=[];
+let contratosMap={};
+async function carregarPlanos(){
+  let sel=document.getElementById('ctPlanoSelect');
+  try{
+    let snap=await db.collection('planos').orderBy('criado','asc').get();
+    planos=[]; snap.forEach(d=>{let p=d.data();p._id=d.id;planos.push(p);});
+    document.getElementById('listaPlanos').innerHTML=planos.length?planos.map(p=>'<div class="func"><span><b>'+(p.nome||'').toUpperCase()+'</b><br><small>'+(p.total||p.download||0)+' Mbps - '+Number(p.preco||0).toLocaleString('pt-AO')+' Kz</small></span></div>').join(''):'<p style="font-size:13px">Nenhum plano ainda. Cria em Planos.</p>';
+    sel.innerHTML='<option value="">-- Escolhe o plano --</option>'+planos.map((p,i)=>'<option value="'+i+'">'+(p.nome||'').toUpperCase()+' - '+Number(p.preco||0).toLocaleString('pt-AO')+' Kz - '+(p.total||p.download||0)+' Mbps</option>').join('');
+  }catch(e){ sel.innerHTML='<option>Erro: '+e.message+'</option>'; }
+}
+function escolherPlano(){
+  let idx=document.getElementById('ctPlanoSelect').value;
+  let info=document.getElementById('infoPlano');
+  if(idx===''){info.style.display='none';return;}
+  let p=planos[Number(idx)];
+  let total=Number(p.total||p.download||0);
+  document.getElementById('ctServico').value='INTERNET ILIMITADA';
+  document.getElementById('ctCapacidade').value=total+'Mbps';
+  document.getElementById('ctValor').value=p.preco||'';
+  document.getElementById('ctInstalacao').value=p.instalacao||85000;
+  document.getElementById('ctTotal').value=total;
+  document.getElementById('ctDownUp').value=(p.download||total)+' / '+(p.upload||total);
+  info.style.display='block';
+  info.innerHTML='✅ '+(p.nome||'').toUpperCase()+' - '+total+' Mbps | '+Number(p.preco||0).toLocaleString('pt-AO')+' Kz / mês';
+}
+function parseData(d){if(!d)return null;if(d.seconds)return new Date(d.seconds*1000);return new Date(d+'T12:00:00');}
+function statusContrato(c){
+  if(!c)return{tipo:'semcontrato',texto:'🆕 SEM CONTRATO',cor:'bg-cinza'};
+  let d=parseData(c.data);let v=new Date(d);v.setDate(v.getDate()+30);
+  let dias=Math.ceil((v-new Date())/(1000*60*60*24));
+  if(dias<0)return{tipo:'vencido',texto:'❌ VENCIDO',cor:'bg-vermelho'};
+  if(dias<=5)return{tipo:'avencer',texto:'⚠️ VENCE EM '+dias+' DIAS',cor:'bg-laranja'};
+  return{tipo:'ativo',texto:'✅ ATIVO - '+dias+' dias',cor:'bg-verde'};
+}
 async function mostrarContratos(){
-  let {data,error} = await supabaseClient.from('contratos').select('*').order('id',{ascending:false});
-  if(error){ document.getElementById('listaContratos').innerHTML='<p style="color:red;font-size:13px">Erro: '+error.message+'</p>'; return; }
-  let html=data.length?data.map(x=>'<div class="contrato"><b>Ficha '+(x.ficha||'-')+' - '+x.cliente+'</b><br><small>BI: '+x.bi+' | Morador: '+x.morador+' | '+x.servico+' | '+x.valor+' Kz | '+x.estado+'</small></div>').join(''):'<p style="font-size:13px">Nenhum contrato ainda.</p>';
-  document.getElementById('listaContratos').innerHTML=html;document.getElementById('listaContratosDash').innerHTML=html;document.getElementById('listaContratosCriar').innerHTML=html;
+  try{
+    let snap=await db.collection('contratos').orderBy('criado','desc').get();
+    contratosMap={};
+    let lista=[];
+    snap.forEach(d=>{let x=d.data();x._id=d.id;lista.push(x);contratosMap[(x.cliente||x.nome||'').toLowerCase()]=x;});
+    let html=lista.length?lista.map(x=>'<div class="contrato"><span><b>Ficha '+(x.ficha||'-')+' - '+(x.cliente||x.nome||'')+'</b><br><small>BI: '+(x.bi||'-')+' | Morador: '+(x.morador||x.endereco||'-')+' | '+(x.servico||'')+' | '+(x.valor||'')+' Kz | '+(x.estado||'')+'</small></span></div>').join(''):'<p style="font-size:13px">Nenhum contrato ainda.</p>';
+    document.getElementById('listaContratos').innerHTML=html;document.getElementById('listaContratosDash').innerHTML=html;document.getElementById('listaContratosCriar').innerHTML=html;
+    mostrarClientes();
+  }catch(e){ document.getElementById('listaContratos').innerHTML='<p style="color:red;font-size:13px">Erro: '+e.message+'</p>'; }
 }
 function renderFicha(d){
 let v=function(x){return x||'________________________________________';};
@@ -153,25 +210,49 @@ document.getElementById('fichaPreview').innerHTML=
 }
 async function criarContrato(){
 let ficha=document.getElementById('ctFicha').value.trim();let data=document.getElementById('ctData').value;let cliente=document.getElementById('ctCliente').value.trim();let bi=document.getElementById('ctBI').value.trim();let morador=document.getElementById('ctMorador').value.trim();let servico=document.getElementById('ctServico').value;let capacidade=document.getElementById('ctCapacidade').value;let instalacao=document.getElementById('ctInstalacao').value;let valor=document.getElementById('ctValor').value;let equip=document.getElementById('ctEquip').value;let servInst=document.getElementById('ctServInst').value;let estado=document.getElementById('ctEstado').value;let obs=document.getElementById('ctObs').value;let m=document.getElementById('msgContrato');if(!cliente){m.style.color='red';m.innerText='Escreve o nome do cliente';return;}
-let dados={ficha,cliente,bi,morador,servico,capacidade,instalacao,valor,equip,servInst,estado,obs,data};
-let {error} = await supabaseClient.from('contratos').insert([dados]);
-if(error){ m.style.color='red'; m.innerText='Erro: '+error.message; return; }
-m.style.color='green';m.innerText='Contrato criado para '+cliente;
-document.getElementById('tituloFicha').innerText='FICHA PREENCHIDA - '+cliente;
-renderFicha(dados);
-mostrarContratos();}
-async function mostrarClientes(){
-  let {data,error} = await supabaseClient.from('clientes').select('*').order('id',{ascending:false});
-  if(error){ document.getElementById('listaClientes').innerHTML='<p style="color:red;font-size:13px">Erro: '+error.message+'</p>'; return; }
-  document.getElementById('listaClientes').innerHTML=data.length?data.map(x=>'<div class="func"><span><b>'+x.nome+'</b><br><small>BI: '+x.bi+' | '+(x.tel||'')+' | '+(x.endereco||'')+'</small></span></div>').join(''):'<p style="font-size:13px">Nenhum cliente ainda.</p>';
+let dados={ficha,cliente,nome:cliente.toUpperCase(),bi,morador,endereco:morador,servico,capacidade,instalacao:Number(instalacao||0),valor:Number(valor||0),equip,servInst,estado,obs,data,plano:document.getElementById('ctPlanoSelect').selectedOptions[0]?.text||'',criado:Date.now()};
+try{
+  await db.collection('contratos').add(dados);
+  m.style.color='green';m.innerText='Contrato criado para '+cliente;
+  document.getElementById('tituloFicha').innerText='FICHA PREENCHIDA - '+cliente;
+  renderFicha(dados);
+  mostrarContratos();
+}catch(e){ m.style.color='red'; m.innerText='Erro: '+e.message; }
 }
+async function mostrarClientes(){
+  try{
+    let snap=await db.collection('clientes').orderBy('criado','desc').get();
+    let lista=[]; snap.forEach(d=>{let x=d.data();x._id=d.id;lista.push(x);});
+    document.getElementById('listaClientes').innerHTML=lista.length?lista.map(x=>{
+      let ct=contratosMap[(x.nome||'').toLowerCase()];
+      let s=statusContrato(ct);
+      let botoes='';
+      if(!ct){ botoes='<button class="btn-peq" onclick="fazerContratoCliente(\''+x._id+'\')">📝 FAZER CONTRATO</button>'; }
+      else{ botoes='<button class="btn-peq" style="background:#16a34a" onclick="verContratoDe(\''+ct._id+'\')">👁️ CONTRATO</button>'; }
+      return '<div class="func"><span><b>'+x.nome+'</b><br><small>BI: '+(x.bi||'-')+' | '+(x.tel||x.telefone||'')+' | '+(x.endereco||x.morador||'')+'</small><br><span class="badge2 '+s.cor+'">'+s.texto+'</span></span><div>'+botoes+'</div></div>';
+    }).join(''):'<p style="font-size:13px">Nenhum cliente ainda.</p>';
+  }catch(e){ document.getElementById('listaClientes').innerHTML='<p style="color:red;font-size:13px">Erro: '+e.message+'</p>'; }
+}
+async function fazerContratoCliente(id){
+  let doc=await db.collection('clientes').doc(id).get();
+  if(!doc.exists) return;
+  let c=doc.data();
+  document.getElementById('ctCliente').value=c.nome||'';
+  document.getElementById('ctBI').value=c.bi||'';
+  document.getElementById('ctMorador').value=c.endereco||c.morador||'';
+  mostrar('criar-contrato',document.querySelectorAll('.menu a')[5]);
+  renderFicha({cliente:c.nome,bi:c.bi,morador:c.endereco||c.morador});
+  window.scrollTo(0,0);
+}
+function verContratoDe(id){ mostrar('contratos',document.querySelectorAll('.menu a')[2]); }
 async function salvarCliente(){
   let n=document.getElementById('cliNome').value.trim();let t=document.getElementById('cliTel').value.trim();let bi=document.getElementById('cliBI').value.trim();let en=document.getElementById('cliEnd').value.trim();let m=document.getElementById('msgCli');if(!n){m.style.color='red';m.innerText='Escreve o nome';return;}
-  let {error} = await supabaseClient.from('clientes').insert([{nome:n,tel:t,bi:bi,endereco:en}]);
-  if(error){ m.style.color='red'; m.innerText='Erro: '+error.message; return; }
-  m.style.color='green';m.innerText='Cliente guardado!';mostrarClientes();
+  try{
+    await db.collection('clientes').add({nome:n,telefone:t,tel:t,bi:bi,endereco:en,morador:en,criado:Date.now()});
+    m.style.color='green';m.innerText='Cliente guardado! Ficou SEM CONTRATO.';mostrarContratos();
+  }catch(e){ m.style.color='red'; m.innerText='Erro: '+e.message; }
 }
-mostrarFuncs();mostrarContratos();mostrarClientes();
+mostrarFuncs();carregarPlanos();mostrarContratos();
 renderFicha({});
 </script>
 </body>
