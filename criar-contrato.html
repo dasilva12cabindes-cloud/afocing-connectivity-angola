@@ -38,31 +38,26 @@ input[readonly]{background:#e2e8f0;color:#334155}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
 .secao{margin-top:18px;padding-top:14px}
 .info-plano{font-size:12px;font-weight:700;color:#166534;background:#dcfce7;padding:8px 10px;border-radius:8px;margin-top:6px;display:none}
-/* FICHA E DATA SEM CAIXA, SEM BORDA, SEM FUNDO AZUL */
-.ficha-top{background:none;border:none;padding:0;margin:0 0 6px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ficha-top label{color:#1a237e;margin-top:0}
-.ficha-top input{font-size:16px;font-weight:700;text-align:left;background:#f1f5f9;color:#111}
-/* FICHA LIMPA IGUAL À FOTO */
-#papel{display:none;background:white;border-radius:12px;padding:28px;margin-top:14px;color:#111}
-#papel .ficha-logo{font-size:52px;font-weight:300;text-align:center;line-height:1}
-#papel .ficha-logo span{font-family:serif;font-style:italic}
-#papel h2{text-align:center;font-size:24px;font-weight:800;margin-top:14px;letter-spacing:0.5px}
-#papel .linha-topo{border-top:1px solid #999;margin:22px 0 10px 0}
-#papel .contacts{font-size:12px;text-align:center}
-#papel .titulo-ficha{font-size:34px;font-weight:800;text-align:center;margin:42px 0 18px 0}
-#papel .num{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:34px}
-#papel .num span{border-bottom:1px solid #111;flex:1;margin-left:8px;min-width:120px;display:inline-block}
-#papel .campo{margin-bottom:28px}
-#papel .campo label{font-size:13px;font-weight:800;display:block;margin-bottom:6px}
-#papel .campo .linha{border-bottom:1px solid #111;height:22px;font-size:15px;font-weight:700;text-transform:uppercase}
-#papel .dupla{display:grid;grid-template-columns:1fr 1fr;gap:42px;margin-bottom:28px}
-#papel .check{display:flex;gap:38px;justify-content:center;margin:14px 0 28px 0;font-size:13px;font-weight:700}
-#papel .obs-texto{font-size:12.5px;line-height:1.7;text-align:justify;margin-top:8px}
+/* FICHA Nº E DATA - SEM CAIXA AZUL, COMO PEDISTE ANTES */
+.ficha-top{background:none;border:none;padding:0;margin:0 0 6px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+/* ===== PAPEL - COMO ESTAVA NA FOTO ===== */
+#papel{display:none;background:white;border-radius:12px;padding:28px 30px;margin-top:14px;color:#111;font-family:Arial,sans-serif}
+#papel .papel-topo{text-align:center}
+#papel .papel-topo h2{font-size:22px;font-weight:800;color:#1a237e;letter-spacing:0.5px}
+#papel .papel-topo .sub{font-size:11px;font-weight:700;color:#b45309;margin-top:2px;letter-spacing:0.5px}
+#papel .papel-topo .sub2{font-size:10px;font-weight:700;color:#1a237e;margin-top:2px}
+#papel .papel-ficha{display:flex;justify-content:flex-end;gap:10px;font-size:12px;font-weight:700;margin:18px 0 10px 0;text-align:right}
+#papel .sec-titulo{background:#1a237e;color:white;text-align:center;font-size:13px;font-weight:800;padding:8px;margin:18px 0 0 0;letter-spacing:0.5px}
+#papel table{width:100%;border-collapse:collapse;font-size:13px}
+#papel table td{border:1px solid #cbd5e1;padding:10px 12px;vertical-align:middle}
+#papel table td.lab{background:#e8eaf6;color:#1a237e;font-weight:700;width:32%;font-size:12px}
+#papel table td.val{font-weight:700;text-transform:uppercase}
+#papel .obs-texto{font-size:12.5px;line-height:1.7;text-align:justify;padding:12px;border:1px solid #cbd5e1;border-top:none}
 #papel .ass{display:grid;grid-template-columns:1fr 1fr;gap:60px;padding-top:60px}
 #papel .ass .linha{border-bottom:1px solid #111;height:24px;margin-bottom:8px}
 #papel .ass b{font-size:12px}
 #papel .data-final{text-align:center;font-size:12px;margin-top:38px}
-@media print{body{background:white;display:block}.sidebar,.top,.card,#btnImprimirPapel,#btnFecharPapel{display:none!important}.main{padding:0}#papel{display:block!important;margin:0;border-radius:0;padding:48px 52px}}
+@media print{body{background:white;display:block}.sidebar,.top,.card,#btnImprimirPapel,#btnFecharPapel{display:none!important}.main{padding:0}#papel{display:block!important;margin:0;border-radius:0;padding:20px 28px}}
 @media(max-width:900px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.duas,.ficha-top{grid-template-columns:1fr}}
 </style>
 </head>
@@ -87,10 +82,10 @@ input[readonly]{background:#e2e8f0;color:#334155}
 <div class="top"><div><h1>📝 Criar Contrato</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
 
 <div class="card">
-<!-- FICHA E DATA SEM CAIXA AZUL -->
 <div class="ficha-top">
 <div><label>📄 Ficha Nº *</label><input id="ficha" type="number" placeholder="Ex: 1"></div>
 <div><label>📅 Data do Contrato *</label><input id="data" type="date"></div>
+<div><label>📅 Vencimento</label><input id="vencimento" type="date" readonly></div>
 </div>
 
 <h3>Dados do Cliente</h3>
@@ -151,36 +146,48 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 document.getElementById('emailTop').innerText = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('data').value = new Date().toISOString().split('T')[0];
+function atualizarVencimento(){ let d=document.getElementById('data').value; if(!d) return; let v=new Date(d+'T12:00:00'); v.setDate(v.getDate()+30); document.getElementById('vencimento').value=v.toISOString().split('T')[0]; }
+document.getElementById('data').addEventListener('change',atualizarVencimento); atualizarVencimento();
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
 let planos=[]; let clientes=[];
 function fmt(n){ return Number(n||0).toLocaleString('pt-AO'); }
 function fmtData(d){ if(!d) return ''; return new Date(d+'T12:00:00').toLocaleDateString('pt-PT'); }
 function verPapel(){
-  let ficha=document.getElementById('ficha').value||'';
+  let ficha=document.getElementById('ficha').value||'___';
   let data=document.getElementById('data').value;
+  let venc=document.getElementById('vencimento').value;
   let cliente=(document.getElementById('cliente').value||'').toUpperCase();
+  let bi=(document.getElementById('bi').value||'').toUpperCase();
+  let tel=document.getElementById('telefone').value||'';
   let morador=(document.getElementById('morador').value||'').toUpperCase();
+  let municipio=(document.getElementById('municipio').value||'').toUpperCase();
+  let plano=(document.getElementById('planoNome').value||'').toUpperCase();
   let servico=(document.getElementById('servico').value||'').toUpperCase();
+  let total=document.getElementById('totalMbps').value||'';
+  let down=document.getElementById('download').value||'';
+  let up=document.getElementById('upload').value||'';
   let valor=document.getElementById('valor').value||'';
   let instal=document.getElementById('instalacao').value||'';
-  let total=document.getElementById('totalMbps').value||'';
   let equip=(document.getElementById('equipamento').value||'').toUpperCase();
-  let estado=(document.getElementById('estado').value||'').toUpperCase();
   let obs=document.getElementById('obs').value||'';
-  let capTxt = total ? total+' Mbps - '+fmt(valor)+' Kz' : fmt(valor)+' Kz';
-  let chk=function(v){ return estado===v ? '☒' : '☐'; };
   document.getElementById('papel').innerHTML =
-    '<div class="ficha-logo"><span>A</span></div><h2>AFOCING CONNECTIVITY ANGOLA</h2><div class="linha-topo"></div><div class="contacts">NIF: 5001234567 &nbsp;•&nbsp; Tel: +244 923 000 000 &nbsp;•&nbsp; Email: contato@afocing.ao</div>'
-    +'<div class="titulo-ficha">FICHA DE ADESÃO</div>'
-    +'<div class="num"><div>N.º <span>&nbsp;'+ficha+'</span></div><div style="text-align:right">DATA: <span>&nbsp;'+fmtData(data)+'</span></div></div>'
-    +'<div class="campo"><label>CLIENTE</label><div class="linha">'+cliente+'</div></div>'
-    +'<div class="campo"><label>MORADOR</label><div class="linha">'+morador+'</div></div>'
-    +'<div class="campo"><label>TIPOS DE SERVIÇO</label><div class="linha">'+servico+'</div></div>'
-    +'<div class="dupla"><div class="campo"><label>CAPACIDADE MENSAL VALOR</label><div class="linha">'+capTxt+'</div></div><div class="campo"><label>CUSTO DE INSTALAÇÃO VALOR</label><div class="linha">'+(instal?fmt(instal)+' Kz':'')+'</div></div></div>'
-    +'<div class="campo"><label>EQUIPAMENTO FORNECIDO</label><div class="linha">'+equip+'</div></div>'
-    +'<div class="campo"><label>SITUAÇÃO DO CONTRATO</label></div><div class="check"><span><b>'+chk('PAGO')+'</b> [ ] PAGO</span><span><b>'+chk('PENDENTE')+'</b> [ ] PENDENTE</span><span><b>'+chk('ATIVO')+'</b> [ ] ATIVO</span></div>'
-    +'<div class="campo"><label>OBSERVAÇÃO</label><div class="obs-texto">'+obs+'</div></div>'
-    +'<div class="ass"><div><div class="linha"></div><b>PELA EMPRESA</b></div><div><div class="linha"></div><b>O CLIENTE</b><div style="font-size:11px;margin-top:4px">'+cliente+'</div></div></div>'
+    '<div class="papel-topo"><h2>AFOCING</h2><div class="sub">CONNECTIVITY ANGOLA - CABINDA</div><div class="sub2">CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INTERNET</div></div>'
+    +'<div class="papel-ficha">Ficha Nº '+ficha+' &nbsp; | &nbsp; Data: '+fmtData(data)+' &nbsp; | &nbsp; Vencimento: '+fmtData(venc)+'</div>'
+    +'<div class="sec-titulo">1. DADOS DO CLIENTE</div>'
+    +'<table><tr><td class="lab">Nome Completo</td><td class="val">'+cliente+'</td></tr>'
+    +'<tr><td class="lab">BI / Passaporte</td><td class="val">'+bi+'</td></tr>'
+    +'<tr><td class="lab">Telefone</td><td class="val">'+tel+'</td></tr>'
+    +'<tr><td class="lab">Morador / Endereço</td><td class="val">'+morador+'</td></tr>'
+    +'<tr><td class="lab">Município</td><td class="val">'+municipio+'</td></tr></table>'
+    +'<div class="sec-titulo">2. PLANO CONTRATADO</div>'
+    +'<table><tr><td class="lab">Plano</td><td class="val">'+plano+'</td></tr>'
+    +'<tr><td class="lab">Tipo de Serviço</td><td class="val">'+servico+'</td></tr>'
+    +'<tr><td class="lab">Total de Mbps</td><td class="val">'+(total?total+' Mbps (Download '+down+' Mbps / Upload '+up+' Mbps)':'')+'</td></tr>'
+    +'<tr><td class="lab">Capacidade Mensal</td><td class="val">'+(valor?fmt(valor)+' Kz / mês':'')+'</td></tr>'
+    +'<tr><td class="lab">Custo de Instalação</td><td class="val">'+(instal?fmt(instal)+' Kz':'')+'</td></tr>'
+    +'<tr><td class="lab">Equipamento Fornecido</td><td class="val">'+equip+'</td></tr></table>'
+    +'<div class="sec-titulo">3. OBSERVAÇÃO</div><div class="obs-texto">'+obs+'</div>'
+    +'<div class="ass"><div><div class="linha"></div><b>PELA EMPRESA</b><div style="font-size:11px;margin-top:4px">AFOCING CONNECTIVITY ANGOLA</div></div><div><div class="linha"></div><b>O CLIENTE</b><div style="font-size:11px;margin-top:4px">'+cliente+'</div></div></div>'
     +'<div class="data-final">Data: ____ / ____ / ________</div>';
   document.getElementById('papel').style.display='block';
   document.getElementById('btnImprimirPapel').style.display='block';
@@ -210,7 +217,7 @@ document.getElementById('cliente').addEventListener('change',()=>{ let c=cliente
 async function salvarContrato(){
   let cliente=document.getElementById('cliente').value.trim(); let planoNome=document.getElementById('planoNome').value.trim(); let valor=document.getElementById('valor').value.trim(); let msg=document.getElementById('msg');
   if(!cliente||!valor||!planoNome){ msg.className='msg erro'; msg.innerText='⚠️ Escolhe o plano e preenche nome e valor!'; return; }
-  try{ await db.collection('contratos').add({cliente:cliente.toUpperCase(),nome:cliente.toUpperCase(),bi:document.getElementById('bi').value,telefone:document.getElementById('telefone').value,tel:document.getElementById('telefone').value,morador:document.getElementById('morador').value,endereco:document.getElementById('morador').value,municipio:document.getElementById('municipio').value,data:document.getElementById('data').value,servico:document.getElementById('servico').value,plano:planoNome,valor:Number(valor),total:Number(document.getElementById('totalMbps').value||0),download:Number(document.getElementById('download').value||0),upload:Number(document.getElementById('upload').value||0),instalacao:Number(document.getElementById('instalacao').value||0),equipamento:document.getElementById('equipamento').value,servicoInstalacao:document.getElementById('servicoInstalacao').value,ficha:document.getElementById('ficha').value,estado:document.getElementById('estado').value,obs:document.getElementById('obs').value,criado:Date.now()}); msg.className='msg sucesso'; msg.innerText='✅ Contrato criado!'; localStorage.removeItem('afocing_cliente_contrato'); setTimeout(()=>window.location.href='contratos.html',1200); }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro: '+e.message; }
+  try{ await db.collection('contratos').add({cliente:cliente.toUpperCase(),nome:cliente.toUpperCase(),bi:document.getElementById('bi').value,telefone:document.getElementById('telefone').value,tel:document.getElementById('telefone').value,morador:document.getElementById('morador').value,endereco:document.getElementById('morador').value,municipio:document.getElementById('municipio').value,data:document.getElementById('data').value,[STRIPPED] msg.className='msg sucesso'; msg.innerText='✅ Contrato criado!'; localStorage.removeItem('afocing_cliente_contrato'); setTimeout(()=>window.location.href='contratos.html',1200); }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro: '+e.message; }
 }
 let salvo=localStorage.getItem('afocing_cliente_contrato'); if(salvo){ try{ let c=JSON.parse(salvo); document.getElementById('cliente').value=c.nome||''; document.getElementById('bi').value=c.bi||''; document.getElementById('telefone').value=c.telefone||c.tel||''; document.getElementById('morador').value=c.endereco||c.morador||''; document.getElementById('municipio').value=c.municipio||'CABINDA'; }catch(e){} }
 carregarPlanos(); carregarClientes();
