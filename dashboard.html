@@ -34,10 +34,7 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 </style>
 </head>
 <body>
-<script>
-if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}
-</script>
-
+<script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
 <div class="sidebar">
 <div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
 <div class="menu">
@@ -52,43 +49,33 @@ if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-a
 <a href="#" onclick="sair()">🚪 <span>Sair</span></a>
 </div>
 </div>
-
 <div class="main">
 <div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
-
 <div class="boxes">
 <div class="box"><b id="totalClientes">0</b><p>CLIENTES</p></div>
 <div class="box"><b id="totalContratos">0</b><p>CONTRATOS</p></div>
 <div class="box"><b id="totalFunc">0</b><p>FUNCIONÁRIOS</p></div>
 </div>
-
 <div class="card"><h3>Painel do Dono</h3><p style="font-size:13px">Logado: <b id="emailDono"></b></p><button class="btn btn-laranja" onclick="window.location.href='config.html'">IR PARA CONFIGURAÇÕES</button></div>
-
 <div class="card"><h3>Contratos Recentes</h3><div id="listaContratosDash"><p style="font-size:13px">A carregar...</p></div></div>
 </div>
-
 <script>
-// ==== SUPABASE AFOCING ====
-const SUPABASE_URL = "https://dcbaqqncoeowyqikftl.supabase.co";
+// ==== SUPABASE AFOCING VIA PROXY ====
+const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
 const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-// ================================
-
+// ======================================================
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 document.getElementById('emailDono').innerText = email;
-
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
-
 async function carregar(){
   let c = await supabaseClient.from('contratos').select('*').order('id',{ascending:false}).limit(5);
   let cli = await supabaseClient.from('clientes').select('id');
   let fun = await supabaseClient.from('funcionarios').select('id');
-
   document.getElementById('totalClientes').innerText = cli.data ? cli.data.length : 0;
   document.getElementById('totalContratos').innerText = c.data ? c.data.length : 0;
   document.getElementById('totalFunc').innerText = fun.data ? fun.data.length : 0;
-
   let html = '';
   if(c.data && c.data.length){
     html = c.data.map(x=>'<div class="contrato"><b>Ficha '+x.ficha+' - '+x.cliente+'</b><br><small>BI: '+x.bi+' | Morador: '+x.morador+' | '+x.servico+' | '+x.valor+' Kz | '+x.estado+'</small></div>').join('');
