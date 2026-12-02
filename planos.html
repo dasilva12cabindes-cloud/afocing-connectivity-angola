@@ -82,20 +82,15 @@ input:focus{border-color:#1a237e}
 <div class="card">
 <h3>➕ Criar Novo Plano</h3>
 <div class="duas">
-<div><label>Nome do Plano *</label><input id="nome" placeholder="Ex: MAIMBE, BÁSICO, FAMILIAR"></div>
+<div><label>Nome do Plano *</label><input id="nome" placeholder="Ex: MAIOMBE, BÁSICO, FAMILIAR"></div>
 <div><label>Preço por Mês (Kz) *</label><input id="preco" type="number" placeholder="Ex: 25000"></div>
 </div>
-
-<!-- CAMPO PRINCIPAL: TOTAL -->
-<div class="input-total"><label>📊 TOTAL DE Mbps *</label><input id="total" type="number" placeholder="Ex: 30" oninput="sincronizarTotal()"></div>
-<p style="font-size:12px;color:#555;margin-top:6px">Aqui metes o total. Ex: 10, 25, 30, 50, 100 Mbps</p>
-
+<div class="input-total"><label>📊 TOTAL DE Mbps *</label><input id="total" type="number" placeholder="Ex: 30"></div>
+<p style="font-size:12px;color:#555;margin-top:6px">Aqui metes o total. Ex: 8, 10, 25, 30, 50, 100 Mbps</p>
 <div class="duas" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
-<div><label>⬇️ DOWNLOAD (Mbps)</label><input id="download" type="number" placeholder="Ex: 25"></div>
-<div><label>⬆️ UPLOAD (Mbps)</label><input id="upload" type="number" placeholder="Ex: 10"></div>
+<div><label>⬇️ DOWNLOAD (Mbps)</label><input id="download" type="number" placeholder="Ex: 4"></div>
+<div><label>⬆️ UPLOAD (Mbps)</label><input id="upload" type="number" placeholder="Ex: 4"></div>
 </div>
-<p style="font-size:12px;color:#888">Opcional - se deixares vazio, usa o Total para os dois.</p>
-
 <div><label>Instalação (Kz)</label><input id="instalacao" type="number" placeholder="Ex: 85000" value="85000"></div>
 <label>Benefícios (um por linha)</label>
 <textarea id="beneficios" rows="4" placeholder="Internet ilimitada&#10;Suporte WhatsApp&#10;Instalação Grátis&#10;Router Grátis"></textarea>
@@ -105,12 +100,6 @@ input:focus{border-color:#1a237e}
 </div>
 
 <div class="planos" id="listaPlanos"><p style="font-size:13px">A carregar planos...</p></div>
-
-<div class="card">
-<h3>💡 Planos Personalizados</h3>
-<p style="font-size:13px">Queres um plano diferente? Fala no WhatsApp e criamos um plano só para o cliente.</p>
-<button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/244926243026?text='+encodeURIComponent('Olá AFOCING, quero um plano personalizado'),'__blank')">💬 PEDIR PLANO NO WHATSAPP</button>
-</div>
 </div>
 <script>
 const firebaseConfig = {
@@ -128,13 +117,6 @@ document.getElementById('emailTop').innerText = localStorage.getItem('afocing_us
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
 let editandoId = null;
 let planos = [];
-function sincronizarTotal(){
-  let t = document.getElementById('total').value;
-  if(t){
-    if(!document.getElementById('download').value) document.getElementById('download').value = t;
-    if(!document.getElementById('upload').value) document.getElementById('upload').value = t;
-  }
-}
 async function carregar(){
   let snap = await db.collection('planos').orderBy('criado','asc').get().catch(async()=> await db.collection('planos').get());
   planos = [];
@@ -155,7 +137,6 @@ function mostrar(){
   if(planos.length===0){ el.innerHTML='<p>Nenhum plano. Cria o primeiro em cima.</p>'; return; }
   el.innerHTML = planos.map(p=>{
     let bens = (p.beneficios||'').split('\n').filter(x=>x.trim()).map(b=>`<li>${b.trim()}</li>`).join('');
-    // TOTAL é o campo principal - se não houver, usa download
     let total = Number(p.total || p.download || 0);
     let down = Number(p.download || total);
     let up = Number(p.upload || total);
