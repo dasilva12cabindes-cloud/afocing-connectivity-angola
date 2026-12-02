@@ -38,36 +38,42 @@ input:focus,select:focus,textarea:focus{border-color:#1a237e}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .aviso{background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:12px;font-size:13px;margin-top:12px;display:none}
 
-/* ===== FOLHA BRANCA FINAL - COM BORDA ===== */
+/* ===== FOLHA BRANCA FINAL - CORRIGIDA ===== */
 .folha-wrap{display:none;margin-top:14px}
 .folha{background:#fff;max-width:780px;margin:0 auto;padding:10px;color:#000;font-family:Arial,Helvetica,sans-serif}
-.folha-inner{border:2.5px solid #000;padding:36px 42px 30px;position:relative}
+.folha-inner{border:2.5px solid #000;padding:32px 38px 28px;position:relative}
 .folha-inner:before{content:'';position:absolute;inset:5px;border:1px solid #000;pointer-events:none}
 .folha .logo-top{text-align:center}
 .folha .logo-top img{width:58px;height:58px;object-fit:contain}
-.folha .marca{text-align:center;font-size:26px;font-weight:800;letter-spacing:1px;margin-top:10px;text-transform:uppercase}
-.folha .linha{height:1px;background:#000;margin:18px 0 12px}
+.folha .marca{text-align:center;font-size:25px;font-weight:800;letter-spacing:1px;margin-top:8px;text-transform:uppercase;white-space:nowrap}
+.folha .linha{height:1px;background:#000;margin:16px 0 10px}
 .folha .empresa{text-align:center;font-size:11px;line-height:1.6}
-.folha .empresa b{font-size:11px}
-.folha .titulo{text-align:center;font-size:32px;font-weight:800;letter-spacing:1px;margin:28px 0 8px}
-.folha .refs{display:flex;justify-content:center;gap:40px;font-size:13px;margin-bottom:32px}
+.folha .titulo{text-align:center;font-size:30px;font-weight:800;margin:24px 0 6px}
+.folha .refs{display:flex;justify-content:center;gap:36px;font-size:13px;margin-bottom:26px}
 .folha .refs span{border-bottom:1px solid #000;min-width:160px;display:inline-block;text-align:center;padding-bottom:2px}
-.folha .campo{margin:22px 0}
-.folha .campo small{display:block;font-size:13px;font-weight:800;letter-spacing:0.5px;margin-bottom:8px;text-transform:uppercase}
-.folha .campo .valor{font-size:17px;border-bottom:1px solid #000;padding-bottom:4px;display:block;text-transform:uppercase;min-height:24px}
-.folha .duas-campos{display:flex;gap:32px}
+.folha .campo{margin:18px 0}
+.folha .campo small{display:block;font-size:12.5px;font-weight:800;margin-bottom:6px;text-transform:uppercase}
+.folha .campo .valor{font-size:16px;border-bottom:1px solid #000;padding-bottom:4px;display:block;text-transform:uppercase;min-height:24px}
+.folha .duas-campos{display:flex;gap:28px}
 .folha .duas-campos .campo{flex:1}
-.folha .checks{display:flex;gap:32px;justify-content:center;margin-top:8px;font-size:13px;font-weight:700}
-.folha .checks span{border:1.5px solid #000;width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px}
-.folha .checks b{border:1.5px solid #000;padding:0 8px;margin-left:4px}
-.folha .obs{margin-top:22px}
-.folha .obs small{display:block;font-size:13px;font-weight:800;margin-bottom:8px}
+/* BI E MUNICIPIO - AREA MAIOR */
+.folha .campo-grande{margin:20px 0;padding:12px 0;border-top:1px dashed #000;border-bottom:1px dashed #000}
+.folha .campo-grande small{display:block;font-size:12.5px;font-weight:800;margin-bottom:10px}
+.folha .campo-grande .valor{font-size:16px;letter-spacing:1px;border-bottom:1px solid #000;padding-bottom:6px;display:block;text-transform:uppercase;min-height:28px}
+.folha .checks{display:flex;gap:28px;justify-content:center;margin-top:8px;font-size:13px;font-weight:700;flex-wrap:wrap}
+.folha .checks span{border:1.5px solid #000;width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px;text-align:center;line-height:14px;font-size:12px}
+.folha .obs{margin-top:20px}
+.folha .obs small{display:block;font-size:12.5px;font-weight:800;margin-bottom:8px}
 .folha .obs p{font-size:12.5px;line-height:1.6;text-align:justify;text-transform:uppercase}
-.folha .assinaturas{display:flex;justify-content:space-between;margin-top:56px;font-size:12px;font-weight:800}
-.folha .assinaturas div{width:42%}
-.folha .assinaturas .lin{border-top:1px solid #000;padding-top:8px;margin-top:40px}
-.folha .data-final{text-align:center;font-size:12px;margin-top:28px}
-@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.duas{grid-template-columns:1fr}.folha-inner{padding:22px 18px}.folha .duas-campos{flex-direction:column;gap:0}.folha .checks{flex-wrap:wrap;gap:14px}.folha .titulo{font-size:24px}}
+
+/* ===== ASSINATURAS CORRIGIDAS - NÃO QUEBRA ===== */
+.folha .assinaturas{display:flex;justify-content:space-between;align-items:flex-start;margin-top:48px;gap:30px}
+.folha .assinaturas .bloco{width:48%;text-align:center}
+.folha .assinaturas .linha-ass{border-top:1.2px solid #000;height:1px;margin-top:48px;margin-bottom:8px}
+.folha .assinaturas .nome-ass{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folha .assinaturas .sub-ass{font-size:10px;font-weight:400;color:#333;white-space:nowrap;margin-top:2px}
+.folha .data-final{text-align:center;font-size:12px;margin-top:24px}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.duas{grid-template-columns:1fr}.folha-inner{padding:20px 16px}.folha .marca{font-size:18px;white-space:normal}.folha .duas-campos{flex-direction:column;gap:0}.folha .titulo{font-size:24px}.folha .assinaturas .nome-ass{white-space:normal}}
 @media print{
   body{background:white;display:block;height:auto;overflow:visible}
   .sidebar,.top,.card:not(#cardFolha),.no-print{display:none!important}
@@ -105,12 +111,15 @@ input:focus,select:focus,textarea:focus{border-color:#1a237e}
 <div><label>Ficha Nº *</label><input id="ficha" placeholder="Ex: 24"></div>
 <div><label>Data *</label><input id="dataContrato" type="date"></div>
 </div>
-<div><label>Nome do Cliente *</label><input id="cliente" placeholder="Ex: José Gabriel Chana Bungo" list="listaClientesNomes"><datalist id="listaClientesNomes"></datalist></div>
+<div><label>Nome do Cliente *</label><input id="cliente" placeholder="Ex: Francisco Miguel" list="listaClientesNomes"><datalist id="listaClientesNomes"></datalist></div>
 <div class="duas">
-<div><label>Nº do BI</label><input id="bi" placeholder="Ex: 001234567LA045"></div>
-<div><label>Telefone</label><input id="telefone" placeholder="Ex: 923 000 000"></div>
+<div><label>Nº do BI de Identidade *</label><input id="bi" placeholder="Ex: 002345678 LA 045"></div>
+<div><label>Município *</label><input id="municipio" placeholder="Ex: CABINDA" value="CABINDA"></div>
 </div>
+<div class="duas">
+<div><label>Telefone</label><input id="telefone" placeholder="Ex: 923 000 000"></div>
 <div><label>Morador / Bairro *</label><input id="morador" placeholder="Ex: CABASSANGO"></div>
+</div>
 <div><label>Tipos de Serviço *</label><input id="tipoServico" value="INTERNET ILIMITADA"></div>
 <div class="duas">
 <div><label>Capacidade Mensal - Valor (Kz) *</label><input id="valor" placeholder="Ex: 25000" type="number"></div>
@@ -160,6 +169,7 @@ if(clienteVindo){
   document.getElementById('bi').value = clienteVindo.bi || '';
   document.getElementById('telefone').value = clienteVindo.tel || clienteVindo.telefone || '';
   document.getElementById('morador').value = clienteVindo.morador || clienteVindo.endereco || '';
+  document.getElementById('municipio').value = clienteVindo.municipio || 'CABINDA';
   let av = document.getElementById('avisoCliente');
   av.style.display='block';
   av.innerHTML = '✅ Cliente carregado de <b>Clientes</b>: <b>'+(clienteVindo.nome||'')+'</b> - só preenche o que falta.';
@@ -172,7 +182,7 @@ async function carregarClientes(){
     document.getElementById('listaClientesNomes').innerHTML = listaClientesData.map(c=>'<option value="'+(c.nome||'')+'">').join('');
     document.getElementById('cliente').addEventListener('change', ()=>{
       let achado = listaClientesData.find(c=>c.nome === document.getElementById('cliente').value);
-      if(achado){ document.getElementById('bi').value = achado.bi || ''; document.getElementById('morador').value = achado.endereco || achado.morador || ''; document.getElementById('telefone').value = achado.tel || achado.telefone || ''; }
+      if(achado){ document.getElementById('bi').value = achado.bi || ''; document.getElementById('morador').value = achado.endereco || achado.morador || ''; document.getElementById('telefone').value = achado.tel || achado.telefone || ''; document.getElementById('municipio').value = achado.municipio || 'CABINDA'; }
     });
   }catch(e){}
 }
@@ -186,6 +196,8 @@ function formatarData(v){
 function gerarFolha(){
   let ficha = document.getElementById('ficha').value.trim();
   let cliente = document.getElementById('cliente').value.trim();
+  let bi = document.getElementById('bi').value.trim();
+  let municipio = document.getElementById('municipio').value.trim();
   let morador = document.getElementById('morador').value.trim();
   let tipo = document.getElementById('tipoServico').value.trim();
   let valor = document.getElementById('valor').value.trim();
@@ -208,6 +220,10 @@ function gerarFolha(){
     <div class="titulo">FICHA DE ADESÃO</div>
     <div class="refs"><span>N.º ${ficha} AFOC/026</span><span>DATA: ${formatarData(data)}</span></div>
     <div class="campo"><small>CLIENTE</small><span class="valor">${cliente.toUpperCase()}</span></div>
+    <div class="duas-campos">
+      <div class="campo-grande" style="flex:1.4"><small>N.º DO BILHETE DE IDENTIDADE</small><span class="valor">${bi ? bi.toUpperCase() : '________________________________'}</span></div>
+      <div class="campo-grande" style="flex:1"><small>MUNICÍPIO</small><span class="valor">${municipio ? municipio.toUpperCase() : 'CABINDA'}</span></div>
+    </div>
     <div class="campo"><small>MORADOR</small><span class="valor">${morador.toUpperCase()}</span></div>
     <div class="campo"><small>TIPOS DE SERVIÇO</small><span class="valor">${tipo.toUpperCase()}</span></div>
     <div class="duas-campos">
@@ -218,16 +234,16 @@ function gerarFolha(){
     <div class="campo"><small>SERVIÇO DE INSTALAÇÃO</small><span class="valor" style="font-size:15px">${servInst ? servInst.toUpperCase() : '—'}</span></div>
     <div class="campo"><small>SITUAÇÃO DO CONTRATO</small>
       <div class="checks">
-        <span><b>${check('PAGO')}</b></span> PAGO &nbsp;
-        <span><b>${check('PENDENTE')}</b></span> PENDENTE &nbsp;
-        <span><b>${check('ATIVO')}</b></span> ATIVO &nbsp;
-        <span><b>${check('CANCELADO')}</b></span> CANCELADO
+        <span>${check('PAGO')}</span> PAGO &nbsp;
+        <span>${check('PENDENTE')}</span> PENDENTE &nbsp;
+        <span>${check('ATIVO')}</span> ATIVO &nbsp;
+        <span>${check('CANCELADO')}</span> CANCELADO
       </div>
     </div>
     <div class="obs"><small>OBSERVAÇÃO</small><p>${obs}</p></div>
     <div class="assinaturas">
-      <div><div class="lin">PELA EMPRESA<br>AFOCING CONNECTIVITY ANGOLA</div></div>
-      <div style="text-align:right"><div class="lin">O CLIENTE<br>${cliente}</div></div>
+      <div class="bloco"><div class="linha-ass"></div><div class="nome-ass">PELA EMPRESA</div><div class="sub-ass">AFOCING CONNECTIVITY ANGOLA</div></div>
+      <div class="bloco"><div class="linha-ass"></div><div class="nome-ass">O CLIENTE</div><div class="sub-ass">${cliente}</div></div>
     </div>
     <div class="data-final">Data: ______ / ______ / __________</div>
   </div>`;
@@ -238,6 +254,7 @@ async function salvar(){
   let ficha = document.getElementById('ficha').value.trim();
   let cliente = document.getElementById('cliente').value.trim();
   let bi = document.getElementById('bi').value.trim();
+  let municipio = document.getElementById('municipio').value.trim();
   let telefone = document.getElementById('telefone').value.trim();
   let morador = document.getElementById('morador').value.trim();
   let tipo = document.getElementById('tipoServico').value.trim();
@@ -252,7 +269,7 @@ async function salvar(){
   if(!ficha || !cliente || !morador || !valor || !instalacao){ msg.className='msg erro'; msg.innerText='⚠️ Preenche todos os campos!'; return; }
   document.getElementById('btnSalvar').innerText='A CRIAR...'; document.getElementById('btnSalvar').disabled=true;
   try{
-    await db.collection('contratos').add({ficha:ficha, cliente:cliente, nome:cliente, bi:bi, telefone:telefone, tel:telefone, morador:morador, endereco:morador, servico:tipo, tipoServico:tipo, plano:tipo, valor:valor, instalacao:instalacao, equipamento:equipamento, servicoInstalacao:servInst, estado:estado, obs:obs, data:data, modelo:'branca-com-borda', criado:Date.now()});
+    await db.collection('contratos').add({ficha:ficha, cliente:cliente, nome:cliente, bi:bi, municipio:municipio, telefone:telefone, tel:telefone, morador:morador, endereco:morador, servico:tipo, tipoServico:tipo, plano:tipo, valor:valor, instalacao:instalacao, equipamento:equipamento, servicoInstalacao:servInst, estado:estado, obs:obs, data:data, modelo:'branca-com-borda-v2', criado:Date.now()});
     msg.className='msg sucesso'; msg.innerText='✅ Contrato criado com sucesso!';
     localStorage.removeItem('afocing_cliente_contrato');
     setTimeout(()=>{ window.location.href='contratos.html'; },1200);
