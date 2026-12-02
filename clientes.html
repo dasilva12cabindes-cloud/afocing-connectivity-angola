@@ -27,6 +27,7 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bo
 .cliente.vencido{border-left:5px solid #dc2626;background:#fef2f2}
 .cliente.avencer{border-left:5px solid #f97316;background:#fff7ed}
 .cliente.ativo{border-left:5px solid #16a34a}
+.cliente.semcontrato{border-left:5px solid #64748b;background:#f1f5f9}
 .cliente b{color:#1a237e}
 .cliente small{color:#555;display:block;line-height:1.5}
 .btn{padding:9px 12px;border:0;border-radius:8px;font-weight:800;cursor:pointer;color:white;font-size:12px}
@@ -68,14 +69,14 @@ input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bo
 <input id="pesquisa" placeholder="🔍 Pesquisar cliente, BI, morador..." oninput="mostrar()">
 <div class="filtros">
 <button class="ativo" onclick="setFiltro('todos',this)">TODOS</button>
+<button onclick="setFiltro('semcontrato',this)">🆕 SEM CONTRATO</button>
 <button onclick="setFiltro('ativo',this)">✅ ATIVOS</button>
 <button onclick="setFiltro('avencer',this)">⚠️ A VENCER</button>
 <button onclick="setFiltro('vencido',this)">❌ VENCIDOS</button>
 </div>
 <div id="lista"><p>A carregar...</p></div>
 <button class="btn-laranja" onclick="window.location.href='novo-cliente.html'">➕ NOVO CLIENTE</button>
-<button class="btn-laranja" style="background:#16a34a" onclick="carregar(true)">🔄 SINCRONIZAR CLIENTES DOS CONTRATOS</button>
-<button class="btn-laranja" style="background:#1a237e" onclick="window.location.href='gestao.html'">📅 VER GESTÃO / VENCIMENTOS</button>
+<button class="btn-laranja" style="background:#16a34a" onclick="window.location.href='criar-contrato.html'">📝 FAZER CONTRATO</button>
 </div>
 </div>
 <script>
@@ -100,39 +101,28 @@ function parseData(d){ if(!d) return null; if(d.seconds) return new Date(d.secon
 function calcVencimento(data){ let d=parseData(data); if(!d) return null; let v=new Date(d); v.setDate(v.getDate()+30); return v; }
 function diasRestantes(venc){ if(!venc) return 999; let h=new Date(); h.setHours(0,0,0,0); return Math.ceil((venc-h)/(1000*60*60*24)); }
 function getStatusPorContrato(c){
-  if(!c) return {tipo:'sem', texto:'SEM CONTRATO', cor:'bg-cinza', classe:'', dias:999, venc:null};
+  if(!c) return {tipo:'semcontrato', texto:'🆕 SEM CONTRATO', cor:'bg-cinza', classe:'semcontrato', dias:99999, venc:null};
   let venc = calcVencimento(c.data);
   let dias = diasRestantes(venc);
   if(dias<0) return {tipo:'vencido', texto:'❌ VENCIDO há '+Math.abs(dias)+' dias', cor:'bg-vermelho', classe:'vencido', dias:dias, venc:venc};
   if(dias<=5) return {tipo:'avencer', texto:'⚠️ VENCE EM '+dias+' DIAS', cor:'bg-laranja', classe:'avencer', dias:dias, venc:venc};
   return {tipo:'ativo', texto:'✅ ATIVO - faltam '+dias+' dias', cor:'bg-verde', classe:'ativo', dias:dias, venc:venc};
 }
-async function carregar(forcarSync){
+async function carregar(){
   let lista = document.getElementById('lista');
   lista.innerHTML = 'A carregar...';
   todos = []; contratosPorNome = {};
-  let snap = await db.collection('clientes').get();
+  // 1. Só busca em clientes - NÃO cria cliente a partir de contrato aqui
+  // Assim quem é novo fica só em Clientes, sem contrato
+  let snap = await db.collection('clientes').orderBy('criado','desc').get().catch(async()=> await db.collection('clientes').get());
   snap.forEach(d=>{ let c=d.data(); c._id=d.id; c._origem='clientes'; todos.push(c); });
+  // 2. Busca contratos só para saber quem já tem contrato
   let snap2 = await db.collection('contratos').orderBy('criado','desc').get().catch(async()=> await db.collection('contratos').get());
-  let nomesClientes = todos.map(x=>(x.nome||'').toLowerCase().trim());
-  let novos = [];
   snap2.forEach(d=>{
     let ct=d.data(); ct._id=d.id;
-    let nome=(ct.cliente||ct.nome||'').trim();
-    if(!nome) return;
-    let chave = nome.toLowerCase();
-    // guarda só o contrato mais recente por nome
-    if(!contratosPorNome[chave]) contratosPorNome[chave]=ct;
-    if(!nomesClientes.includes(chave)){
-      let novo={nome:nome, bi:ct.bi||'', tel:ct.telefone||ct.tel||'', telefone:ct.telefone||ct.tel||'', endereco:ct.morador||ct.endereco||'', morador:ct.morador||ct.endereco||'', municipio:ct.municipio||'CABINDA', plano:ct.servico||ct.tipoServico||'', _origem:'contrato'};
-      todos.push(novo);
-      nomesClientes.push(chave);
-      novos.push(novo);
-    }
+    let nome=(ct.cliente||ct.nome||'').trim().toLowerCase();
+    if(nome && !contratosPorNome[nome]) contratosPorNome[nome]=ct;
   });
-  if(novos.length>0 && forcarSync!==false){
-    for(let n of novos){ try{ await db.collection('clientes').add({...n, criado:Date.now()}); }catch(e){} }
-  }
   mostrar();
 }
 function setFiltro(f,btn){
@@ -150,7 +140,7 @@ function mostrar(){
     let ct = contratosPorNome[(c.nome||'').toLowerCase()];
     return getStatusPorContrato(ct).tipo===filtroAtual;
   });
-  // ordena vencidos primeiro
+  // SEM CONTRATO primeiro, depois vencidos
   filtrados.sort((a,b)=>{
     let sa=getStatusPorContrato(contratosPorNome[(a.nome||'').toLowerCase()]);
     let sb=getStatusPorContrato(contratosPorNome[(b.nome||'').toLowerCase()]);
@@ -164,20 +154,30 @@ function mostrar(){
     let s = getStatusPorContrato(ct);
     let vencTxt = s.venc ? s.venc.toLocaleDateString('pt-PT') : '-';
     let tel = (c.telefone||c.tel||'').replace(/\s/g,'');
-    let msgWpp = encodeURIComponent(`Olá ${c.nome}, aqui é AFOCING. O teu plano vence dia ${vencTxt}. Queres renovar agora para continuar sem interrupção?`);
-    return `<div class="cliente ${s.classe}"><div><b>${c.nome||''}</b><small>BI: ${c.bi||'-'} | Morador: ${c.endereco||c.morador||'-'} | Município: ${c.municipio||'CABINDA'} | Tel: ${c.telefone||c.tel||'-'} | Plano: ${c.plano||c.servico||'-'}</small><small>📅 Contrato: ${ct ? 'Ficha '+(ct.ficha||'-')+' | Vence: '+vencTxt : 'Sem contrato'} <span class="badge2 ${s.cor}">${s.texto}</span></small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-verde" onclick="renovarCliente(${idx})">🔄 RENOVAR</button>${tel?`<button class="btn btn-wpp" onclick="window.open('https://wa.me/244${tel.replace(/^0+/,'')}?text=${msgWpp}','_blank')">💬</button>`:''}<button class="btn btn-azul" onclick="criarContrato(${idx})">📝 CONTRATO</button><button class="btn btn-vermelho" onclick="apagar('${c._id||''}',${idx})">🗑️</button></div></div>`;
+    let temContrato = !!ct;
+    let botoes = '';
+    if(!temContrato){
+      // SEM CONTRATO: só FAZER CONTRATO, sem RENOVAR
+      botoes = `<button class="btn" style="background:#ff6d00" onclick="fazerContrato(${idx})">📝 FAZER CONTRATO</button>`;
+    } else {
+      // COM CONTRATO: RENOVAR + WHATSAPP + VER CONTRATO
+      let msgWpp = encodeURIComponent(`Olá ${c.nome}, aqui é AFOCING. O teu plano vence dia ${vencTxt}. Queres renovar agora para continuar sem interrupção?`);
+      botoes = `<button class="btn btn-verde" onclick="renovarCliente(${idx})">🔄 RENOVAR</button>${tel?`<button class="btn btn-wpp" onclick="window.open('https://wa.me/244${tel.replace(/^0+/,'')}?text=${msgWpp}','_blank')">💬</button>`:''}<button class="btn btn-azul" onclick="verContrato('${ct._id}')">👁️ CONTRATO</button>`;
+    }
+    return `<div class="cliente ${s.classe}"><div><b>${c.nome||''}</b><small>BI: ${c.bi||'-'} | Morador: ${c.endereco||c.morador||'-'} | Município: ${c.municipio||'CABINDA'} | Tel: ${c.telefone||c.tel||'-'} | Plano: ${c.plano||c.servico||'-'}</small><small>${temContrato ? '📅 Contrato: Ficha '+(ct.ficha||'-')+' | Vence: '+vencTxt : '📅 Ainda sem contrato - faz o contrato para ativar'} <span class="badge2 ${s.cor}">${s.texto}</span></small></div><div style="display:flex;gap:6px;flex-wrap:wrap">${botoes}<button class="btn btn-vermelho" onclick="apagar('${c._id||''}',${idx})">🗑️</button></div></div>`;
   }).join('');
 }
-function filtrar(){ mostrar(); }
-function criarContrato(idx){
+function fazerContrato(idx){
   let c = todos[idx];
+  // Guarda o cliente escolhido e leva para criar-contrato
   localStorage.setItem('afocing_cliente_contrato', JSON.stringify(c));
   window.location.href='criar-contrato.html';
 }
+function verContrato(id){ window.location.href='ver-contrato.html?id='+id; }
 async function renovarCliente(idx){
   let c = todos[idx];
   let ct = contratosPorNome[(c.nome||'').toLowerCase()];
-  if(!ct){ alert('Este cliente ainda não tem contrato. Cria um contrato primeiro.'); criarContrato(idx); return; }
+  if(!ct){ alert('Este cliente ainda não tem contrato. Faz o contrato primeiro.'); fazerContrato(idx); return; }
   if(!confirm('Renovar '+c.nome+' por mais 30 dias a partir de hoje?')) return;
   let hojeStr = new Date().toISOString().split('T')[0];
   try{
@@ -186,7 +186,7 @@ async function renovarCliente(idx){
     novo.data = hojeStr; novo.estado='PAGO'; novo.criado=Date.now(); novo.renovacaoDe=ct._id;
     await db.collection('contratos').add(novo);
     alert('✅ Renovado! Novo vencimento: '+calcVencimento(hojeStr).toLocaleDateString('pt-PT'));
-    carregar(false);
+    carregar();
   }catch(e){ alert('Erro: '+e.message); }
 }
 async function apagar(id, idx){
@@ -195,7 +195,7 @@ async function apagar(id, idx){
   todos.splice(idx,1);
   mostrar();
 }
-carregar(true);
+carregar();
 </script>
 </body>
 </html>
