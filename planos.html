@@ -23,19 +23,37 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 .top h1{color:#1a237e;font-size:19px}
 .top p{font-size:12px;color:#555}
 .card{background:white;border-radius:14px;padding:22px;margin-top:14px}
-.card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
-.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
+.card h3{color:#1a237e;font-size:15px;margin-bottom:12px}
+label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:10px;margin-bottom:4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#1a237e}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:14px}
 .btn-laranja{background:#ff6d00}
+.btn-verde{background:#16a34a}
+.btn-cinza{background:#64748b}
+.btn-peq{width:auto;padding:8px 12px;font-size:12px;margin-top:0}
+.btn-vermelho{background:#dc2626}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
-.planos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
-.plano{background:white;border-radius:14px;padding:20px;text-align:center;border:2px solid transparent}
-.plano.destaque{border-color:#ff6d00;transform:scale(1.02)}
-.plano h3{color:#1a237e;font-size:16px}
-.plano .preco{font-size:26px;font-weight:800;color:#ff6d00;margin:10px 0}
-.plano p{font-size:13px;color:#555;margin:4px 0}
-.plano ul{list-style:none;margin:12px 0;text-align:left;font-size:13px}
-.plano ul li{padding:5px 0;border-bottom:1px solid #f1f5f9}
-@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.planos{grid-template-columns:1fr}}
+.msg{padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:12px;display:none;text-align:center}
+.msg.sucesso{background:#dcfce7;color:#166534;display:block}
+.msg.erro{background:#fee2e2;color:#991b1b;display:block}
+/* PLANOS */
+.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.plano{background:white;border-radius:14px;padding:20px;text-align:center;position:relative;border:2px solid #e2e8f0}
+.plano.destaque{border-color:#ff6d00;box-shadow:0 4px 20px rgba(255,109,0,.2)}
+.plano .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#ff6d00;color:white;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.plano h4{font-size:14px;color:#1a237e;margin-top:8px}
+.plano .preco{font-size:24px;font-weight:800;color:#1a237e;margin:8px 0 2px}
+.plano .preco small{font-size:13px;font-weight:600}
+.plano .sub{font-size:12px;color:#777;margin-bottom:12px}
+.plano ul{list-style:none;text-align:left;font-size:13px;line-height:2}
+.plano ul li:before{content:'✅ '}
+.plano .acoes{display:flex;gap:6px;margin-top:14px}
+.plano .acoes button{flex:1;padding:10px;border:0;border-radius:8px;font-weight:800;color:white;cursor:pointer;font-size:12px}
+@media(max-width:900px){.planos{grid-template-columns:1fr 1fr}.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.duas,.tres{grid-template-columns:1fr}}
+@media(max-width:550px){.planos{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -46,6 +64,7 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 <a href="dashboard.html">📊 <span>Dashboard</span></a>
 <a href="clientes.html">👥 <span>Clientes</span></a>
 <a href="contratos.html">📄 <span>Contratos</span></a>
+<a href="gestao.html">📅 <span>Gestão / Vencimentos</span></a>
 <a href="planos.html" class="ativo">📦 <span>Planos</span></a>
 <a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
 <a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
@@ -55,51 +74,41 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 </div>
 </div>
 <div class="main">
-<div class="top"><div><h1>📦 Planos - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
-<div class="planos">
-<div class="plano">
-<h3>🌐 BÁSICO</h3>
-<div class="preco">15.000 Kz / mês</div>
-<p>Para casa pequena</p>
-<ul>
-<li>✅ 10 Mbps</li>
-<li>✅ Internet Ilimitada</li>
-<li>✅ Suporte WhatsApp</li>
-<li>✅ Instalação Grátis</li>
-</ul>
-<button class="btn" onclick="escolher('Básico - 15.000 Kz')">ESCOLHER BÁSICO</button>
+<div class="top"><div><h1>📦 Planos - AFOCING</h1><p>Logado: <span id="emailTop"></span> | <span id="totalPlanos">0</span> planos</p></div><div class="badge">DONO</div></div>
+
+<!-- CRIAR PLANO -->
+<div class="card">
+<h3>➕ Criar Novo Plano</h3>
+<div class="duas">
+<div><label>Nome do Plano *</label><input id="nome" placeholder="Ex: BÁSICO, FAMILIAR, EMPRESARIAL"></div>
+<div><label>Preço por Mês (Kz) *</label><input id="preco" type="number" placeholder="Ex: 15000"></div>
 </div>
-<div class="plano destaque">
-<h3>⭐ FAMILIAR - MAIS VENDIDO</h3>
-<div class="preco">25.000 Kz / mês</div>
-<p>Para família toda</p>
-<ul>
-<li>✅ 25 Mbps</li>
-<li>✅ Internet Ilimitada</li>
-<li>✅ Suporte Prioritário</li>
-<li>✅ Router Grátis</li>
-<li>✅ Instalação Grátis</li>
-</ul>
-<button class="btn btn-laranja" onclick="escolher('Familiar - 25.000 Kz')">ESCOLHER FAMILIAR</button>
+<div class="tres">
+<div><label>Velocidade</label><input id="velocidade" placeholder="Ex: 10 Mbps"></div>
+<div><label>Para quem?</label><input id="descricao" placeholder="Ex: Para casa pequena"></div>
+<div><label>Instalação (Kz)</label><input id="instalacao" type="number" placeholder="Ex: 85000" value="85000"></div>
 </div>
-<div class="plano">
-<h3>🏢 EMPRESARIAL</h3>
-<div class="preco">50.000 Kz / mês</div>
-<p>Para empresas e lojas</p>
-<ul>
-<li>✅ 50 Mbps</li>
-<li>✅ Internet Ilimitada</li>
-<li>✅ IP Fixo</li>
-<li>✅ Suporte 24h</li>
-<li>✅ Router + Instalação Grátis</li>
-</ul>
-<button class="btn" onclick="escolher('Empresarial - 50.000 Kz')">ESCOLHER EMPRESARIAL</button>
+<label>Benefícios (um por linha)</label>
+<textarea id="beneficios" rows="4" placeholder="Internet ilimitada&#10;Suporte WhatsApp&#10;Instalação Grátis&#10;Router Grátis"></textarea>
+<div class="duas">
+<div><label>Plano em Destaque?</label><select id="destaque"><option value="nao">Não - Normal</option><option value="sim">Sim - MAIS VENDIDO ⭐</option></select></div>
+<div><label>Cor do Botão</label><select id="cor"><option value="#1a237e">Azul AFOCING</option><option value="#ff6d00">Laranja</option><option value="#16a34a">Verde</option></select></div>
 </div>
+<div id="msg" class="msg"></div>
+<button class="btn btn-laranja" onclick="salvarPlano()" id="btnSalvar">✅ CRIAR PLANO</button>
+<button class="btn btn-cinza" onclick="limparForm()" id="btnCancelar" style="display:none">❌ CANCELAR EDIÇÃO</button>
 </div>
-<div class="card"><h3>Planos Personalizados</h3><p style="font-size:13px">Queres um plano diferente? Fala no WhatsApp e criamos um plano só para o cliente.</p><button class="btn btn-laranja" onclick="window.location.href='criar-contrato.html'">📝 CRIAR CONTRATO COM ESTE PLANO</button></div>
+
+<!-- LISTA DE PLANOS -->
+<div class="planos" id="listaPlanos"><p style="font-size:13px">A carregar planos...</p></div>
+
+<div class="card">
+<h3>💡 Planos Personalizados</h3>
+<p style="font-size:13px">Queres um plano diferente? Fala no WhatsApp e criamos um plano só para o cliente.</p>
+<button class="btn" style="background:#25D366" onclick="window.open('https://wa.me/244926243026?text='+encodeURIComponent('Olá AFOCING, quero um plano personalizado'),'__blank')">💬 PEDIR PLANO NO WHATSAPP</button>
+</div>
 </div>
 <script>
-// ==== FIREBASE AFOCING2 ====
 const firebaseConfig = {
   apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
   authDomain: "afocing2.firebaseapp.com",
@@ -110,16 +119,100 @@ const firebaseConfig = {
   measurementId: "G-4S8V176MJ1"
 };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
 const db = firebase.firestore();
-// ======================================================
-let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
-document.getElementById('emailTop').innerText = email;
-function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
-function escolher(plano){
-  localStorage.setItem('afocing_plano_escolhido', plano);
-  window.location.href = 'criar-contrato.html?plano=' + encodeURIComponent(plano);
+document.getElementById('emailTop').innerText = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+let editandoId = null;
+let planos = [];
+async function carregar(){
+  let snap = await db.collection('planos').orderBy('criado','asc').get().catch(async()=> await db.collection('planos').get());
+  planos = [];
+  snap.forEach(doc=>{ let p=doc.data(); p._id=doc.id; planos.push(p); });
+  // Se ainda não há planos, cria os 3 padrão da foto
+  if(planos.length===0){
+    let padrao = [
+      {nome:'BÁSICO', preco:15000, velocidade:'10 Mbps', descricao:'Para casa pequena', instalacao:85000, beneficios:'Internet ilimitada\nSuporte WhatsApp\nInstalação Grátis', destaque:'nao', cor:'#1a237e', criado:Date.now()},
+      {nome:'FAMILIAR', preco:25000, velocidade:'25 Mbps', descricao:'Para família toda', instalacao:85000, beneficios:'Internet ilimitada\nSuporte Prioritário\nRouter Grátis\nInstalação Grátis', destaque:'sim', cor:'#ff6d00', criado:Date.now()+1},
+      {nome:'EMPRESARIAL', preco:50000, velocidade:'50 Mbps', descricao:'Para empresas', instalacao:85000, beneficios:'Internet ilimitada\nIP Fixo\nSuporte 24h\nRouter Grátis', destaque:'nao', cor:'#1a237e', criado:Date.now()+2}
+    ];
+    for(let p of padrao){ let r=await db.collection('planos').add(p); p._id=r.id; planos.push(p); }
+  }
+  mostrar();
 }
+function mostrar(){
+  document.getElementById('totalPlanos').innerText = planos.length;
+  let el = document.getElementById('listaPlanos');
+  if(planos.length===0){ el.innerHTML='<p>Nenhum plano. Cria o primeiro em cima.</p>'; return; }
+  el.innerHTML = planos.map(p=>{
+    let bens = (p.beneficios||'').split('\n').filter(x=>x.trim()).map(b=>`<li>${b.trim()}</li>`).join('');
+    return `<div class="plano ${p.destaque==='sim'?'destaque':''}">
+      ${p.destaque==='sim'?'<div class="tag">⭐ MAIS VENDIDO</div>':''}
+      <h4>${p.nome||''}</h4>
+      <div class="preco">${Number(p.preco||0).toLocaleString('pt-AO')} Kz <small>/ mês</small></div>
+      <div class="sub">${p.velocidade||''} - ${p.descricao||''}</div>
+      <ul>${bens}</ul>
+      <p style="font-size:12px;margin-top:10px;color:#555">Instalação: <b>${Number(p.instalacao||0).toLocaleString('pt-AO')} Kz</b></p>
+      <div class="acoes">
+        <button style="background:#1a237e" onclick="editar('${p._id}')">✏️ EDITAR</button>
+        <button style="background:#dc2626" onclick="apagar('${p._id}')">🗑️ APAGAR</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function salvarPlano(){
+  let nome = document.getElementById('nome').value.trim();
+  let preco = document.getElementById('preco').value.trim();
+  let velocidade = document.getElementById('velocidade').value.trim();
+  let descricao = document.getElementById('descricao').value.trim();
+  let instalacao = document.getElementById('instalacao').value.trim();
+  let beneficios = document.getElementById('beneficios').value.trim();
+  let destaque = document.getElementById('destaque').value;
+  let cor = document.getElementById('cor').value;
+  let msg = document.getElementById('msg');
+  if(!nome || !preco){ msg.className='msg erro'; msg.innerText='⚠️ Preenche Nome e Preço!'; return; }
+  try{
+    let dados = {nome:nome.toUpperCase(), preco:Number(preco), velocidade:velocidade, descricao:descricao, instalacao:Number(instalacao||0), beneficios:beneficios, destaque:destaque, cor:cor, criado:Date.now()};
+    if(editandoId){
+      await db.collection('planos').doc(editandoId).update(dados);
+      msg.className='msg sucesso'; msg.innerText='✅ Plano atualizado!';
+    } else {
+      await db.collection('planos').add(dados);
+      msg.className='msg sucesso'; msg.innerText='✅ Plano criado!';
+    }
+    limparForm();
+    carregar();
+  }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro: '+e.message; }
+}
+function editar(id){
+  let p = planos.find(x=>x._id===id);
+  if(!p) return;
+  editandoId = id;
+  document.getElementById('nome').value = p.nome||'';
+  document.getElementById('preco').value = p.preco||'';
+  document.getElementById('velocidade').value = p.velocidade||'';
+  document.getElementById('descricao').value = p.descricao||'';
+  document.getElementById('instalacao').value = p.instalacao||'';
+  document.getElementById('beneficios').value = p.beneficios||'';
+  document.getElementById('destaque').value = p.destaque||'nao';
+  document.getElementById('cor').value = p.cor||'#1a237e';
+  document.getElementById('btnSalvar').innerText = '💾 GUARDAR ALTERAÇÕES';
+  document.getElementById('btnCancelar').style.display='block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+async function apagar(id){
+  if(!confirm('Apagar este plano?')) return;
+  await db.collection('planos').doc(id).delete();
+  carregar();
+}
+function limparForm(){
+  editandoId=null;
+  ['nome','preco','velocidade','descricao','beneficios'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('instalacao').value='85000';
+  document.getElementById('destaque').value='nao';
+  document.getElementById('btnSalvar').innerText='✅ CRIAR PLANO';
+  document.getElementById('btnCancelar').style.display='none';
+}
+carregar();
 </script>
 </body>
 </html>
