@@ -22,6 +22,14 @@ body{background:#eef2f7;display:flex}
 .card{background:white;padding:20px;border-radius:16px;border-top:5px solid #ff6d00}
 .card small{color:#64748b;font-weight:700;font-size:11px;text-transform:uppercase}
 .card h3{font-size:26px;font-weight:800;color:#1a237e}
+.mini-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.mini-card{background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:14px;text-align:center}
+.mini-card small{font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase}
+.mini-card h2{font-size:28px;font-weight:800;color:#1a237e}
+.mini-card.red{background:#fee2e2;border-color:#dc2626}
+.mini-card.red h2{color:#dc2626}
+.mini-card.green{background:#dcfce7;border-color:#16a34a}
+.mini-card.green h2{color:#166534}
 .box{background:white;padding:22px;border-radius:16px;margin-bottom:20px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .box h3{color:#1a237e;margin-bottom:12px;font-weight:800}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600;background:#f8fafc}
@@ -50,6 +58,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .alerta-ficha{background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:14px;text-align:center;font-weight:800;color:#1a237e;margin-bottom:12px;font-size:15px;line-height:1.6}
 .chip-livre{display:inline-block;background:#16a34a;color:white;padding:6px 14px;border-radius:20px;margin:4px;cursor:pointer;font-weight:800;border:0;font-size:14px}
+.search-big{border:2px solid #1a237e!important;font-size:16px!important;padding:14px!important;background:#fff!important}
 .ficha{width:100%;max-width:800px;margin:20px auto;background:white;padding:30px 35px;font-family:'Times New Roman',serif;color:#000;border:1px solid #999;min-height:900px}
 .ficha-top{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}
 .ficha-top img{width:58px;height:58px;object-fit:contain}
@@ -66,7 +75,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .ass{display:flex;justify-content:space-between;margin-top:60px;gap:40px}
 .ass div{flex:1;text-align:center;font-size:13px;font-weight:700}
 .ass .linha-ass{border-top:1px solid #000;padding-top:6px;margin-top:40px}
-@media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards,.plan-grid,.preview-grid,.grid2{grid-template-columns:1fr}}
+@media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards,.plan-grid,.preview-grid,.grid2,.mini-cards{grid-template-columns:1fr}}
 @page{size:A4;margin:0}
 @media print{html,body{margin:0!important;padding:0!important;background:white}body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%;padding:20px}.print-area button{display:none}.ficha{border:0;max-width:100%;padding:10px;min-height:auto;box-shadow:none}.sidebar,.top,.box{display:none!important}}
 </style>
@@ -85,7 +94,6 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 </div>
 <div class="main">
 <div class="top"><h1>📊 Controlo de Contratos - AFOCING</h1><small id="userLogado"></small></div>
-
 <div id="dash">
 <div class="cards">
 <div class="card"><small>Total Recebido</small><h3 id="totalRecebido">0 Kz</h3></div>
@@ -93,27 +101,46 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <div class="card"><small>Clientes Ativos</small><h3 id="totalAtivos">0</h3></div>
 <div class="card"><small>⚠️ A Vencer em 5 dias</small><h3 id="totalVencer">0</h3></div>
 </div>
-<div class="box" style="border-left:6px solid #dc2626"><h3>🔴 Clientes Sem Contrato - Precisam de Contrato</h3><div id="listaDashClientes"></div></div>
-<div class="box" style="border-left:6px solid #ff6d00"><h3>🟠 Contratos - Já Contratados</h3><div id="listaDashContratos"></div></div>
+<div class="box" style="border-left:6px solid #dc2626"><h3>🔴 Clientes Sem Contrato - <span id="dashCountClientes">0</span> clientes</h3><div id="listaDashClientes"></div></div>
+<div class="box" style="border-left:6px solid #ff6d00"><h3>🟠 Contratos - <span id="dashCountContratos">0</span> contratos</h3><div id="listaDashContratos"></div></div>
 <div class="box"><h3>⚠️ Contratos a Vencer</h3><div id="listaVencer"></div></div>
 </div>
 
-<!-- ÁREA 1: SÓ CLIENTES SEM CONTRATO -->
 <div id="clientes" class="hidden">
 <div class="box" style="border-top:6px solid #dc2626">
 <h3>👥 Clientes - Sem Contrato</h3>
+<div class="mini-cards">
+<div class="mini-card red"><small>🔴 Total Clientes Sem Contrato</small><h2 id="numClientes">0</h2></div>
+<div class="mini-card"><small>📝 À Espera de Ficha</small><h2 id="numEspera">0</h2></div>
+<div class="mini-card green"><small>📄 Total Contratos</small><h2 id="numContratosClientes">0</h2></div>
+<div class="mini-card"><small>👥 Total Geral</small><h2 id="numTotalGeral">0</h2></div>
+</div>
 <p style="background:#fee2e2;border-radius:10px;padding:10px;font-size:13px;font-weight:700;color:#991b1b;text-align:center">🔴 Estes ainda NÃO têm ficha. Clica em 📝 Fazer Contrato para criar.</p>
-<input id="pesquisa" placeholder="🔍 Pesquisar cliente sem contrato..." oninput="render()">
+<input id="pesquisa" class="search-big" placeholder="🔍 Pesquisar cliente por NOME ou BI... ex: Maria" oninput="render()">
 <div id="listaClientes" style="margin-top:12px"></div>
 </div>
 </div>
 
-<!-- ÁREA 2: SÓ CONTRATADOS -->
 <div id="contratos" class="hidden">
 <div class="box" style="border-top:6px solid #ff6d00">
 <h3>📄 Contratos - Já Contratados</h3>
+<!-- NÚMEROS EXATOS -->
+<div class="mini-cards">
+<div class="mini-card"><small>📄 Total de Contratos</small><h2 id="numContratos">0</h2></div>
+<div class="mini-card green"><small>✅ Pagos</small><h2 id="numPagos">0</h2></div>
+<div class="mini-card red"><small>⏳ Pendentes</small><h2 id="numPendentes">0</h2></div>
+<div class="mini-card"><small>⛔ Vencidos</small><h2 id="numVencidos">0</h2></div>
+</div>
+<p id="resumoContratos" style="background:#fff7ed;border:2px solid #ff6d00;border-radius:10px;padding:12px;font-size:14px;font-weight:800;color:#1a237e;text-align:center"></p>
 <p style="background:#ffedd5;border-radius:10px;padding:10px;font-size:13px;font-weight:700;color:#9a3412;text-align:center">🟠 Estes JÁ têm ficha. Já saíram da área de Clientes.</p>
-<input id="pesquisaContratos" placeholder="🔍 Pesquisar contrato por nome, BI ou Nº da Ficha..." oninput="render()">
+<!-- PESQUISA POR FICHA OU NOME -->
+<label>🔍 Pesquisa por Nº da Ficha ou Nome</label>
+<input id="pesquisaContratos" class="search-big" placeholder="🔍 Escreve 1 para ver a Ficha Nº 1 | ou escreve evaristo..." oninput="render()">
+<div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
+<button class="btn-blue" style="border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;color:white;flex:1" onclick="limparPesquisaContratos()">❌ Limpar Pesquisa</button>
+<button style="background:#ff6d00;border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;color:white;flex:1" onclick="pesquisarFicha1()">📄 Ver Ficha Nº 1</button>
+</div>
+<p id="resultadoPesquisa" style="text-align:center;font-weight:800;color:#1a237e;font-size:13px"></p>
 <div id="listaContratos" style="margin-top:12px"></div>
 </div>
 </div>
@@ -241,11 +268,11 @@ function diasRestantes(c){let fim=calcFim(c.inicio,c.prazo);let hoje=new Date();
 function fmtData(d){return new Date(d).toLocaleDateString('pt-AO')}
 function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));localStorage.setItem('afocing_funcs',JSON.stringify(funcs));localStorage.setItem('afocing_fichas',JSON.stringify(fichas));render();}
 function temContrato(c){return c.ficha && String(c.ficha).trim()!=='' && String(c.ficha)!=='—';}
-// LINHA PARA CLIENTE SEM CONTRATO - VERMELHO
+function limparPesquisaContratos(){document.getElementById('pesquisaContratos').value='';render();}
+function pesquisarFicha1(){document.getElementById('pesquisaContratos').value='1';render();}
 function linhaCliente(c,i){
   return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small><br><span class="badge badge-contrato">🔴 CONTRATO</span></td><td><b>Registado: ${fmtData(c.inicio)}</b><br><span style="color:#dc2626;font-weight:700">Ainda sem ficha</span></td><td><span class="badge pendente">⏳ Pendente</span></td><td><div class="acoes"><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📝 Fazer Contrato</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;
 }
-// LINHA PARA CONTRATADO - LARANJA
 function linhaContrato(c,i){
   let dias=diasRestantes(c);
   let fim=calcFim(c.inicio,c.prazo);
@@ -258,17 +285,52 @@ function bloquearPago(i){
   alert('⛔ NÃO PODES MARCAR PAGO!\n\nO cliente '+c.nome+' ainda NÃO tem contrato.\n\nFaz primeiro o contrato dele.');
   abrirContratoCliente(i);
 }
+function filtrarContratos(lista, termo){
+  termo = termo.trim().toLowerCase();
+  if(!termo) return lista;
+  // Se for só número, procura pela FICHA exata primeiro
+  if(/^\d+$/.test(termo)){
+    let exato = lista.filter(c=>String(c.ficha)===termo);
+    if(exato.length) return exato;
+    return lista.filter(c=>String(c.ficha).includes(termo));
+  }
+  // Se for nome / BI / plano
+  return lista.filter(c=>(c.nome+' '+(c.bi||'')+' '+(c.plano||'')+' '+(c.telefone||'')+' Ficha '+c.ficha).toLowerCase().includes(termo));
+}
 function render(){
 let semContrato = clientes.filter(c=>!temContrato(c));
 let comContrato = clientes.filter(c=>temContrato(c));
+let pagos = comContrato.filter(c=>c.status==='Pago').length;
+let pendentes = comContrato.filter(c=>c.status==='Pendente').length;
+let vencidos = comContrato.filter(c=>diasRestantes(c)<0).length;
 document.getElementById('countClientes').innerText = semContrato.length;
 document.getElementById('countContratos').innerText = comContrato.length;
+document.getElementById('dashCountClientes').innerText = semContrato.length;
+document.getElementById('dashCountContratos').innerText = comContrato.length;
+// NÚMEROS EXATOS - CLIENTES
+document.getElementById('numClientes').innerText = semContrato.length;
+document.getElementById('numEspera').innerText = semContrato.length;
+document.getElementById('numContratosClientes').innerText = comContrato.length;
+document.getElementById('numTotalGeral').innerText = clientes.length;
+// NÚMEROS EXATOS - CONTRATOS
+document.getElementById('numContratos').innerText = comContrato.length;
+document.getElementById('numPagos').innerText = pagos;
+document.getElementById('numPendentes').innerText = pendentes;
+document.getElementById('numVencidos').innerText = vencidos;
+document.getElementById('resumoContratos').innerText = `📊 Tens ${comContrato.length} contrato(s) no total: ${pagos} Pago(s) • ${pendentes} Pendente(s) • ${vencidos} Vencido(s) • ${semContrato.length} cliente(s) ainda sem contrato • Total geral: ${clientes.length}`;
 let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
 let listaClientes=semContrato.filter(c=>(c.nome+' '+(c.bi||'')).toLowerCase().includes(filtro));
-document.getElementById('listaClientes').innerHTML = listaClientes.length ? '<table><tr><th>Cliente</th><th>Registo</th><th>Estado</th><th>Ações</th></tr>'+listaClientes.map(c=>linhaCliente(c,clientes.indexOf(c))).join('')+'</table>' : '<p style="text-align:center;color:#16a34a;font-weight:700;padding:20px">✅ Nenhum cliente à espera de contrato.<br><small style="color:#64748b">Todos já estão em Contratos.</small></p>';
-let filtroC=(document.getElementById('pesquisaContratos').value||'').toLowerCase();
-let listaContratos=comContrato.filter(c=>(c.nome+' '+(c.bi||'')+' '+(c.ficha||'')).toLowerCase().includes(filtroC));
-document.getElementById('listaContratos').innerHTML = listaContratos.length ? '<table><tr><th>Cliente</th><th>Prazo</th><th>Estado</th><th>Ações</th></tr>'+listaContratos.map(c=>linhaContrato(c,clientes.indexOf(c))).join('')+'</table>' : '<p style="text-align:center;color:#64748b;font-weight:700;padding:20px">Nenhum contrato ainda.<br><small>Faz o contrato de um cliente para ele aparecer aqui.</small></p>';
+document.getElementById('listaClientes').innerHTML = listaClientes.length ? '<table><tr><th>Cliente</th><th>Registo</th><th>Estado</th><th>Ações</th></tr>'+listaClientes.map(c=>linhaCliente(c,clientes.indexOf(c))).join('')+'</table>' : '<p style="text-align:center;color:#16a34a;font-weight:700;padding:20px">✅ Nenhum cliente à espera de contrato.</p>';
+// PESQUISA CONTRATOS POR FICHA OU NOME
+let termoContrato=document.getElementById('pesquisaContratos').value||'';
+let listaContratos=filtrarContratos(comContrato, termoContrato);
+if(termoContrato.trim()){
+  if(listaContratos.length) document.getElementById('resultadoPesquisa').innerText = `✅ Encontrado ${listaContratos.length} contrato(s) para "${termoContrato}"`;
+  else document.getElementById('resultadoPesquisa').innerText = `❌ Nenhum contrato encontrado para "${termoContrato}" - Tenta outro Nº ou nome`;
+} else {
+  document.getElementById('resultadoPesquisa').innerText = `A mostrar todos os ${comContrato.length} contratos`;
+}
+document.getElementById('listaContratos').innerHTML = listaContratos.length ? '<table><tr><th>Cliente</th><th>Prazo</th><th>Estado</th><th>Ações</th></tr>'+listaContratos.map(c=>linhaContrato(c,clientes.indexOf(c))).join('')+'</table>' : '<p style="text-align:center;color:#64748b;font-weight:700;padding:20px">Nenhum contrato encontrado.<br><small>Clica em ❌ Limpar Pesquisa para ver todos.</small></p>';
 document.getElementById('listaDashClientes').innerHTML = semContrato.length ? '<table><tr><th>Cliente</th><th>Registo</th><th>Estado</th><th>Ações</th></tr>'+semContrato.map(c=>linhaCliente(c,clientes.indexOf(c))).join('')+'</table>' : '<p style="color:#16a34a;font-weight:700">✅ Nenhum cliente à espera.</p>';
 document.getElementById('listaDashContratos').innerHTML = comContrato.length ? '<table><tr><th>Cliente</th><th>Prazo</th><th>Estado</th><th>Ações</th></tr>'+comContrato.map(c=>linhaContrato(c,clientes.indexOf(c))).join('')+'</table>' : '<p style="color:#64748b">Nenhum contrato ainda.</p>';
 let vencer=comContrato.filter(c=>diasRestantes(c)<=5);
