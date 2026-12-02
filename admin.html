@@ -43,8 +43,10 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .preview-card:nth-child(2){background:linear-gradient(180deg,#ff6d00,#ff8f00)}
 .dono-box{border:2px solid #ff6d00;border-radius:16px;padding:20px;background:#fff7ed;margin-bottom:20px}
 .func-item{background:#f8fafc;border-radius:12px;padding:13px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #1a237e}
+.ficha-item{background:#f8fafc;border-radius:12px;padding:13px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #ff6d00}
 .hidden{display:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alerta-ficha{background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:14px;text-align:center;font-weight:800;color:#1a237e;margin-bottom:12px;font-size:15px}
 .ficha{width:100%;max-width:800px;margin:20px auto;background:white;padding:30px 35px;font-family:'Times New Roman',serif;color:#000;border:1px solid #999;min-height:900px}
 .ficha-top{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}
 .ficha-top img{width:58px;height:58px;object-fit:contain}
@@ -63,15 +65,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .ass .linha-ass{border-top:1px solid #000;padding-top:6px;margin-top:40px}
 @media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards,.plan-grid,.preview-grid,.grid2{grid-template-columns:1fr}}
 @page{size:A4;margin:0}
-@media print{
-  html,body{margin:0!important;padding:0!important;background:white}
-  body *{visibility:hidden}
-  .print-area,.print-area *{visibility:visible}
-  .print-area{position:absolute;left:0;top:0;width:100%;padding:20px}
-  .print-area button{display:none}
-  .ficha{border:0;max-width:100%;padding:10px;min-height:auto;box-shadow:none}
-  .sidebar,.top,.box{display:none!important}
-}
+@media print{html,body{margin:0!important;padding:0!important;background:white}body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%;padding:20px}.print-area button{display:none}.ficha{border:0;max-width:100%;padding:10px;min-height:auto;box-shadow:none}.sidebar,.top,.box{display:none!important}}
 </style>
 </head>
 <body>
@@ -98,7 +92,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <div class="box"><h3>👥 Últimos Clientes</h3><div id="listaDash"></div></div>
 </div>
 <div id="clientes" class="hidden">
-<div class="box"><h3>👥 Todos os Clientes</h3><input id="pesquisa" placeholder="🔍 Pesquisar..." oninput="render()"><div id="listaClientes" style="margin-top:12px"></div></div>
+<div class="box"><h3>👥 Todos os Clientes</h3><input id="pesquisa" placeholder="🔍 Pesquisar por nome, BI ou Nº da Ficha..." oninput="render()"><div id="listaClientes" style="margin-top:12px"></div></div>
 </div>
 <div id="novo" class="hidden">
 <div class="box"><h3>➕ Cadastrar Cliente</h3>
@@ -113,15 +107,14 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 </div>
 <div id="contrato" class="hidden">
 <div class="box"><h3>📄 Criar Ficha de Adesão - AFOCING</h3>
+<div class="alerta-ficha" id="alertaFicha">📄 Escreve o Nº da Ficha - Ex: 18</div>
 <div class="grid2">
-<div><label>Nº da Ficha</label><input id="c-numero" value="25"></div>
+<div><label>Nº da Ficha (podes escrever 18)</label><input id="c-numero" value="18" placeholder="Ex: 18" style="background:#fff7ed;border:2px solid #ff6d00;font-size:18px;text-align:center;font-weight:800"></div>
 <div><label>Data</label><input id="c-data" type="date"></div>
 </div>
 <input id="c-referencia" value="LUJO BAR CABINDA" placeholder="S/Referência">
-<!-- SEM EXEMPLO - SÓ TEXTO -->
 <input id="c-cliente" placeholder="Nome completo do cliente">
 <input id="c-morador" placeholder="Morada do cliente">
-<!-- NOVO CAMPO BI -->
 <input id="c-bi" placeholder="Nº de BI do cliente">
 <input id="c-servico" value="INTERNET ILIMITADA" placeholder="TIPOS DE SERVIÇO">
 <div class="grid2">
@@ -133,7 +126,9 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <textarea id="c-obs" rows="4">A ANTENA, CABOS, POE, E OUTROS SEUS COMPONENTES, SÃO PROPRIEDADE DA EMPRESA E OS SERVIÇOS SÓ SERÃO EXECUTADOS APÓS A APRESENTAÇÃO DE PROVA DE PAGAMENTOS A NOSSA ÁREA COMERCIAL. CARO CLIENTE, INFORMAMOS QUE DENTRO DE 72 HORAS, OS TÉCNICOS VIRÃO FAZER A INSTALAÇÃO.</textarea>
 <input id="c-assinatura" placeholder="Nome para assinatura do cliente">
 <button class="btn btn-blue" onclick="gerarFicha()">📄 Gerar Ficha de Adesão</button>
+<button class="btn btn-gray" style="margin-top:8px" onclick="usarProximo()">➡️ Usar Próximo Nº Livre</button>
 </div>
+<div class="box"><h3>📂 Fichas Já Criadas</h3><input id="pesquisaFicha" placeholder="🔍 Escreve 18 para ver a ficha 18..." oninput="renderFichas()"><div id="listaFichas"></div></div>
 <div id="printArea" class="print-area">
 <div class="ficha" id="fichaPreview">
 <div class="ficha-top">
@@ -142,7 +137,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <p>PRESTAÇÃO DE SERVIÇOS, COMÉRCIO GERAL, IMPORTAÇÃO E EXPORTAÇÃO, MARKETING, TELECOMUNICAÇÕES, TRANSPORTE, CONSTRUÇÃO CIVIL E OBRAS PÚBLICAS – NIF: 5002061406 – CONTACTOS: +244 926243026 – E-MAIL: afocing.geral@gmail.com</p>
 </div>
 <div class="ficha-meta"><span>S/Referência <span id="p-ref">LUJO BAR CABINDA</span></span><span>S/Comunicação</span><span>Nº/Ref Data: <span id="p-data">08/12/2026</span></span></div>
-<div class="ficha-num">FICHA DE ADESÃO Nº <span id="p-numero">25</span> AFOCI/026</div>
+<div class="ficha-num">FICHA DE ADESÃO Nº <span id="p-numero">18</span> AFOCI/026</div>
 <div class="linha"><b>CLIENTE:</b> <span class="fill" id="p-cliente">—</span></div>
 <div class="linha"><b>MORADOR:</b> <span class="fill" id="p-morador">—</span></div>
 <div class="linha"><b>Nº DE BI:</b> <span class="fill" id="p-bi">—</span></div>
@@ -177,20 +172,22 @@ let planosDefault=[{nome:"Básico",preco:15000,velocidade:"10 Mbps",desc:"WhatsA
 let planos=JSON.parse(localStorage.getItem('afocing_planos'))||planosDefault;
 let clientes=JSON.parse(localStorage.getItem('afocing_clientes'))||[];
 let funcs=JSON.parse(localStorage.getItem('afocing_funcs'))||[];
+let fichas=JSON.parse(localStorage.getItem('afocing_fichas'))||[];
 let userLogado = localStorage.getItem('afocing_user') || 'admin@afocing.ao';
 document.getElementById('userLogado').innerText = 'Logado como: ' + userLogado;
 document.getElementById('emailDono').innerText = userLogado;
 document.getElementById('c-data').value = new Date().toISOString().slice(0,10);
+function proximoLivre(){if(!fichas.length) return 1;let max=Math.max(...fichas.map(f=>Number(f.numero)||0));return max+1;}
 function show(id,btn){document.querySelectorAll('.main > div').forEach(d=>{if(d.id && d.id!=='printArea') d.classList.add('hidden')});document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
 function fmt(v){return v.toLocaleString('pt-AO')+' Kz'}
 function calcFim(i,p){let d=new Date(i);d.setDate(d.getDate()+Number(p));return d}
 function diasRestantes(c){let fim=calcFim(c.inicio,c.prazo);let hoje=new Date();hoje.setHours(0,0,0,0);return Math.ceil((fim-hoje)/(1000*60*60*24))}
 function fmtData(d){return new Date(d).toLocaleDateString('pt-AO')}
-function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));localStorage.setItem('afocing_funcs',JSON.stringify(funcs));render();}
-function linhaCliente(c,i){let dias=diasRestantes(c);let fim=calcFim(c.inicio,c.prazo);let cor=dias<0?'vencido':dias<=5?'pendente':'pago';let texto=dias<0?`⛔ VENCIDO há ${Math.abs(dias)} dias`:dias==0?'⚠️ VENCE HOJE':`⏳ Faltam ${dias} dias`;return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small></td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button><button class="btn-pago" onclick="mudarStatus(${i})">💰</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;}
+function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));localStorage.setItem('afocing_funcs',JSON.stringify(funcs));localStorage.setItem('afocing_fichas',JSON.stringify(fichas));render();}
+function linhaCliente(c,i){let dias=diasRestantes(c);let fim=calcFim(c.inicio,c.prazo);let cor=dias<0?'vencido':dias<=5?'pendente':'pago';let texto=dias<0?`⛔ VENCIDO há ${Math.abs(dias)} dias`:dias==0?'⚠️ VENCE HOJE':`⏳ Faltam ${dias} dias`;return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small><br><b style="color:#ff6d00;font-size:12px">📄 Ficha Nº ${c.ficha||'—'}</b></td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button><button class="btn-pago" onclick="mudarStatus(${i})">💰</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;}
 function render(){
 let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
-let lista=clientes.filter(c=>c.nome.toLowerCase().includes(filtro));
+let lista=clientes.filter(c=>(c.nome+' '+(c.bi||'')+' '+(c.ficha||'')).toLowerCase().includes(filtro));
 let html='<table><tr><th>Cliente</th><th>Prazo</th><th>Estado</th><th>Ações</th></tr>'+lista.map(c=>linhaCliente(c,clientes.indexOf(c))).join('')+'</table>';
 document.getElementById('listaClientes').innerHTML=html;
 document.getElementById('listaDash').innerHTML=html;
@@ -205,8 +202,14 @@ document.getElementById('planosEdit').innerHTML=planos.map((p,i)=>`<div class="p
 document.getElementById('previewPlanos').innerHTML='<div class="preview-grid">'+planos.map(p=>`<div class="preview-card"><h4>${p.nome}</h4><div style="font-size:28px;font-weight:800;margin:10px 0">${fmt(p.preco)}</div><p>${p.velocidade} - ${p.desc}</p></div>`).join('')+'</div>';
 document.getElementById('listaFunc').innerHTML=funcs.map((f,i)=>`<div class="func-item"><div><b>${f.nome}</b><br><small>${f.email} • ${f.cargo} • Senha: <b>${f.senha}</b></small></div><button class="btn-del" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700" onclick="delFunc(${i})">🗑️</button></div>`).join('')||'<p>Nenhum funcionário ainda.</p>';
 document.getElementById('dataInicio').value=new Date().toISOString().slice(0,10);
+renderFichas();
 }
-function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let bi=document.getElementById('bi').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;if(!nome||!inicio) return alert('Preenche nome e data');clientes.push({nome,telefone,bi,plano,preco:Number(preco),status,inicio,prazo:Number(prazo)});save();alert('✅ Cliente guardado! Agora vai em Criar Contrato para gerar a ficha.');}
+function renderFichas(){
+let f=(document.getElementById('pesquisaFicha').value||'').toLowerCase();
+let lista=fichas.filter(x=>(x.numero+' '+x.cliente+' '+(x.bi||'')).toLowerCase().includes(f));
+document.getElementById('listaFichas').innerHTML=lista.slice().reverse().map((x,i)=>`<div class="ficha-item"><div><b style="color:#ff6d00">📄 Ficha Nº ${x.numero}</b> — <b>${x.cliente}</b><br><small>BI: ${x.bi||'—'} • Morada: ${x.morada||'—'} • ${x.data} • ${x.valor} Kz</small></div><button class="btn-contrato" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:white" onclick="reabrirFicha(${fichas.indexOf(x)})">👁️ Ver Ficha ${x.numero}</button></div>`).join('')||'<p style="color:#64748b">Nenhuma ficha ainda. Escreve 18 e gera a primeira.</p>';
+}
+function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let bi=document.getElementById('bi').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;if(!nome||!inicio) return alert('Preenche nome e data');clientes.push({nome,telefone,bi,plano,preco:Number(preco),status,inicio,prazo:Number(prazo),ficha:''});save();alert('✅ Cliente guardado! Agora vai em Criar Contrato e mete o Nº da ficha dele, ex: 18.');}
 function renovar(i){clientes[i].inicio=new Date().toISOString().slice(0,10);clientes[i].status='Pago';save();alert('✅ Contrato renovado!');}
 function mudarStatus(i){clientes[i].status=clientes[i].status=='Pago'?'Pendente':'Pago';save();}
 function apagar(i){if(confirm('Apagar?')){clientes.splice(i,1);save();}}
@@ -215,23 +218,58 @@ function trocarSenhaDono(){let n=document.getElementById('novaSenhaDono').value;
 function criarFuncionario(){let email=document.getElementById('emailFunc').value;let nome=document.getElementById('nomeFunc').value;let cargo=document.getElementById('cargoFunc').value;if(!email||!nome) return alert('Preenche email e nome');let senha='afocing'+Math.floor(1000+Math.random()*9000);funcs.push({nome,email,cargo,senha});save();document.getElementById('senhaGerada').innerHTML=`✅ Criado!<br>Email: ${email}<br>Senha: ${senha}`;}
 function delFunc(i){if(confirm('Apagar funcionário?')){funcs.splice(i,1);save();}}
 function sair(){localStorage.removeItem('afocing_logado');window.location.href='index.html';}
+function usarProximo(){let n=proximoLivre();document.getElementById('c-numero').value=n;document.getElementById('alertaFicha').innerText='📄 Vais usar a Ficha Nº '+n+' (próxima livre)';}
 function gerarFicha(){
-  document.getElementById('p-numero').innerText = document.getElementById('c-numero').value;
-  document.getElementById('p-ref').innerText = document.getElementById('c-referencia').value;
+  let numero = String(document.getElementById('c-numero').value).trim();
+  let cliente = document.getElementById('c-cliente').value.trim();
+  if(!numero) return alert('Escreve o Nº da Ficha, ex: 18');
+  if(!cliente) return alert('Escreve o nome do cliente primeiro!');
+  let morada=document.getElementById('c-morador').value;
+  let bi=document.getElementById('c-bi').value;
   let d = document.getElementById('c-data').value;
-  document.getElementById('p-data').innerText = d ? new Date(d).toLocaleDateString('pt-AO') : '';
-  document.getElementById('p-cliente').innerText = document.getElementById('c-cliente').value || '—';
-  document.getElementById('p-morador').innerText = document.getElementById('c-morador').value || '—';
-  document.getElementById('p-bi').innerText = document.getElementById('c-bi').value || '—';
+  let dataTxt = d ? new Date(d).toLocaleDateString('pt-AO') : '';
+  document.getElementById('p-numero').innerText = numero;
+  document.getElementById('p-ref').innerText = document.getElementById('c-referencia').value;
+  document.getElementById('p-data').innerText = dataTxt;
+  document.getElementById('p-cliente').innerText = cliente;
+  document.getElementById('p-morador').innerText = morada || '—';
+  document.getElementById('p-bi').innerText = bi || '—';
   document.getElementById('p-servico').innerText = document.getElementById('c-servico').value;
   document.getElementById('p-mensal').innerText = document.getElementById('c-mensal').value;
   document.getElementById('p-instalacao').innerText = document.getElementById('c-instalacao').value;
   document.getElementById('p-equip').innerText = document.getElementById('c-equipamento').value;
   document.getElementById('p-situacao').innerText = document.getElementById('c-situacao').value;
   document.getElementById('p-obs').innerText = document.getElementById('c-obs').value;
-  document.getElementById('p-ass').innerText = document.getElementById('c-assinatura').value || 'O CLIENTE';
+  document.getElementById('p-ass').innerText = document.getElementById('c-assinatura').value || cliente;
+  // SE O Nº JÁ EXISTE, ATUALIZA - NÃO CRIA DUPLICADO
+  let idx = fichas.findIndex(f=>String(f.numero)===String(numero));
+  let dados={numero:numero, cliente:cliente, morada:morada, bi:bi, data:dataTxt, valor:document.getElementById('c-mensal').value, instalacao:document.getElementById('c-instalacao').value, servico:document.getElementById('c-servico').value, situacao:document.getElementById('c-situacao').value};
+  if(idx>=0){ fichas[idx]=dados; alert('✅ Ficha Nº '+numero+' atualizada para '+cliente+'! Continua a ser a Nº '+numero+'.'); }
+  else { fichas.push(dados); alert('✅ Ficha Nº '+numero+' guardada para '+cliente+'!'); }
+  // Atualiza o cliente com esse Nº
+  let ci=clientes.findIndex(c=>c.nome.toLowerCase()===cliente.toLowerCase());
+  if(ci>=0) clientes[ci].ficha=numero;
+  document.getElementById('alertaFicha').innerText='📄 Esta ficha é a Nº '+numero+' — Cliente: '+cliente;
+  save();
   document.getElementById('printArea').scrollIntoView({behavior:'smooth'});
-  alert('✅ Ficha gerada! Desce e clica em Imprimir / Guardar PDF');
+}
+function reabrirFicha(i){
+  let x=fichas[i];
+  document.getElementById('c-numero').value=x.numero;
+  document.getElementById('c-cliente').value=x.cliente;
+  document.getElementById('c-morador').value=x.morada;
+  document.getElementById('c-bi').value=x.bi;
+  document.getElementById('c-assinatura').value=x.cliente;
+  document.getElementById('c-mensal').value=x.valor;
+  document.getElementById('c-servico').value=x.servico||'INTERNET ILIMITADA';
+  document.getElementById('c-situacao').value=x.situacao||'PAGO';
+  document.getElementById('alertaFicha').innerText='📄 Estás a ver a Ficha Nº '+x.numero+' — Cliente: '+x.cliente;
+  document.getElementById('p-numero').innerText=x.numero;
+  document.getElementById('p-cliente').innerText=x.cliente;
+  document.getElementById('p-morador').innerText=x.morada||'—';
+  document.getElementById('p-bi').innerText=x.bi||'—';
+  document.getElementById('p-ass').innerText=x.cliente;
+  document.getElementById('printArea').scrollIntoView({behavior:'smooth'});
 }
 function abrirContratoCliente(i){
   let c = clientes[i];
@@ -240,8 +278,10 @@ function abrirContratoCliente(i){
   document.getElementById('c-mensal').value = c.preco.toLocaleString('pt-AO');
   document.getElementById('c-servico').value = 'INTERNET ILIMITADA';
   document.getElementById('c-assinatura').value = c.nome;
+  if(c.ficha) document.getElementById('c-numero').value = c.ficha;
+  document.getElementById('alertaFicha').innerText = c.ficha ? '📄 Este cliente é a Ficha Nº '+c.ficha : '📄 Escreve o Nº da ficha deste cliente, ex: 18';
   show('contrato', document.querySelectorAll('.sidebar button')[4]);
-  gerarFicha();
+  document.getElementById('printArea').scrollIntoView({behavior:'smooth'});
 }
 render();
 </script>
