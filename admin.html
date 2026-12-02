@@ -48,7 +48,6 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .alerta-ficha{background:#fff7ed;border:2px solid #ff6d00;border-radius:12px;padding:14px;text-align:center;font-weight:800;color:#1a237e;margin-bottom:12px;font-size:15px;line-height:1.6}
 .chip-livre{display:inline-block;background:#16a34a;color:white;padding:6px 14px;border-radius:20px;margin:4px;cursor:pointer;font-weight:800;border:0;font-size:14px}
-.chip-livre:hover{background:#15803d}
 .ficha{width:100%;max-width:800px;margin:20px auto;background:white;padding:30px 35px;font-family:'Times New Roman',serif;color:#000;border:1px solid #999;min-height:900px}
 .ficha-top{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}
 .ficha-top img{width:58px;height:58px;object-fit:contain}
@@ -118,6 +117,10 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <input id="c-cliente" placeholder="Nome completo do cliente">
 <input id="c-morador" placeholder="Morada do cliente">
 <input id="c-bi" placeholder="Nº de BI do cliente">
+<!-- NOVO: PLANO DO CLIENTE -->
+<label>📦 Plano que o cliente vai receber</label>
+<select id="c-plano" onchange="trocarPlano()" style="border:2px solid #1a237e;font-size:15px"></select>
+<p id="infoPlano" style="font-size:13px;font-weight:700;color:#1a237e;text-align:center;margin:4px 0"></p>
 <input id="c-servico" value="INTERNET ILIMITADA" placeholder="TIPOS DE SERVIÇO">
 <div class="grid2">
 <div><label>Capacidade Mensal - Valor</label><input id="c-mensal" value="25.000" placeholder="25.000"></div>
@@ -143,6 +146,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <div class="linha"><b>MORADOR:</b> <span class="fill" id="p-morador">—</span></div>
 <div class="linha"><b>Nº DE BI:</b> <span class="fill" id="p-bi">—</span></div>
 <div class="linha"><b>TIPOS DE SERVIÇO:</b> <span class="fill" id="p-servico">INTERNET ILIMITADA</span></div>
+<div class="linha"><b>PLANO:</b> <span class="fill" id="p-plano">FAMÍLIA - 25 Mbps</span></div>
 <div class="linha"><b>CAPACIDADE MENSAL</b> ____________ <b>VALOR <span id="p-mensal">25.000</span> KZ</b></div>
 <div class="linha"><b>CUSTO DE INSTALAÇÃO E DE ____________ VALOR <span id="p-instalacao">85.000</span> KZ</b></div>
 <div class="linha" style="margin-top:14px"><b>EQUIPAMENTO-FORNECIDO:</b> <span id="p-equip">ANTENA, POE, CABOS E ROTEADOR</span></div>
@@ -199,6 +203,13 @@ function atualizarAlerta(){
   if(!document.getElementById('c-numero').value) document.getElementById('c-numero').value=livres[0];
 }
 function usarNumero(n){document.getElementById('c-numero').value=n;document.getElementById('c-cliente').focus();}
+function trocarPlano(){
+  let v=document.getElementById('c-plano').value;
+  if(!v) return;
+  let [nome,preco,vel]=v.split('|');
+  document.getElementById('c-mensal').value=Number(preco).toLocaleString('pt-AO');
+  document.getElementById('infoPlano').innerText='✅ Plano escolhido: '+nome+' - '+vel+' - '+Number(preco).toLocaleString('pt-AO')+' Kz/mês';
+}
 function show(id,btn){document.querySelectorAll('.main > div').forEach(d=>{if(d.id && d.id!=='printArea') d.classList.add('hidden')});document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.sidebar button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');}
 function fmt(v){return v.toLocaleString('pt-AO')+' Kz'}
 function calcFim(i,p){let d=new Date(i);d.setDate(d.getDate()+Number(p));return d}
@@ -219,6 +230,9 @@ document.getElementById('totalRecebido').innerText=fmt(clientes.filter(c=>c.stat
 document.getElementById('totalPendente').innerText=fmt(clientes.filter(c=>c.status=='Pendente').reduce((s,c)=>s+c.preco,0));
 document.getElementById('totalAtivos').innerText=clientes.filter(c=>diasRestantes(c)>=0).length;
 document.getElementById('planoSelect').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade}</option>`).join('');
+document.getElementById('c-plano').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}|${p.velocidade}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade} - ${p.desc}</option>`).join('');
+// Se ainda não escolheu plano na ficha, põe o 2º (Família) como padrão se existir
+if(!document.getElementById('c-plano').dataset.init){ document.getElementById('c-plano').dataset.init='1'; if(planos.length>1) document.getElementById('c-plano').selectedIndex=1; trocarPlano(); }
 document.getElementById('planosEdit').innerHTML=planos.map((p,i)=>`<div class="plan"><label>Nome</label><input id="p-nome-${i}" value="${p.nome}"><label>Preço</label><input id="p-preco-${i}" type="number" value="${p.preco}"><label>Velocidade</label><input id="p-vel-${i}" value="${p.velocidade}"><label>Descrição</label><input id="p-desc-${i}" value="${p.desc}"></div>`).join('');
 document.getElementById('previewPlanos').innerHTML='<div class="preview-grid">'+planos.map(p=>`<div class="preview-card"><h4>${p.nome}</h4><div style="font-size:28px;font-weight:800;margin:10px 0">${fmt(p.preco)}</div><p>${p.velocidade} - ${p.desc}</p></div>`).join('')+'</div>';
 document.getElementById('listaFunc').innerHTML=funcs.map((f,i)=>`<div class="func-item"><div><b>${f.nome}</b><br><small>${f.email} • ${f.cargo} • Senha: <b>${f.senha}</b></small></div><button class="btn-del" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700" onclick="delFunc(${i})">🗑️</button></div>`).join('')||'<p>Nenhum funcionário ainda.</p>';
@@ -228,8 +242,8 @@ atualizarAlerta();
 }
 function renderFichas(){
 let f=(document.getElementById('pesquisaFicha').value||'').toLowerCase();
-let lista=fichas.filter(x=>(x.numero+' '+x.cliente+' '+(x.bi||'')).toLowerCase().includes(f));
-document.getElementById('listaFichas').innerHTML=lista.slice().reverse().map((x,i)=>`<div class="ficha-item"><div><b style="color:#ff6d00">📄 Ficha Nº ${x.numero}</b> — <b>${x.cliente}</b><br><small>BI: ${x.bi||'—'} • Morada: ${x.morada||'—'} • ${x.data} • ${x.valor} Kz</small></div><div style="display:flex;gap:6px"><button class="btn-contrato" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:white" onclick="reabrirFicha(${fichas.indexOf(x)})">👁️ Ver</button><button class="btn-del" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700" onclick="apagarFicha(${fichas.indexOf(x)})">🗑️ Apagar</button></div></div>`).join('')||'<p style="color:#64748b">Nenhuma ficha ainda.</p>';
+let lista=fichas.filter(x=>(x.numero+' '+x.cliente+' '+(x.bi||'')+' '+(x.plano||'')).toLowerCase().includes(f));
+document.getElementById('listaFichas').innerHTML=lista.slice().reverse().map((x,i)=>`<div class="ficha-item"><div><b style="color:#ff6d00">📄 Ficha Nº ${x.numero}</b> — <b>${x.cliente}</b><br><small>Plano: ${x.plano||'—'} • BI: ${x.bi||'—'} • Morada: ${x.morada||'—'} • ${x.data} • ${x.valor} Kz</small></div><div style="display:flex;gap:6px"><button class="btn-contrato" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:white" onclick="reabrirFicha(${fichas.indexOf(x)})">👁️ Ver</button><button class="btn-del" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700" onclick="apagarFicha(${fichas.indexOf(x)})">🗑️ Apagar</button></div></div>`).join('')||'<p style="color:#64748b">Nenhuma ficha ainda.</p>';
 }
 function apagarFicha(i){
   let x=fichas[i];
@@ -249,7 +263,7 @@ function apagar(i){
   if(c.ficha){ let fi=fichas.findIndex(f=>String(f.numero)===String(c.ficha)); if(fi>=0) fichas.splice(fi,1); }
   clientes.splice(i,1);save();
 }
-function guardarPlanos(){planos=planos.map((p,i)=>({nome:document.getElementById('p-nome-'+i).value,preco:Number(document.getElementById('p-preco-'+i).value),velocidade:document.getElementById('p-vel-'+i).value,desc:document.getElementById('p-desc-'+i).value}));save();alert('✅ Planos atualizados!');}
+function guardarPlanos(){planos=planos.map((p,i)=>({nome:document.getElementById('p-nome-'+i).value,preco:Number(document.getElementById('p-preco-'+i).value),velocidade:document.getElementById('p-vel-'+i).value,desc:document.getElementById('p-desc-'+i).value}));save();alert('✅ Planos atualizados! A lista de planos na ficha também atualizou.');}
 function trocarSenhaDono(){let n=document.getElementById('novaSenhaDono').value;if(!n) return alert('Escreve a nova senha');localStorage.setItem('afocing_senha_dono',n);alert('✅ Senha do dono trocada!');}
 function criarFuncionario(){let email=document.getElementById('emailFunc').value;let nome=document.getElementById('nomeFunc').value;let cargo=document.getElementById('cargoFunc').value;if(!email||!nome) return alert('Preenche email e nome');let senha='afocing'+Math.floor(1000+Math.random()*9000);funcs.push({nome,email,cargo,senha});save();document.getElementById('senhaGerada').innerHTML=`✅ Criado!<br>Email: ${email}<br>Senha: ${senha}`;}
 function delFunc(i){if(confirm('Apagar funcionário?')){funcs.splice(i,1);save();}}
@@ -261,6 +275,9 @@ function gerarFicha(){
   if(!cliente) return alert('Escreve o nome do cliente primeiro!');
   let morada=document.getElementById('c-morador').value;
   let bi=document.getElementById('c-bi').value;
+  let planoTxt=document.getElementById('c-plano').value;
+  let [planoNome,planoPreco,planoVel]=planoTxt.split('|');
+  let planoCompleto=planoNome+' - '+planoVel;
   let d = document.getElementById('c-data').value;
   let dataTxt = d ? new Date(d).toLocaleDateString('pt-AO') : '';
   document.getElementById('p-numero').innerText = numero;
@@ -270,6 +287,7 @@ function gerarFicha(){
   document.getElementById('p-morador').innerText = morada || '—';
   document.getElementById('p-bi').innerText = bi || '—';
   document.getElementById('p-servico').innerText = document.getElementById('c-servico').value;
+  document.getElementById('p-plano').innerText = planoCompleto;
   document.getElementById('p-mensal').innerText = document.getElementById('c-mensal').value;
   document.getElementById('p-instalacao').innerText = document.getElementById('c-instalacao').value;
   document.getElementById('p-equip').innerText = document.getElementById('c-equipamento').value;
@@ -277,11 +295,11 @@ function gerarFicha(){
   document.getElementById('p-obs').innerText = document.getElementById('c-obs').value;
   document.getElementById('p-ass').innerText = document.getElementById('c-assinatura').value || cliente;
   let idx = fichas.findIndex(f=>String(f.numero)===String(numero));
-  let dados={numero:numero, cliente:cliente, morada:morada, bi:bi, data:dataTxt, valor:document.getElementById('c-mensal').value, instalacao:document.getElementById('c-instalacao').value, servico:document.getElementById('c-servico').value, situacao:document.getElementById('c-situacao').value};
-  if(idx>=0){ fichas[idx]=dados; alert('✅ Ficha Nº '+numero+' atualizada para '+cliente+'!'); }
-  else { fichas.push(dados); alert('✅ Ficha Nº '+numero+' guardada para '+cliente+'!'); }
+  let dados={numero:numero, cliente:cliente, morada:morada, bi:bi, plano:planoCompleto, data:dataTxt, valor:document.getElementById('c-mensal').value, instalacao:document.getElementById('c-instalacao').value, servico:document.getElementById('c-servico').value, situacao:document.getElementById('c-situacao').value};
+  if(idx>=0){ fichas[idx]=dados; alert('✅ Ficha Nº '+numero+' atualizada para '+cliente+' - Plano '+planoCompleto); }
+  else { fichas.push(dados); alert('✅ Ficha Nº '+numero+' guardada para '+cliente+' - Plano '+planoCompleto); }
   let ci=clientes.findIndex(c=>c.nome.toLowerCase()===cliente.toLowerCase());
-  if(ci>=0) clientes[ci].ficha=numero;
+  if(ci>=0){ clientes[ci].ficha=numero; clientes[ci].plano=planoNome; clientes[ci].preco=Number(planoPreco); }
   save();
   document.getElementById('printArea').scrollIntoView({behavior:'smooth'});
 }
@@ -295,10 +313,13 @@ function reabrirFicha(i){
   document.getElementById('c-mensal').value=x.valor;
   document.getElementById('c-servico').value=x.servico||'INTERNET ILIMITADA';
   document.getElementById('c-situacao').value=x.situacao||'PAGO';
+  let sel=document.getElementById('c-plano');
+  for(let k=0;k<sel.options.length;k++){ if(sel.options[k].value.startsWith((x.plano||'').split(' - ')[0]+'|')) sel.selectedIndex=k; }
   document.getElementById('p-numero').innerText=x.numero;
   document.getElementById('p-cliente').innerText=x.cliente;
   document.getElementById('p-morador').innerText=x.morada||'—';
   document.getElementById('p-bi').innerText=x.bi||'—';
+  document.getElementById('p-plano').innerText=x.plano||'—';
   document.getElementById('p-ass').innerText=x.cliente;
   document.getElementById('printArea').scrollIntoView({behavior:'smooth'});
 }
@@ -309,6 +330,8 @@ function abrirContratoCliente(i){
   document.getElementById('c-mensal').value = c.preco.toLocaleString('pt-AO');
   document.getElementById('c-servico').value = 'INTERNET ILIMITADA';
   document.getElementById('c-assinatura').value = c.nome;
+  let sel=document.getElementById('c-plano');
+  for(let k=0;k<sel.options.length;k++){ if(sel.options[k].value.startsWith(c.plano+'|')) sel.selectedIndex=k; }
   if(c.ficha) document.getElementById('c-numero').value = c.ficha;
   show('contrato', document.querySelectorAll('.sidebar button')[4]);
   document.getElementById('printArea').scrollIntoView({behavior:'smooth'});
