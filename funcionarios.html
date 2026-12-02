@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Funcionários</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{background:#eef2ff;display:flex;min-height:100vh}
@@ -65,20 +67,35 @@ input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;fo
 </div>
 </div>
 <script>
-// ==== SUPABASE AFOCING VIA PROXY ====
-const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
-const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ==== FIREBASE AFOCING2 ====
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 // ======================================================
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
-function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
 async function carregar(){
-  let {data, error} = await supabaseClient.from('funcionarios').select('*').order('id',{ascending:false});
-  if(error){ document.getElementById('listaFunc').innerHTML = '<p style="color:red;font-size:13px">Erro: '+error.message+'<br>Vai no Supabase e corre: alter table funcionarios disable row level security;</p>'; return; }
-  document.getElementById('total').innerText = '('+data.length+')';
-  if(!data.length){ document.getElementById('listaFunc').innerHTML = '<p>Nenhum funcionário ainda.</p>'; return; }
-  document.getElementById('listaFunc').innerHTML = data.map(x=>'<div class="func"><span><b>'+x.nome+'</b><br><small>'+(x.cargo||'-')+' | Tel: '+(x.tel||'-')+'</small></span><button class="btn-remover" onclick="remover('+x.id+')">❌ REMOVER</button></div>').join('');
+  try{
+    let snap = await db.collection('funcionarios').orderBy('criado','desc').get().catch(async ()=> await db.collection('funcionarios').get());
+    document.getElementById('total').innerText = '('+snap.size+')';
+    if(snap.empty){ document.getElementById('listaFunc').innerHTML = '<p>Nenhum funcionário ainda.</p>'; return; }
+    let html = '';
+    snap.forEach(doc=>{
+      let x = doc.data();
+      html += '<div class="func"><span><b>'+(x.nome||'-')+'</b><br><small>'+(x.cargo||'-')+' | Tel: '+(x.tel||'-')+(x.email?' | '+x.email:'')+'</small></span><button class="btn-remover" onclick="remover(\''+doc.id+'\')">❌ REMOVER</button></div>';
+    });
+    document.getElementById('listaFunc').innerHTML = html;
+  }catch(e){ document.getElementById('listaFunc').innerHTML = '<p style="color:red;font-size:13px">Erro: '+e.message+'</p>'; }
 }
 async function salvar(){
   let nome = document.getElementById('nome').value.trim();
@@ -86,13 +103,14 @@ async function salvar(){
   let tel = document.getElementById('tel').value.trim();
   let msg = document.getElementById('msg');
   if(!nome || !tel){ msg.className='msg erro'; msg.innerText='⚠️ Preenche nome e telefone!'; return; }
-  let {error} = await supabaseClient.from('funcionarios').insert([{nome:nome, cargo:cargo, tel:tel}]);
-  if(error){ msg.className='msg erro'; msg.innerText='❌ Erro: '+error.message; return; }
-  msg.className='msg sucesso'; msg.innerText='✅ Funcionário adicionado!';
-  document.getElementById('nome').value=''; document.getElementById('tel').value='';
-  carregar();
+  try{
+    await db.collection('funcionarios').add({nome:nome, cargo:cargo, tel:tel, criado: Date.now()});
+    msg.className='msg sucesso'; msg.innerText='✅ Funcionário adicionado!';
+    document.getElementById('nome').value=''; document.getElementById('tel').value='';
+    carregar();
+  }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro: '+e.message; }
 }
-async function remover(id){ if(!confirm('Remover este funcionário?')) return; await supabaseClient.from('funcionarios').delete().eq('id', id); carregar(); }
+async function remover(id){ if(!confirm('Remover este funcionário?')) return; await db.collection('funcionarios').doc(id).delete(); carregar(); }
 carregar();
 </script>
 </body>
