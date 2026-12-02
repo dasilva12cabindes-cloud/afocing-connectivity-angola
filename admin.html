@@ -33,6 +33,9 @@ th{background:#1a237e;color:white;padding:13px 12px;font-weight:700;font-size:12
 td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-align:middle}
 .badge{padding:6px 11px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block}
 .pago{background:#dcfce7;color:#166534}.pendente{background:#ffedd5;color:#c2410c}.vencido{background:#fee2e2;color:#991b1b}
+/* NOVO: CORES DO CONTRATO */
+.badge-contrato{background:#dc2626!important;color:white!important;font-size:12px!important;padding:7px 14px!important;border:2px solid #991b1b}
+.badge-contratado{background:#ff6d00!important;color:white!important;font-size:12px!important;padding:7px 14px!important;border:2px solid #ea580c}
 .acoes{display:flex;gap:6px;flex-wrap:wrap}
 .acoes button{border:0;padding:8px 11px;border-radius:8px;cursor:pointer;font-weight:700;font-size:12px;color:white}
 .btn-renovar{background:#1a237e}.btn-contrato{background:#ff6d00}.btn-pago{background:#16a34a}.btn-del{background:#fee2e2;color:#dc2626}
@@ -117,7 +120,6 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <input id="c-cliente" placeholder="Nome completo do cliente">
 <input id="c-morador" placeholder="Morada do cliente">
 <input id="c-bi" placeholder="Nº de BI do cliente">
-<!-- NOVO: PLANO DO CLIENTE -->
 <label>📦 Plano que o cliente vai receber</label>
 <select id="c-plano" onchange="trocarPlano()" style="border:2px solid #1a237e;font-size:15px"></select>
 <p id="infoPlano" style="font-size:13px;font-weight:700;color:#1a237e;text-align:center;margin:4px 0"></p>
@@ -216,7 +218,18 @@ function calcFim(i,p){let d=new Date(i);d.setDate(d.getDate()+Number(p));return 
 function diasRestantes(c){let fim=calcFim(c.inicio,c.prazo);let hoje=new Date();hoje.setHours(0,0,0,0);return Math.ceil((fim-hoje)/(1000*60*60*24))}
 function fmtData(d){return new Date(d).toLocaleDateString('pt-AO')}
 function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));localStorage.setItem('afocing_funcs',JSON.stringify(funcs));localStorage.setItem('afocing_fichas',JSON.stringify(fichas));render();}
-function linhaCliente(c,i){let dias=diasRestantes(c);let fim=calcFim(c.inicio,c.prazo);let cor=dias<0?'vencido':dias<=5?'pendente':'pago';let texto=dias<0?`⛔ VENCIDO há ${Math.abs(dias)} dias`:dias==0?'⚠️ VENCE HOJE':`⏳ Faltam ${dias} dias`;return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small><br><b style="color:#ff6d00;font-size:12px">📄 Ficha Nº ${c.ficha||'—'}</b></td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button><button class="btn-pago" onclick="mudarStatus(${i})">💰</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;}
+// AQUI ESTÁ A MUDANÇA QUE PEDISTE - VERMELHO CONTRATO / LARANJA CONTRATADO
+function linhaCliente(c,i){
+  let dias=diasRestantes(c);
+  let fim=calcFim(c.inicio,c.prazo);
+  let cor=dias<0?'vencido':dias<=5?'pendente':'pago';
+  let texto=dias<0?`⛔ VENCIDO há ${Math.abs(dias)} dias`:dias==0?'⚠️ VENCE HOJE':`⏳ Faltam ${dias} dias`;
+  let temFicha = c.ficha && String(c.ficha).trim()!=='' && String(c.ficha)!=='—';
+  let badgeContrato = temFicha
+    ? `<span class="badge badge-contratado">🟠 CONTRATADO - Ficha Nº ${c.ficha}</span>`
+    : `<span class="badge badge-contrato">🔴 CONTRATO</span>`;
+  return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small><br>${badgeContrato}</td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button><button class="btn-pago" onclick="mudarStatus(${i})">💰</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;
+}
 function render(){
 let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
 let lista=clientes.filter(c=>(c.nome+' '+(c.bi||'')+' '+(c.ficha||'')).toLowerCase().includes(filtro));
@@ -231,7 +244,6 @@ document.getElementById('totalPendente').innerText=fmt(clientes.filter(c=>c.stat
 document.getElementById('totalAtivos').innerText=clientes.filter(c=>diasRestantes(c)>=0).length;
 document.getElementById('planoSelect').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade}</option>`).join('');
 document.getElementById('c-plano').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}|${p.velocidade}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade} - ${p.desc}</option>`).join('');
-// Se ainda não escolheu plano na ficha, põe o 2º (Família) como padrão se existir
 if(!document.getElementById('c-plano').dataset.init){ document.getElementById('c-plano').dataset.init='1'; if(planos.length>1) document.getElementById('c-plano').selectedIndex=1; trocarPlano(); }
 document.getElementById('planosEdit').innerHTML=planos.map((p,i)=>`<div class="plan"><label>Nome</label><input id="p-nome-${i}" value="${p.nome}"><label>Preço</label><input id="p-preco-${i}" type="number" value="${p.preco}"><label>Velocidade</label><input id="p-vel-${i}" value="${p.velocidade}"><label>Descrição</label><input id="p-desc-${i}" value="${p.desc}"></div>`).join('');
 document.getElementById('previewPlanos').innerHTML='<div class="preview-grid">'+planos.map(p=>`<div class="preview-card"><h4>${p.nome}</h4><div style="font-size:28px;font-weight:800;margin:10px 0">${fmt(p.preco)}</div><p>${p.velocidade} - ${p.desc}</p></div>`).join('')+'</div>';
@@ -243,7 +255,7 @@ atualizarAlerta();
 function renderFichas(){
 let f=(document.getElementById('pesquisaFicha').value||'').toLowerCase();
 let lista=fichas.filter(x=>(x.numero+' '+x.cliente+' '+(x.bi||'')+' '+(x.plano||'')).toLowerCase().includes(f));
-document.getElementById('listaFichas').innerHTML=lista.slice().reverse().map((x,i)=>`<div class="ficha-item"><div><b style="color:#ff6d00">📄 Ficha Nº ${x.numero}</b> — <b>${x.cliente}</b><br><small>Plano: ${x.plano||'—'} • BI: ${x.bi||'—'} • Morada: ${x.morada||'—'} • ${x.data} • ${x.valor} Kz</small></div><div style="display:flex;gap:6px"><button class="btn-contrato" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:white" onclick="reabrirFicha(${fichas.indexOf(x)})">👁️ Ver</button><button class="btn-del" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700" onclick="apagarFicha(${fichas.indexOf(x)})">🗑️ Apagar</button></div></div>`).join('')||'<p style="color:#64748b">Nenhuma ficha ainda.</p>';
+document.getElementById('listaFichas').innerHTML=lista.slice().reverse().map((x,i)=>`<div class="ficha-item"><div><b style="color:#ff6d00">📄 Ficha Nº ${x.numero}</b> — <b>${x.cliente}</b><br><small>Plano: ${x.plano||'—'} • BI: ${x.bi||'—'} • Morada: ${x.morada||'—'} • ${x.data} • ${x.valor} Kz</small><br><span class="badge badge-contratado" style="margin-top:5px">🟠 CONTRATADO</span></div><div style="display:flex;gap:6px"><button class="btn-contrato" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:white" onclick="reabrirFicha(${fichas.indexOf(x)})">👁️ Ver</button><button class="btn-del" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700" onclick="apagarFicha(${fichas.indexOf(x)})">🗑️ Apagar</button></div></div>`).join('')||'<p style="color:#64748b">Nenhuma ficha ainda.</p>';
 }
 function apagarFicha(i){
   let x=fichas[i];
@@ -252,9 +264,9 @@ function apagarFicha(i){
   let ci=clientes.findIndex(c=>String(c.ficha)===String(x.numero));
   if(ci>=0) clientes[ci].ficha='';
   save();
-  alert('✅ Ficha Nº '+x.numero+' apagada! Agora o Nº '+x.numero+' está disponível.');
+  alert('✅ Ficha Nº '+x.numero+' apagada! Agora o Nº '+x.numero+' está disponível. O cliente volta a ficar 🔴 CONTRATO.');
 }
-function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let bi=document.getElementById('bi').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;if(!nome||!inicio) return alert('Preenche nome e data');clientes.push({nome,telefone,bi,plano,preco:Number(preco),status,inicio,prazo:Number(prazo),ficha:''});save();alert('✅ Cliente guardado! Agora vai em Criar Contrato e escolhe o Nº livre.');}
+function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let bi=document.getElementById('bi').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;if(!nome||!inicio) return alert('Preenche nome e data');clientes.push({nome,telefone,bi,plano,preco:Number(preco),status,inicio,prazo:Number(prazo),ficha:''});save();alert('✅ Cliente guardado como 🔴 CONTRATO! Agora faz o contrato dele para ficar 🟠 CONTRATADO.');}
 function renovar(i){clientes[i].inicio=new Date().toISOString().slice(0,10);clientes[i].status='Pago';save();alert('✅ Contrato renovado!');}
 function mudarStatus(i){clientes[i].status=clientes[i].status=='Pago'?'Pendente':'Pago';save();}
 function apagar(i){
