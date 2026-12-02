@@ -38,7 +38,6 @@ input:focus,select:focus{border-color:#1a237e}
 </head>
 <body>
 <script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
-
 <div class="sidebar">
 <div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
 <div class="menu">
@@ -53,36 +52,18 @@ input:focus,select:focus{border-color:#1a237e}
 <a href="#" onclick="sair()">🚪 <span>Sair</span></a>
 </div>
 </div>
-
 <div class="main">
 <div class="top"><div><h1>📝 Criar Contrato - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
-
 <div class="card">
 <h3>📄 Dados do Contrato</h3>
-
 <div class="duas">
-<div>
-<label>Nº da Ficha *</label>
-<input id="ficha" placeholder="Ex: 001">
+<div><label>Nº da Ficha *</label><input id="ficha" placeholder="Ex: 001"></div>
+<div><label>Nome do Cliente *</label><input id="cliente" placeholder="Ex: João Silva" list="listaClientesNomes"><datalist id="listaClientesNomes"></datalist></div>
 </div>
-<div>
-<label>Nome do Cliente *</label>
-<input id="cliente" placeholder="Ex: João Silva" list="listaClientesNomes">
-<datalist id="listaClientesNomes"></datalist>
-</div>
-</div>
-
 <div class="duas">
-<div>
-<label>Nº do BI *</label>
-<input id="bi" placeholder="Ex: 001234567LA045">
+<div><label>Nº do BI *</label><input id="bi" placeholder="Ex: 001234567LA045"></div>
+<div><label>Morador / Bairro *</label><input id="morador" placeholder="Ex: Cabinda - Deolinda Rodrigues"></div>
 </div>
-<div>
-<label>Morador / Bairro *</label>
-<input id="morador" placeholder="Ex: Cabinda - Deolinda Rodrigues">
-</div>
-</div>
-
 <label>Serviço / Plano *</label>
 <select id="servico">
 <option value="">-- Escolhe o Plano --</option>
@@ -91,76 +72,48 @@ input:focus,select:focus{border-color:#1a237e}
 <option value="Empresarial - 50 Mbps - 50.000 Kz">Empresarial - 50 Mbps - 50.000 Kz</option>
 <option value="Outro / Personalizado">Outro / Personalizado</option>
 </select>
-
 <div class="duas">
-<div>
-<label>Valor (Kz) *</label>
-<input id="valor" placeholder="Ex: 25000" type="number">
+<div><label>Valor (Kz) *</label><input id="valor" placeholder="Ex: 25000" type="number"></div>
+<div><label>Estado</label><select id="estado"><option value="Ativo">✅ Ativo</option><option value="Pendente">⏳ Pendente</option><option value="Cancelado">❌ Cancelado</option></select></div>
 </div>
-<div>
-<label>Estado</label>
-<select id="estado">
-<option value="Ativo">✅ Ativo</option>
-<option value="Pendente">⏳ Pendente</option>
-<option value="Cancelado">❌ Cancelado</option>
-</select>
-</div>
-</div>
-
 <div id="msg" class="msg"></div>
-
 <button class="btn btn-laranja" onclick="salvar()" id="btnSalvar">✅ CRIAR CONTRATO</button>
 <button class="btn btn-cinza" onclick="window.location.href='contratos.html'">📄 VER TODOS OS CONTRATOS</button>
 </div>
 </div>
-
 <script>
-// ==== SUPABASE AFOCING ====
-const SUPABASE_URL = "https://dcbaqqncoeowyqikftl.supabase.co";
+// ==== SUPABASE AFOCING VIA PROXY ====
+const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
 const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ======================================================
-
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
-
-// Se veio dos Planos, já preenche o plano
 let planoEscolhido = localStorage.getItem('afocing_plano_escolhido') || new URLSearchParams(window.location.search).get('plano');
 if(planoEscolhido){
   let sel = document.getElementById('servico');
-  for(let i=0;i<sel.options.length;i++){
-    if(sel.options[i].value.includes(planoEscolhido.split(' - ')[0])){ sel.selectedIndex = i; break; }
-  }
+  for(let i=0;i<sel.options.length;i++){ if(sel.options[i].value.includes(planoEscolhido.split(' - ')[0])){ sel.selectedIndex = i; break; } }
   if(planoEscolhido.includes('15000') || planoEscolhido.includes('15.000')) document.getElementById('valor').value = '15000';
   if(planoEscolhido.includes('25000') || planoEscolhido.includes('25.000')) document.getElementById('valor').value = '25000';
   if(planoEscolhido.includes('50000') || planoEscolhido.includes('50.000')) document.getElementById('valor').value = '50000';
 }
-
-// Carrega nomes dos clientes para ajudar a preencher
 async function carregarClientes(){
   let {data} = await supabaseClient.from('clientes').select('*').order('id',{ascending:false});
   if(!data) return;
   document.getElementById('listaClientesNomes').innerHTML = data.map(c=>'<option value="'+c.nome+'">').join('');
-  // Ao escolher o nome, preenche BI e Morador sozinho
   document.getElementById('cliente').addEventListener('change', ()=>{
     let achado = data.find(c=>c.nome === document.getElementById('cliente').value);
-    if(achado){
-      document.getElementById('bi').value = achado.bi || '';
-      document.getElementById('morador').value = achado.endereco || '';
-    }
+    if(achado){ document.getElementById('bi').value = achado.bi || ''; document.getElementById('morador').value = achado.endereco || ''; }
   });
 }
 carregarClientes();
-
-// Ao mudar o plano, preenche o valor sozinho
 document.getElementById('servico').addEventListener('change', ()=>{
   let v = document.getElementById('servico').value;
   if(v.includes('15.000')) document.getElementById('valor').value = '15000';
   if(v.includes('25.000')) document.getElementById('valor').value = '25000';
   if(v.includes('50.000')) document.getElementById('valor').value = '50000';
 });
-
 async function salvar(){
   let ficha = document.getElementById('ficha').value.trim();
   let cliente = document.getElementById('cliente').value.trim();
@@ -170,26 +123,11 @@ async function salvar(){
   let valor = document.getElementById('valor').value.trim();
   let estado = document.getElementById('estado').value;
   let msg = document.getElementById('msg');
-
-  if(!ficha || !cliente || !bi || !morador || !servico || !valor){
-    msg.className = 'msg erro';
-    msg.innerText = '⚠️ Preenche todos os campos!';
-    return;
-  }
-
+  if(!ficha || !cliente || !bi || !morador || !servico || !valor){ msg.className = 'msg erro'; msg.innerText = '⚠️ Preenche todos os campos!'; return; }
   document.getElementById('btnSalvar').innerText = 'A CRIAR...';
   document.getElementById('btnSalvar').disabled = true;
-
   let {error} = await supabaseClient.from('contratos').insert([{ficha:ficha, cliente:cliente, bi:bi, morador:morador, servico:servico, valor:valor, estado:estado}]);
-
-  if(error){
-    msg.className = 'msg erro';
-    msg.innerText = '❌ Erro: ' + error.message;
-    document.getElementById('btnSalvar').innerText = '✅ CRIAR CONTRATO';
-    document.getElementById('btnSalvar').disabled = false;
-    return;
-  }
-
+  if(error){ msg.className = 'msg erro'; msg.innerText = '❌ Erro: ' + error.message; document.getElementById('btnSalvar').innerText = '✅ CRIAR CONTRATO'; document.getElementById('btnSalvar').disabled = false; return; }
   msg.className = 'msg sucesso';
   msg.innerText = '✅ Contrato criado com sucesso!';
   localStorage.removeItem('afocing_plano_escolhido');
