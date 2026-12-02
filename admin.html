@@ -84,8 +84,8 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <div class="sidebar">
 <div class="logo-box"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
 <button class="active" onclick="show('dash',this)">📊 Dashboard</button>
-<button onclick="show('clientes',this)">👥 Clientes <span id="countClientes" style="background:#dc2626;padding:2px 8px;border-radius:10px;font-size:11px">0</span></button>
-<button onclick="show('contratos',this)">📄 Contratos <span id="countContratos" style="background:#ff6d00;padding:2px 8px;border-radius:10px;font-size:11px">0</span></button>
+<button onclick="show('clientes',this)">👥 Clientes</button>
+<button onclick="show('contratos',this)">📄 Contratos</button>
 <button onclick="show('planos',this)">📦 Planos</button>
 <button onclick="show('novo',this)">➕ Novo Cliente</button>
 <button onclick="show('contrato',this)">📝 Criar Contrato</button>
@@ -124,7 +124,6 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <div id="contratos" class="hidden">
 <div class="box" style="border-top:6px solid #ff6d00">
 <h3>📄 Contratos - Já Contratados</h3>
-<!-- NÚMEROS EXATOS -->
 <div class="mini-cards">
 <div class="mini-card"><small>📄 Total de Contratos</small><h2 id="numContratos">0</h2></div>
 <div class="mini-card green"><small>✅ Pagos</small><h2 id="numPagos">0</h2></div>
@@ -133,9 +132,8 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 </div>
 <p id="resumoContratos" style="background:#fff7ed;border:2px solid #ff6d00;border-radius:10px;padding:12px;font-size:14px;font-weight:800;color:#1a237e;text-align:center"></p>
 <p style="background:#ffedd5;border-radius:10px;padding:10px;font-size:13px;font-weight:700;color:#9a3412;text-align:center">🟠 Estes JÁ têm ficha. Já saíram da área de Clientes.</p>
-<!-- PESQUISA POR FICHA OU NOME -->
 <label>🔍 Pesquisa por Nº da Ficha ou Nome</label>
-<input id="pesquisaContratos" class="search-big" placeholder="🔍 Escreve 1 para ver a Ficha Nº 1 | ou escreve nome do cliente..." oninput="render()">
+<input id="pesquisaContratos" class="search-big" placeholder="🔍 Escreve 1 para ver a Ficha Nº 1 | ou escreve evaristo..." oninput="render()">
 <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
 <button class="btn-blue" style="border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;color:white;flex:1" onclick="limparPesquisaContratos()">❌ Limpar Pesquisa</button>
 <button style="background:#ff6d00;border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:700;color:white;flex:1" onclick="pesquisarFicha1()">📄 Ver Ficha Nº 1</button>
@@ -288,13 +286,11 @@ function bloquearPago(i){
 function filtrarContratos(lista, termo){
   termo = termo.trim().toLowerCase();
   if(!termo) return lista;
-  // Se for só número, procura pela FICHA exata primeiro
   if(/^\d+$/.test(termo)){
     let exato = lista.filter(c=>String(c.ficha)===termo);
     if(exato.length) return exato;
     return lista.filter(c=>String(c.ficha).includes(termo));
   }
-  // Se for nome / BI / plano
   return lista.filter(c=>(c.nome+' '+(c.bi||'')+' '+(c.plano||'')+' '+(c.telefone||'')+' Ficha '+c.ficha).toLowerCase().includes(termo));
 }
 function render(){
@@ -303,16 +299,12 @@ let comContrato = clientes.filter(c=>temContrato(c));
 let pagos = comContrato.filter(c=>c.status==='Pago').length;
 let pendentes = comContrato.filter(c=>c.status==='Pendente').length;
 let vencidos = comContrato.filter(c=>diasRestantes(c)<0).length;
-document.getElementById('countClientes').innerText = semContrato.length;
-document.getElementById('countContratos').innerText = comContrato.length;
 document.getElementById('dashCountClientes').innerText = semContrato.length;
 document.getElementById('dashCountContratos').innerText = comContrato.length;
-// NÚMEROS EXATOS - CLIENTES
 document.getElementById('numClientes').innerText = semContrato.length;
 document.getElementById('numEspera').innerText = semContrato.length;
 document.getElementById('numContratosClientes').innerText = comContrato.length;
 document.getElementById('numTotalGeral').innerText = clientes.length;
-// NÚMEROS EXATOS - CONTRATOS
 document.getElementById('numContratos').innerText = comContrato.length;
 document.getElementById('numPagos').innerText = pagos;
 document.getElementById('numPendentes').innerText = pendentes;
@@ -321,7 +313,6 @@ document.getElementById('resumoContratos').innerText = `📊 Tens ${comContrato.
 let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
 let listaClientes=semContrato.filter(c=>(c.nome+' '+(c.bi||'')).toLowerCase().includes(filtro));
 document.getElementById('listaClientes').innerHTML = listaClientes.length ? '<table><tr><th>Cliente</th><th>Registo</th><th>Estado</th><th>Ações</th></tr>'+listaClientes.map(c=>linhaCliente(c,clientes.indexOf(c))).join('')+'</table>' : '<p style="text-align:center;color:#16a34a;font-weight:700;padding:20px">✅ Nenhum cliente à espera de contrato.</p>';
-// PESQUISA CONTRATOS POR FICHA OU NOME
 let termoContrato=document.getElementById('pesquisaContratos').value||'';
 let listaContratos=filtrarContratos(comContrato, termoContrato);
 if(termoContrato.trim()){
