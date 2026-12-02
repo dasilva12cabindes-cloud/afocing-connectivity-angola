@@ -7,124 +7,69 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
-body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden;background:#1a237e}
-body::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:#ff6d00;clip-path:polygon(0 0, 0 38%, 48% 0);z-index:0}
-body::after{content:"";position:absolute;bottom:0;right:0;width:100%;height:100%;background:#d3d5d8;clip-path:polygon(100% 100%, 100% 62%, 58% 100%);z-index:0}
-.wrap{width:100%;max-width:380px;position:relative;z-index:2}
-.card{background:white;width:100%;border-radius:22px;box-shadow:0 15px 35px rgba(0,0,0,.3);text-align:center;padding:0 24px 22px;position:relative;margin-top:65px}
-.logo{width:135px;height:135px;object-fit:cover;background:#e8ddc8;border-radius:50%;padding:5px;display:block;margin:0 auto;border:6px solid white;box-shadow:0 4px 12px rgba(0,0,0,.15);margin-top:-65px}
-h1{color:#1a237e;font-size:26px;font-weight:800;margin-top:16px;line-height:1.2}
-.sub{color:#ff6d00;font-weight:800;font-size:15px;margin-top:6px}
-input{width:100%;padding:13px;margin:8px 0;border:1.5px solid #e2e8f0;border-radius:10px;font-weight:600;background:#f8fafc;text-align:center;font-size:15px}
-input:focus{outline:none;border-color:#1a237e;background:white}
-.senha-box{position:relative}
-.senha-box input{padding-right:45px}
-.olho{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:18px}
-.btn{width:100%;background:#1a237e;color:white;border:0;padding:14px;border-radius:10px;cursor:pointer;font-weight:800;font-size:16px;margin-top:10px}
-.btn-laranja{width:100%;background:#ff6d00;color:white;border:0;padding:13px;border-radius:10px;cursor:pointer;font-weight:800;font-size:15px;margin-top:10px}
-.btn-cinza{width:100%;background:#6b7280;color:white;border:0;padding:13px;border-radius:10px;cursor:pointer;font-weight:800;font-size:15px;margin-top:10px}
-.erro{color:#dc2626;font-weight:700;font-size:13px;margin-top:10px;display:none}
-.ok{color:#16a34a;font-weight:700;font-size:13px;margin-top:10px;display:none}
-.footer{color:white;font-size:11px;font-weight:600;text-align:center;margin-top:16px;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.4)}
-.hidden{display:none}
-.titulo-troca{color:#1a237e;font-weight:800;font-size:16px;margin:10px 0 5px}
+body{background:#1a237e;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:white;width:100%;max-width:400px;border-radius:20px;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.3)}
+.box img{width:90px;height:90px;border-radius:50%;background:#e8ddc8;object-fit:cover}
+.box h1{color:#1a237e;font-size:24px;margin-top:8px}
+.box p{font-size:11px;color:#ff6d00;font-weight:800;letter-spacing:1px}
+.box h2{font-size:14px;color:#555;margin:16px 0 4px}
+label{font-size:13px;font-weight:700;color:#1a237e;display:block;text-align:left;margin-top:14px;margin-bottom:4px}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none}
+input:focus{border-color:#1a237e}
+.btn{width:100%;background:#ff6d00;color:white;border:0;padding:14px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:18px;font-size:14px}
+.btn:hover{background:#e65100}
+.msg{padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:12px;display:none;text-align:center}
+.msg.erro{background:#fee2e2;color:#991b1b;display:block}
+.msg.sucesso{background:#dcfce7;color:#166534;display:block}
+.voltar{margin-top:14px;display:block;font-size:12px;color:#1a237e;text-decoration:none;font-weight:700}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="card">
-<img src="logo-afoncing.png" class="logo">
 
-<div id="telaLogin">
-<h1>👑 Bem-vindo<br>Dono / Admin</h1>
-<p class="sub">Login AFOCING - ADMIN</p>
-<input id="email" type="email" placeholder="Email do dono" value="Silvabento145@gmail.com">
-<div class="senha-box">
-<input id="senha" type="password" placeholder="Senha do dono">
-<button class="olho" onclick="verSenha('senha')" type="button">👁️</button>
-</div>
-<button class="btn" onclick="entrar()">ENTRAR COMO ADMIN →</button>
-<p class="erro" id="erro">❌ Email ou senha de dono errada!</p>
-</div>
+<div class="box">
+<img src="logo-afoncing.png">
+<h1>AFOCING</h1>
+<p>CONNECTIVITY ANGOLA</p>
+<h2>🔐 Área do Dono</h2>
 
-<div id="telaLogado" class="hidden">
-<h1>Bem-vindo Dono 👑</h1>
-<p class="sub">Logado como: <span id="mostraEmail"></span></p>
-<button class="btn" onclick="irPainel()">📊 IR PARA O PAINEL ADMIN →</button>
-<button class="btn-laranja" onclick="mostrarTroca()">⚙️ ALTERAR EMAIL / SENHA</button>
-<button class="btn-cinza" onclick="sair()">Sair</button>
+<label>Email</label>
+<input id="email" type="email" placeholder="silvabento145@gmail.com" value="silvabento145@gmail.com">
 
-<div id="trocaBox" class="hidden">
-<p class="titulo-troca">Alterar acesso do dono</p>
-<input id="novoEmail" type="email" placeholder="Novo email do dono">
-<div class="senha-box">
-<input id="novaSenha" type="password" placeholder="Nova senha do dono">
-<button class="olho" onclick="verSenha('novaSenha')" type="button">👁️</button>
-</div>
-<input id="confirmaSenha" type="password" placeholder="Confirmar nova senha">
-<button class="btn-laranja" onclick="salvarTroca()">💾 GUARDAR NOVA SENHA / EMAIL</button>
-<p class="erro" id="erroTroca"></p>
-<p class="ok" id="okTroca">✅ Guardado! Usa o novo email / senha no próximo login.</p>
-</div>
+<label>Senha</label>
+<input id="senha" type="password" placeholder="Tua senha" onkeydown="if(event.key==='Enter') entrar()">
+
+<div id="msg" class="msg"></div>
+
+<button class="btn" onclick="entrar()">ENTRAR NO PAINEL ➜</button>
+<a class="voltar" href="index.html">⬅️ Voltar ao Site</a>
 </div>
 
-</div>
-<p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos<br>reservados</p>
-</div>
 <script>
-function getEmailDono(){ return localStorage.getItem('afocing_email_dono') || 'silvabento145@gmail.com'; }
-function getSenhaDono(){ return localStorage.getItem('afocing_senha_dono') || 'afocing2026'; }
-function verSenha(id){let c=document.getElementById(id);c.type=c.type==='password'?'text':'password';}
 function entrar(){
-  let email=document.getElementById('email').value.trim().toLowerCase();
-  let senha=document.getElementById('senha').value.trim();
-  let emailCerto=getEmailDono().toLowerCase();
-  let senhaCerta=getSenhaDono();
-  // Aceita também o original como backup
-  let isDonoEmail=(email===emailCerto || email==='silvabento145@gmail.com' || email==='admin@afocing.ao');
-  let isDonoSenha=(senha===senhaCerta || senha==='afocing2026' || senha==='admin123');
-  if(isDonoEmail && isDonoSenha){
-    localStorage.setItem('afocing_logado','sim');
-    localStorage.setItem('afocing_user',email);
-    localStorage.setItem('afocing_tipo','dono');
-    localStorage.removeItem('afocing_func_logado');
-    document.getElementById('mostraEmail').innerText=email;
-    document.getElementById('telaLogin').classList.add('hidden');
-    document.getElementById('telaLogado').classList.remove('hidden');
-    document.getElementById('erro').style.display='none';
-  }else{
-    document.getElementById('erro').style.display='block';
+  let email = document.getElementById('email').value.trim();
+  let senha = document.getElementById('senha').value.trim();
+  let msg = document.getElementById('msg');
+
+  let emailCerto = 'silvabento145@gmail.com';
+  let senhaGuardada = localStorage.getItem('afocing_senha') || '1234';
+
+  if(!email || !senha){
+    msg.className = 'msg erro';
+    msg.innerText = '⚠️ Preenche email e senha!';
+    return;
+  }
+
+  if(email === emailCerto && senha === senhaGuardada){
+    localStorage.setItem('afocing_logado', 'sim');
+    localStorage.setItem('afocing_user', email);
+    msg.className = 'msg sucesso';
+    msg.innerText = '✅ Bem-vindo Dono! A entrar...';
+    setTimeout(()=>{ window.location.href = 'dashboard.html'; }, 800);
+  } else {
+    msg.className = 'msg erro';
+    msg.innerText = '❌ Email ou senha errados!';
   }
 }
-function mostrarTroca(){
-  let t=document.getElementById('trocaBox');
-  t.classList.toggle('hidden');
-  document.getElementById('novoEmail').value=getEmailDono();
-}
-function salvarTroca(){
-  let novoEmail=document.getElementById('novoEmail').value.trim().toLowerCase();
-  let novaSenha=document.getElementById('novaSenha').value.trim();
-  let confirma=document.getElementById('confirmaSenha').value.trim();
-  let erro=document.getElementById('erroTroca');
-  let ok=document.getElementById('okTroca');
-  erro.style.display='none'; ok.style.display='none';
-  if(!novoEmail || !novoEmail.includes('@')){ erro.innerText='❌ Escreve um email válido!'; erro.style.display='block'; return; }
-  if(novaSenha.length < 4){ erro.innerText='❌ A senha tem de ter no mínimo 4 caracteres!'; erro.style.display='block'; return; }
-  if(novaSenha !== confirma){ erro.innerText='❌ As senhas não são iguais!'; erro.style.display='block'; return; }
-  localStorage.setItem('afocing_email_dono', novoEmail);
-  localStorage.setItem('afocing_senha_dono', novaSenha);
-  // Atualiza o campo de login para a próxima vez
-  document.getElementById('email').value=novoEmail;
-  document.getElementById('mostraEmail').innerText=novoEmail;
-  ok.style.display='block';
-  document.getElementById('novaSenha').value='';
-  document.getElementById('confirmaSenha').value='';
-}
-function irPainel(){window.location.href='admin.html';}
-function sair(){localStorage.removeItem('afocing_logado');localStorage.removeItem('afocing_tipo');document.getElementById('telaLogado').classList.add('hidden');document.getElementById('telaLogin').classList.remove('hidden');document.getElementById('trocaBox').classList.add('hidden');}
-document.getElementById('senha').addEventListener('keypress',e=>{if(e.key==='Enter')entrar();});
-// Preenche com o email guardado
-document.getElementById('email').value=getEmailDono();
 </script>
 </body>
 </html>
