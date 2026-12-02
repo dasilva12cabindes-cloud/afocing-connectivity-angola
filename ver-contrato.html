@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Ver Contrato</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;height:100vh;position:sticky;top:0}
+.sidebar .logo{text-align:center;padding:0 15px 15px}
+.sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
+.sidebar .logo h2{font-size:18px;margin-top:5px}
+.sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
+.menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
+.menu a.ativo,.menu a:hover{background:#ff6d00}
+.main{flex:1;padding:18px;overflow-y:auto;height:100vh}
+.top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{color:#1a237e;font-size:19px}
+.top p{font-size:12px;color:#555}
+.card{background:white;border-radius:14px;padding:22px;margin-top:14px}
+.card h3{color:#1a237e;font-size:15px;margin-bottom:14px}
+.badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:14px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:12px;font-size:14px}
+.btn-laranja{background:#ff6d00}
+.btn-cinza{background:#64748b}
+.btn-verde{background:#16a34a}
+.linha{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px;gap:10px}
+.linha b{color:#1a237e;text-align:right}
+.status{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800}
+.status.Ativo{background:#dcfce7;color:#166534}
+.status.Pendente{background:#fef9c3;color:#854d0e}
+.status.Cancelado{background:#fee2e2;color:#991b1b}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}}
+@media print{.sidebar,.top,.btn,.btn-laranja,.btn-cinza,.btn-verde{display:none!important}body{display:block;background:white}.main{padding:0;height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
+<div class="sidebar">
+<div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
+<div class="menu">
+<a href="dashboard.html">📊 <span>Dashboard</span></a>
+<a href="clientes.html">👥 <span>Clientes</span></a>
+<a href="contratos.html" class="ativo">📄 <span>Contratos</span></a>
+<a href="planos.html">📦 <span>Planos</span></a>
+<a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
+<a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
+<a href="funcionarios.html">👤 <span>Funcionários</span></a>
+<a href="config.html">⚙️ <span>Configurações</span></a>
+<a href="#" onclick="sair()">🚪 <span>Sair</span></a>
+</div>
+</div>
+<div class="main">
+<div class="top"><div><h1>📄 Ver Contrato - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
+
+<div class="card" id="cardContrato">
+<h3 id="titulo">A carregar contrato...</h3>
+<div id="detalhes"><p style="font-size:13px">A carregar...</p></div>
+</div>
+
+<div class="card">
+<button class="btn btn-verde" onclick="window.print()">🖨️ IMPRIMIR / SALVAR PDF</button>
+<button class="btn btn-laranja" onclick="window.location.href='contratos.html'">📄 VOLTAR PARA CONTRATOS</button>
+<button class="btn btn-cinza" onclick="window.location.href='criar-contrato.html'">📝 CRIAR NOVO CONTRATO</button>
+</div>
+</div>
+<script>
+// ==== FIREBASE AFOCING2 ====
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+// ======================================================
+let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+document.getElementById('emailTop').innerText = email;
+function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
+
+async function carregar(){
+  let id = new URLSearchParams(window.location.search).get('id');
+  if(!id){
+    document.getElementById('titulo').innerText = '❌ Contrato não encontrado';
+    document.getElementById('detalhes').innerHTML = '<p style="font-size:13px">Volta para Contratos e clica em VER.</p>';
+    return;
+  }
+  try{
+    let doc = await db.collection('contratos').doc(id).get();
+    if(!doc.exists){
+      document.getElementById('titulo').innerText = '❌ Contrato não encontrado';
+      document.getElementById('detalhes').innerHTML = '<p style="font-size:13px">Este contrato foi apagado ou o link está errado.</p>';
+      return;
+    }
+    let x = doc.data();
+    document.getElementById('titulo').innerText = '📄 Ficha ' + (x.ficha||'-') + ' - ' + (x.cliente||x.nome||'-');
+    let dataCriacao = x.criado ? new Date(x.criado).toLocaleDateString('pt-AO') : '-';
+    document.getElementById('detalhes').innerHTML = `
+      <div class="linha"><span>Nº da Ficha</span><b>${x.ficha||'-'}</b></div>
+      <div class="linha"><span>Nome do Cliente</span><b>${x.cliente||x.nome||'-'}</b></div>
+      <div class="linha"><span>Nº do BI</span><b>${x.bi||'-'}</b></div>
+      <div class="linha"><span>Morador / Bairro</span><b>${x.morador||x.endereco||'-'}</b></div>
+      <div class="linha"><span>Serviço / Plano</span><b>${x.servico||x.plano||'-'}</b></div>
+      <div class="linha"><span>Valor</span><b>${x.valor||'-'} Kz / mês</b></div>
+      <div class="linha"><span>Estado</span><b><span class="status ${x.estado||'Ativo'}">${x.estado||'Ativo'}</span></b></div>
+      <div class="linha"><span>Data de Criação</span><b>${dataCriacao}</b></div>
+      <div class="linha"><span>ID no Sistema</span><b style="font-size:11px">${doc.id}</b></div>
+    `;
+  }catch(e){
+    document.getElementById('titulo').innerText = '❌ Erro';
+    document.getElementById('detalhes').innerHTML = '<p style="font-size:13px;color:red">Erro: '+e.message+'</p>';
+  }
+}
+carregar();
+</script>
+</body>
+</html>
