@@ -26,13 +26,23 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 .card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
 .btn-laranja{background:#ff6d00}
+.btn-verde{background:#16a34a}
+.btn-peq{width:auto;padding:8px 12px;font-size:12px;margin-top:6px}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
-.boxes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.boxes{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-top:14px}
 .box{background:white;border-radius:14px;padding:18px;text-align:center}
 .box b{font-size:28px;color:#1a237e}
 .box p{font-size:12px;font-weight:700;color:#555}
-.contrato{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px}
-@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.boxes{grid-template-columns:1fr}}
+.box.laranja b{color:#f97316}.box.vermelho b{color:#dc2626}.box.verde b{color:#16a34a}
+.contrato{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.contrato.vencido{border-left:5px solid #dc2626;background:#fef2f2}
+.contrato.avencer{border-left:5px solid #f97316;background:#fff7ed}
+.alerta{display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:16px;margin-top:14px}
+.alerta h3{color:#dc2626;font-size:15px}
+.alerta p{font-size:13px;margin-top:6px}
+.alerta-ok{display:none;background:#dcfce7;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-top:14px}
+.alerta-ok h3{color:#166534;font-size:15px}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.boxes{grid-template-columns:1fr 1fr}.contrato{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -43,6 +53,7 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 <a href="dashboard.html" class="ativo">📊 <span>Dashboard</span></a>
 <a href="clientes.html">👥 <span>Clientes</span></a>
 <a href="contratos.html">📄 <span>Contratos</span></a>
+<a href="gestao.html">📅 <span>Gestão / Vencimentos</span></a>
 <a href="planos.html">📦 <span>Planos</span></a>
 <a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
 <a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
@@ -52,17 +63,32 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 </div>
 </div>
 <div class="main">
-<div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
+<div class="top"><div><h1>📋 Controlo de Contratos - AFOCING</h1><p>Logado: <span id="emailTop"></span> | Hoje: <b id="hoje"></b></p></div><div class="badge">DONO</div></div>
+
+<div class="alerta" id="alertaVenc">
+<h3>⚠️ ATENÇÃO - Tens clientes a vencer!</h3>
+<p id="textoAlerta"></p>
+<button class="btn btn-laranja" onclick="window.location.href='gestao.html'">📅 VER GESTÃO / RENOVAR AGORA</button>
+</div>
+<div class="alerta-ok" id="alertaOk">
+<h3>✅ Tudo em dia! Nenhum cliente a vencer nos próximos 5 dias.</h3>
+</div>
+
 <div class="boxes">
 <div class="box"><b id="totalClientes">0</b><p>CLIENTES</p></div>
 <div class="box"><b id="totalContratos">0</b><p>CONTRATOS</p></div>
-<div class="box"><b id="totalFunc">0</b><p>FUNCIONÁRIOS</p></div>
+<div class="box laranja"><b id="totalAvencer">0</b><p>⚠️ A VENCER (5 DIAS)</p></div>
+<div class="box vermelho"><b id="totalVencidos">0</b><p>❌ VENCIDOS</p></div>
 </div>
-<div class="card"><h3>Painel do Dono</h3><p style="font-size:13px">Logado: <b id="emailDono"></b></p><button class="btn btn-laranja" onclick="window.location.href='config.html'">IR PARA CONFIGURAÇÕES</button></div>
-<div class="card"><h3>Contratos Recentes</h3><div id="listaContratosDash"><p style="font-size:13px">A carregar...</p></div></div>
+<div class="boxes" style="grid-template-columns:1fr 1fr">
+<div class="box verde"><b id="totalFunc">0</b><p>FUNCIONÁRIOS</p></div>
+<div class="box"><b id="totalReceber">0 Kz</b><p>💰 A RECEBER ESTE MÊS</p></div>
+</div>
+
+<div class="card"><h3>Painel do Dono</h3><p style="font-size:13px">Logado: <b id="emailDono"></b></p><button class="btn btn-laranja" onclick="window.location.href='gestao.html'">📅 IR PARA GESTÃO / VENCIMENTOS</button><button class="btn btn-verde" onclick="window.location.href='criar-contrato.html'">📝 CRIAR NOVO CONTRATO</button><button class="btn" onclick="window.location.href='config.html'">IR PARA CONFIGURAÇÕES</button></div>
+<div class="card"><h3>Contratos Recentes - Com Vencimento</h3><div id="listaContratosDash"><p style="font-size:13px">A carregar...</p></div></div>
 </div>
 <script>
-// ==== FIREBASE AFOCING2 ====
 const firebaseConfig = {
   apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
   authDomain: "afocing2.firebaseapp.com",
@@ -73,13 +99,16 @@ const firebaseConfig = {
   measurementId: "G-4S8V176MJ1"
 };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
 const db = firebase.firestore();
-// ======================================================
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 document.getElementById('emailDono').innerText = email;
+document.getElementById('hoje').innerText = new Date().toLocaleDateString('pt-PT');
 function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
+function parseData(d){ if(!d) return null; if(d.seconds) return new Date(d.seconds*1000); return new Date(d+'T12:00:00'); }
+function calcVencimento(data){ let d=parseData(data); if(!d) return null; let v=new Date(d); v.setDate(v.getDate()+30); return v; }
+function diasRestantes(venc){ if(!venc) return 999; let h=new Date(); h.setHours(0,0,0,0); return Math.ceil((venc-h)/(1000*60*60*24)); }
+let todosContratos = [];
 async function carregar(){
   try{
     let cli = await db.collection('clientes').get();
@@ -88,21 +117,59 @@ async function carregar(){
     document.getElementById('totalClientes').innerText = cli.size;
     document.getElementById('totalContratos').innerText = conAll.size;
     document.getElementById('totalFunc').innerText = fun.size;
-
-    let c = await db.collection('contratos').orderBy('criado','desc').limit(5).get().catch(async ()=> await db.collection('contratos').limit(5).get());
-    let html = '';
-    if(!c.empty){
-      c.forEach(doc=>{
-        let x = doc.data();
-        html += '<div class="contrato"><b>Ficha '+(x.ficha||'-')+' - '+(x.cliente||x.nome||'-')+'</b><br><small>BI: '+(x.bi||'-')+' | Morador: '+(x.morador||'-')+' | '+(x.servico||x.plano||'-')+' | '+(x.valor||0)+' Kz | '+(x.estado||'-')+'</small></div>';
-      });
+    todosContratos = [];
+    conAll.forEach(doc=>{ let c=doc.data(); c._id=doc.id; todosContratos.push(c); });
+    // Contadores vencimento
+    let av=0, ve=0, receber=0;
+    let listaAlerta = [];
+    todosContratos.forEach(c=>{
+      let venc = calcVencimento(c.data);
+      let dias = diasRestantes(venc);
+      if(dias<=5 && dias>=0){ av++; listaAlerta.push(c.cliente||c.nome); }
+      if(dias<0){ ve++; }
+      if(c.estado!=='RENOVADO') receber += Number(c.valor||0);
+    });
+    document.getElementById('totalAvencer').innerText = av;
+    document.getElementById('totalVencidos').innerText = ve;
+    document.getElementById('totalReceber').innerText = receber.toLocaleString('pt-AO')+' Kz';
+    // Alerta de manhã
+    if(av>0 || ve>0){
+      document.getElementById('alertaVenc').style.display='block';
+      document.getElementById('textoAlerta').innerHTML = `Hoje tens <b>${ve} vencidos</b> e <b>${av} a vencer nos próximos 5 dias</b>.<br>Clientes: <b>${listaAlerta.slice(0,5).join(', ')}</b>${listaAlerta.length>5?'...':''}<br>Renova já para não ficarem sem internet.`;
     } else {
-      html = '<p style="font-size:13px">Nenhum contrato ainda.</p>';
+      document.getElementById('alertaOk').style.display='block';
     }
+    // Recentes ordenados por vencimento
+    let recentes = [...todosContratos].sort((a,b)=> diasRestantes(calcVencimento(a.data)) - diasRestantes(calcVencimento(b.data))).slice(0,5);
+    let html = '';
+    if(recentes.length>0){
+      recentes.forEach(c=>{
+        let venc = calcVencimento(c.data);
+        let dias = diasRestantes(venc);
+        let vencTxt = venc ? venc.toLocaleDateString('pt-PT') : '-';
+        let cls = dias<0 ? 'vencido' : dias<=5 ? 'avencer' : '';
+        let txt = dias<0 ? '❌ VENCIDO há '+Math.abs(dias)+' dias' : dias<=5 ? '⚠️ VENCE EM '+dias+' DIAS' : '✅ Faltam '+dias+' dias';
+        html += `<div class="contrato ${cls}"><div><b>Ficha ${c.ficha||'-'} - ${c.cliente||c.nome||'-'}</b><br><small>BI: ${c.bi||'-'} | Morador: ${c.morador||'-'} | ${c.servico||c.plano||'-'} | ${Number(c.valor||0).toLocaleString('pt-AO')} Kz | ${c.estado||'-'}</small><br><small>📅 Vence: <b>${vencTxt}</b> - ${txt}</small></div><div><button class="btn btn-verde btn-peq" onclick="renovarRapido('${c._id}')">🔄 RENOVAR</button><button class="btn btn-peq" onclick="window.location.href='gestao.html'">📅 GESTÃO</button></div></div>`;
+      });
+    } else { html = '<p style="font-size:13px">Nenhum contrato ainda.</p>'; }
     document.getElementById('listaContratosDash').innerHTML = html;
   }catch(e){
     document.getElementById('listaContratosDash').innerHTML = '<p style="font-size:13px;color:red">Erro: '+e.message+'</p>';
   }
+}
+async function renovarRapido(id){
+  if(!confirm('Renovar este contrato por mais 30 dias a partir de hoje?')) return;
+  let c = todosContratos.find(x=>x._id===id);
+  if(!c) return;
+  let hojeStr = new Date().toISOString().split('T')[0];
+  try{
+    await db.collection('contratos').doc(id).update({estado:'RENOVADO', renovadoEm:Date.now()});
+    let novo = {...c}; delete novo._id;
+    novo.data = hojeStr; novo.estado='PAGO'; novo.criado=Date.now(); novo.renovacaoDe=id;
+    await db.collection('contratos').add(novo);
+    alert('✅ Renovado! Novo vencimento: '+calcVencimento(hojeStr).toLocaleDateString('pt-PT'));
+    carregar();
+  }catch(e){ alert('Erro: '+e.message); }
 }
 carregar();
 </script>
