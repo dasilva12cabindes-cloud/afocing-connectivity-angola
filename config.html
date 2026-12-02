@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Configurações</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
@@ -81,7 +83,7 @@ input:focus{border-color:#1a237e}
 <label>Senha Atual</label>
 <input id="senhaAtual" type="password" placeholder="Senha atual">
 <label>Nova Senha</label>
-<input id="novaSenha" type="password" placeholder="Nova senha - mínimo 4 caracteres">
+<input id="novaSenha" type="password" placeholder="Nova senha - mínimo 6 caracteres">
 <div id="msg" class="msg"></div>
 <button class="btn btn-laranja" onclick="mudarSenha()">🔑 MUDAR SENHA</button>
 </div>
@@ -95,26 +97,35 @@ input:focus{border-color:#1a237e}
 </div>
 
 <script>
-// ==== SUPABASE AFOCING ====
-const SUPABASE_URL = "https://dcbaqqncoeowyqikftl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ==== FIREBASE AFOCING2 ====
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 // ======================================================
 
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 document.getElementById('emailDono').innerText = email;
 
-function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
 
 async function carregar(){
   try{
-    let cli = await supabaseClient.from('clientes').select('id');
-    let con = await supabaseClient.from('contratos').select('id');
-    let fun = await supabaseClient.from('funcionarios').select('id');
-    document.getElementById('totalClientes').innerText = cli.data ? cli.data.length : 0;
-    document.getElementById('totalContratos').innerText = con.data ? con.data.length : 0;
-    document.getElementById('totalFunc').innerText = fun.data ? fun.data.length : 0;
+    let cli = await db.collection('clientes').get();
+    let con = await db.collection('contratos').get();
+    let fun = await db.collection('funcionarios').get();
+    document.getElementById('totalClientes').innerText = cli.size;
+    document.getElementById('totalContratos').innerText = con.size;
+    document.getElementById('totalFunc').innerText = fun.size;
     document.getElementById('statusDB').innerText = '● Ligado';
     document.getElementById('statusDB').style.color = '#16a34a';
   }catch(e){
@@ -124,25 +135,29 @@ async function carregar(){
 }
 carregar();
 
-function mudarSenha(){
+async function mudarSenha(){
   let atual = document.getElementById('senhaAtual').value;
   let nova = document.getElementById('novaSenha').value;
   let msg = document.getElementById('msg');
-  let senhaGuardada = localStorage.getItem('afocing_senha') || '1234';
 
   if(!atual || !nova){
     msg.className = 'msg erro'; msg.innerText = '⚠️ Preenche os dois campos!'; return;
   }
-  if(atual !== senhaGuardada){
-    msg.className = 'msg erro'; msg.innerText = '❌ Senha atual errada!'; return;
+  if(nova.length < 6){
+    msg.className = 'msg erro'; msg.innerText = '⚠️ Nova senha tem de ter no mínimo 6 caracteres!'; return;
   }
-  if(nova.length < 4){
-    msg.className = 'msg erro'; msg.innerText = '⚠️ Nova senha tem de ter no mínimo 4 caracteres!'; return;
+  try{
+    let user = auth.currentUser;
+    if(!user){
+      msg.className = 'msg erro'; msg.innerText = '❌ Faz login de novo e tenta.'; return;
+    }
+    await user.updatePassword(nova);
+    msg.className = 'msg sucesso'; msg.innerText = '✅ Senha mudada com sucesso! Usa a nova senha no próximo login.';
+    document.getElementById('senhaAtual').value = '';
+    document.getElementById('novaSenha').value = '';
+  }catch(e){
+    msg.className = 'msg erro'; msg.innerText = '❌ Erro: '+e.message+' - Sai e faz login de novo e tenta.';
   }
-  localStorage.setItem('afocing_senha', nova);
-  msg.className = 'msg sucesso'; msg.innerText = '✅ Senha mudada com sucesso!';
-  document.getElementById('senhaAtual').value = '';
-  document.getElementById('novaSenha').value = '';
 }
 </script>
 </body>
