@@ -45,7 +45,6 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .func-item{background:#f8fafc;border-radius:12px;padding:13px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #1a237e}
 .hidden{display:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-/* ===== FOLHA FICHA DE ADESÃO ===== */
 .ficha{width:100%;max-width:800px;margin:20px auto;background:white;padding:30px 35px;font-family:'Times New Roman',serif;color:#000;border:1px solid #999;min-height:900px}
 .ficha-top{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}
 .ficha-top img{width:58px;height:58px;object-fit:contain}
@@ -63,7 +62,6 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .ass div{flex:1;text-align:center;font-size:13px;font-weight:700}
 .ass .linha-ass{border-top:1px solid #000;padding-top:6px;margin-top:40px}
 @media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards,.plan-grid,.preview-grid,.grid2{grid-template-columns:1fr}}
-/* ===== IMPRESSÃO LIMPA - SEM TÍTULO EM CIMA E SEM LINK EM BAIXO ===== */
 @page{size:A4;margin:0}
 @media print{
   html,body{margin:0!important;padding:0!important;background:white}
@@ -104,9 +102,9 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 </div>
 <div id="novo" class="hidden">
 <div class="box"><h3>➕ Cadastrar Cliente</h3>
-<input id="nome" placeholder="👤 Nome completo">
+<input id="nome" placeholder="👤 Nome completo do cliente">
 <input id="telefone" placeholder="📱 Telefone / WhatsApp">
-<input id="bi" placeholder="🪪 BI (opcional)">
+<input id="bi" placeholder="🪪 Nº de BI do cliente">
 <select id="planoSelect"></select>
 <label>📅 Data de Início</label><input id="dataInicio" type="date">
 <label>⏳ Prazo</label><select id="prazo"><option value="30">30 dias - Mensal</option><option value="90">90 dias - Trimestral</option><option value="180">180 dias - Semestral</option><option value="365">365 dias - Anual</option></select>
@@ -120,8 +118,11 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <div><label>Data</label><input id="c-data" type="date"></div>
 </div>
 <input id="c-referencia" value="LUJO BAR CABINDA" placeholder="S/Referência">
-<input id="c-cliente" placeholder="CLIENTE: Ex: COSME BENTO">
-<input id="c-morador" placeholder="MORADOR: Ex: 4 DE FEVEREIRO">
+<!-- SEM EXEMPLO - SÓ TEXTO -->
+<input id="c-cliente" placeholder="Nome completo do cliente">
+<input id="c-morador" placeholder="Morada do cliente">
+<!-- NOVO CAMPO BI -->
+<input id="c-bi" placeholder="Nº de BI do cliente">
 <input id="c-servico" value="INTERNET ILIMITADA" placeholder="TIPOS DE SERVIÇO">
 <div class="grid2">
 <div><label>Capacidade Mensal - Valor</label><input id="c-mensal" value="25.000" placeholder="25.000"></div>
@@ -142,8 +143,9 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 </div>
 <div class="ficha-meta"><span>S/Referência <span id="p-ref">LUJO BAR CABINDA</span></span><span>S/Comunicação</span><span>Nº/Ref Data: <span id="p-data">08/12/2026</span></span></div>
 <div class="ficha-num">FICHA DE ADESÃO Nº <span id="p-numero">25</span> AFOCI/026</div>
-<div class="linha"><b>CLIENTE:</b> <span class="fill" id="p-cliente">COSME BENTO</span></div>
-<div class="linha"><b>MORADOR:</b> <span class="fill" id="p-morador">4 DE FEVEREIRO</span></div>
+<div class="linha"><b>CLIENTE:</b> <span class="fill" id="p-cliente">—</span></div>
+<div class="linha"><b>MORADOR:</b> <span class="fill" id="p-morador">—</span></div>
+<div class="linha"><b>Nº DE BI:</b> <span class="fill" id="p-bi">—</span></div>
 <div class="linha"><b>TIPOS DE SERVIÇO:</b> <span class="fill" id="p-servico">INTERNET ILIMITADA</span></div>
 <div class="linha"><b>CAPACIDADE MENSAL</b> ____________ <b>VALOR <span id="p-mensal">25.000</span> KZ</b></div>
 <div class="linha"><b>CUSTO DE INSTALAÇÃO E DE ____________ VALOR <span id="p-instalacao">85.000</span> KZ</b></div>
@@ -154,7 +156,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <div class="obs" id="p-obs">A ANTENA, CABOS, POE, E OUTROS SEUS COMPONENTES, SÃO PROPRIEDADE DA EMPRESA E OS SERVIÇOS SÓ SERÃO EXECUTADOS APÓS A APRESENTAÇÃO DE PROVA DE PAGAMENTOS A NOSSA ÁREA COMERCIAL. CARO CLIENTE, INFORMAMOS QUE DENTRO DE 72 HORAS, OS TÉCNICOS VIRÃO FAZER A INSTALAÇÃO.</div>
 <div class="ass">
 <div><div class="linha-ass">AFOCING<br>Assinatura e Carimbo</div></div>
-<div><div class="linha-ass">O CLIENTE<br><span id="p-ass">COSME BENTO</span></div></div>
+<div><div class="linha-ass">O CLIENTE<br><span id="p-ass">O CLIENTE</span></div></div>
 </div>
 </div>
 <div style="display:flex;gap:10px;margin:20px auto;max-width:800px"><button class="btn btn-blue" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button><button class="btn btn-gray" onclick="document.getElementById('printArea').scrollIntoView()">⬆️ Voltar para editar</button></div>
@@ -173,7 +175,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 <script>
 let planosDefault=[{nome:"Básico",preco:15000,velocidade:"10 Mbps",desc:"WhatsApp e Facebook"},{nome:"Família",preco:25000,velocidade:"25 Mbps",desc:"YouTube e aulas online"},{nome:"Premium",preco:45000,velocidade:"50 Mbps",desc:"Empresas e streaming 4K"}];
 let planos=JSON.parse(localStorage.getItem('afocing_planos'))||planosDefault;
-let clientes=JSON.parse(localStorage.getItem('afocing_clientes'))||[{nome:"COSME BENTO",telefone:"923 000 000",plano:"Família",preco:25000,status:"Pago",inicio:"2026-11-10",prazo:30}];
+let clientes=JSON.parse(localStorage.getItem('afocing_clientes'))||[];
 let funcs=JSON.parse(localStorage.getItem('afocing_funcs'))||[];
 let userLogado = localStorage.getItem('afocing_user') || 'admin@afocing.ao';
 document.getElementById('userLogado').innerText = 'Logado como: ' + userLogado;
@@ -185,7 +187,7 @@ function calcFim(i,p){let d=new Date(i);d.setDate(d.getDate()+Number(p));return 
 function diasRestantes(c){let fim=calcFim(c.inicio,c.prazo);let hoje=new Date();hoje.setHours(0,0,0,0);return Math.ceil((fim-hoje)/(1000*60*60*24))}
 function fmtData(d){return new Date(d).toLocaleDateString('pt-AO')}
 function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));localStorage.setItem('afocing_funcs',JSON.stringify(funcs));render();}
-function linhaCliente(c,i){let dias=diasRestantes(c);let fim=calcFim(c.inicio,c.prazo);let cor=dias<0?'vencido':dias<=5?'pendente':'pago';let texto=dias<0?`⛔ VENCIDO há ${Math.abs(dias)} dias`:dias==0?'⚠️ VENCE HOJE':`⏳ Faltam ${dias} dias`;return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)}</small></td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button><button class="btn-pago" onclick="mudarStatus(${i})">💰</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;}
+function linhaCliente(c,i){let dias=diasRestantes(c);let fim=calcFim(c.inicio,c.prazo);let cor=dias<0?'vencido':dias<=5?'pendente':'pago';let texto=dias<0?`⛔ VENCIDO há ${Math.abs(dias)} dias`:dias==0?'⚠️ VENCE HOJE':`⏳ Faltam ${dias} dias`;return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small></td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button><button class="btn-pago" onclick="mudarStatus(${i})">💰</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;}
 function render(){
 let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
 let lista=clientes.filter(c=>c.nome.toLowerCase().includes(filtro));
@@ -204,7 +206,7 @@ document.getElementById('previewPlanos').innerHTML='<div class="preview-grid">'+
 document.getElementById('listaFunc').innerHTML=funcs.map((f,i)=>`<div class="func-item"><div><b>${f.nome}</b><br><small>${f.email} • ${f.cargo} • Senha: <b>${f.senha}</b></small></div><button class="btn-del" style="border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700" onclick="delFunc(${i})">🗑️</button></div>`).join('')||'<p>Nenhum funcionário ainda.</p>';
 document.getElementById('dataInicio').value=new Date().toISOString().slice(0,10);
 }
-function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;if(!nome||!inicio) return alert('Preenche nome e data');clientes.push({nome,telefone,plano,preco:Number(preco),status,inicio,prazo:Number(prazo)});save();alert('✅ Cliente guardado! Agora vai em Criar Contrato para gerar a ficha.');}
+function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let bi=document.getElementById('bi').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;if(!nome||!inicio) return alert('Preenche nome e data');clientes.push({nome,telefone,bi,plano,preco:Number(preco),status,inicio,prazo:Number(prazo)});save();alert('✅ Cliente guardado! Agora vai em Criar Contrato para gerar a ficha.');}
 function renovar(i){clientes[i].inicio=new Date().toISOString().slice(0,10);clientes[i].status='Pago';save();alert('✅ Contrato renovado!');}
 function mudarStatus(i){clientes[i].status=clientes[i].status=='Pago'?'Pendente':'Pago';save();}
 function apagar(i){if(confirm('Apagar?')){clientes.splice(i,1);save();}}
@@ -220,6 +222,7 @@ function gerarFicha(){
   document.getElementById('p-data').innerText = d ? new Date(d).toLocaleDateString('pt-AO') : '';
   document.getElementById('p-cliente').innerText = document.getElementById('c-cliente').value || '—';
   document.getElementById('p-morador').innerText = document.getElementById('c-morador').value || '—';
+  document.getElementById('p-bi').innerText = document.getElementById('c-bi').value || '—';
   document.getElementById('p-servico').innerText = document.getElementById('c-servico').value;
   document.getElementById('p-mensal').innerText = document.getElementById('c-mensal').value;
   document.getElementById('p-instalacao').innerText = document.getElementById('c-instalacao').value;
@@ -233,6 +236,7 @@ function gerarFicha(){
 function abrirContratoCliente(i){
   let c = clientes[i];
   document.getElementById('c-cliente').value = c.nome;
+  document.getElementById('c-bi').value = c.bi || '';
   document.getElementById('c-mensal').value = c.preco.toLocaleString('pt-AO');
   document.getElementById('c-servico').value = 'INTERNET ILIMITADA';
   document.getElementById('c-assinatura').value = c.nome;
