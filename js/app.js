@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Configurações</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{background:#eef2ff;display:flex;min-height:100vh}
@@ -57,12 +59,12 @@ input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size
 <label>Nova Senha</label><input id="novaSenhaDono" type="password" placeholder="Nova senha">
 <div id="msgSenha" class="msg"></div>
 <button class="btn btn-laranja" onclick="trocarSenhaDono()">TROCAR MINHA SENHA</button>
-<p style="font-size:12px;color:#666;margin-top:8px">A senha fica guardada no Supabase, não no telemóvel. Depois usa a nova senha no login.</p>
+<p style="font-size:12px;color:#666;margin-top:8px">A senha fica guardada no Firebase, não no telemóvel. Depois usa a nova senha no login.</p>
 </div>
 
 <div class="card">
 <h3>👷 Funcionários Cadastrados</h3>
-<p style="font-size:12px;color:#666">Estes são os funcionários da tabela. Para ele fazer login, cria também o email dele em: Supabase &gt; Authentication &gt; Users.</p>
+<p style="font-size:12px;color:#666">Estes são os funcionários da tabela. Para ele fazer login, cria também o email dele em: Firebase &gt; Authentication &gt; Users.</p>
 <label>Nome do Funcionário</label><input id="novoNomeFunc" placeholder="Ex: Pedro Manuel">
 <label>Email do Funcionário</label><input id="novoEmailFunc" type="email" placeholder="Ex: pedro@gmail.com">
 <label>Telefone</label><input id="novoTelFunc" placeholder="Ex: 923 000 000">
@@ -73,10 +75,19 @@ input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size
 </div>
 
 <script>
-// ==== SUPABASE AFOCING VIA PROXY ====
-const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
-const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ==== FIREBASE AFOCING2 ====
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 // ======================================================
 let email = localStorage.getItem('afocing_user') || '';
 document.getElementById('emailTop').innerText = email;
@@ -86,10 +97,13 @@ async function trocarSenhaDono(){
   let nova = document.getElementById('novaSenhaDono').value.trim();
   let msg = document.getElementById('msgSenha');
   if(!nova || nova.length < 6){ msg.className='msg erro'; msg.innerText='⚠️ Senha tem que ter no mínimo 6 letras!'; return; }
-  let {error} = await supabaseClient.auth.updateUser({ password: nova });
-  if(error){ msg.className='msg erro'; msg.innerText='❌ Erro: '+error.message+' - Faz login de novo e tenta.'; return; }
-  msg.className='msg sucesso'; msg.innerText='✅ Senha trocada! Usa a nova senha no próximo login.';
-  document.getElementById('novaSenhaDono').value='';
+  try{
+    let user = auth.currentUser;
+    if(!user){ msg.className='msg erro'; msg.innerText='❌ Faz login de novo e tenta.'; return; }
+    await user.updatePassword(nova);
+    msg.className='msg sucesso'; msg.innerText='✅ Senha trocada! Usa a nova senha no próximo login.';
+    document.getElementById('novaSenhaDono').value='';
+  }catch(error){ msg.className='msg erro'; msg.innerText='❌ Erro: '+error.message+' - Faz login de novo e tenta.'; }
 }
 
 async function criarFuncionario(){
@@ -98,21 +112,28 @@ async function criarFuncionario(){
   let tel = document.getElementById('novoTelFunc').value.trim();
   let msg = document.getElementById('msgFunc');
   if(!nome || !emailF){ msg.className='msg erro'; msg.innerText='⚠️ Preenche nome e email!'; return; }
-  let {error} = await supabaseClient.from('funcionarios').insert([{nome:nome, email:emailF, tel:tel, cargo:'Funcionário'}]);
-  if(error){ msg.className='msg erro'; msg.innerText='❌ Erro: '+error.message; return; }
-  msg.className='msg sucesso'; msg.innerText='✅ Funcionário adicionado! Agora cria o login dele no Supabase > Authentication > Users com este email e uma senha.';
-  document.getElementById('novoNomeFunc').value=''; document.getElementById('novoEmailFunc').value=''; document.getElementById('novoTelFunc').value='';
-  mostrarFuncionarios();
+  try{
+    await db.collection('funcionarios').add({nome:nome, email:emailF, tel:tel, cargo:'Funcionário', criado: Date.now()});
+    msg.className='msg sucesso'; msg.innerText='✅ Funcionário adicionado! Agora cria o login dele no Firebase > Authentication > Users com este email e uma senha.';
+    document.getElementById('novoNomeFunc').value=''; document.getElementById('novoEmailFunc').value=''; document.getElementById('novoTelFunc').value='';
+    mostrarFuncionarios();
+  }catch(error){ msg.className='msg erro'; msg.innerText='❌ Erro: '+error.message; }
 }
 
 async function mostrarFuncionarios(){
-  let {data, error} = await supabaseClient.from('funcionarios').select('*').order('id',{ascending:false});
-  if(error){ document.getElementById('listaFunc').innerHTML='<p style="color:red;font-size:13px">Erro: '+error.message+'</p>'; return; }
-  if(!data.length){ document.getElementById('listaFunc').innerHTML='<p>Nenhum funcionário ainda.</p>'; return; }
-  document.getElementById('listaFunc').innerHTML = data.map(x=>'<div class="box"><span><b>'+x.nome+'</b><br><small>'+(x.email||x.tel||'-')+'</small></span><button class="btn-vermelho" onclick="apagarFunc('+x.id+')">Apagar</button></div>').join('');
+  try{
+    let snap = await db.collection('funcionarios').orderBy('criado','desc').get();
+    if(snap.empty){ document.getElementById('listaFunc').innerHTML='<p>Nenhum funcionário ainda.</p>'; return; }
+    let html = '';
+    snap.forEach(doc=>{
+      let x = doc.data();
+      html += '<div class="box"><span><b>'+x.nome+'</b><br><small>'+(x.email||x.tel||'-')+'</small></span><button class="btn-vermelho" onclick="apagarFunc(\''+doc.id+'\')">Apagar</button></div>';
+    });
+    document.getElementById('listaFunc').innerHTML = html;
+  }catch(error){ document.getElementById('listaFunc').innerHTML='<p style="color:red;font-size:13px">Erro: '+error.message+'</p>'; }
 }
 
-async function apagarFunc(id){ if(!confirm('Apagar este funcionário?')) return; await supabaseClient.from('funcionarios').delete().eq('id', id); mostrarFuncionarios(); }
+async function apagarFunc(id){ if(!confirm('Apagar este funcionário?')) return; await db.collection('funcionarios').doc(id).delete(); mostrarFuncionarios(); }
 
 mostrarFuncionarios();
 </script>
