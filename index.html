@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Login</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;overflow:hidden;background:#ff6d00}
@@ -34,7 +35,6 @@ input:focus{outline:none;border-color:#ff6d00;background:white}
 <div class="wrap">
 <div class="card">
 <img src="logo-afoncing.png" class="logo">
-
 <div id="telaLogin">
 <h1>Bem-vindo<br>Funcionário 👋</h1>
 <p class="sub">Login AFOCING</p>
@@ -43,63 +43,45 @@ input:focus{outline:none;border-color:#ff6d00;background:white}
 <input id="senha" type="password" placeholder="Senha">
 <button class="olho" onclick="verSenha()" type="button">👁️</button>
 </div>
-<button class="btn-laranja" onclick="entrar()">ENTRAR NO PAINEL →</button>
+<button class="btn-laranja" onclick="entrar()" id="btnEntrar">ENTRAR NO PAINEL →</button>
 <p class="erro" id="erro">❌ Email ou senha errada!</p>
 <div class="box-verde"><p>🔐 Só para funcionários AFOCING.<br>Depois do login tens acesso a: Clientes, Pagamentos, Recargas, etc.</p></div>
 </div>
-
 <div id="telaLogado" class="hidden">
 <h1 id="tituloLogado">Bem-vindo 👋</h1>
 <p class="sub">Logado como: <span id="mostraEmail"></span></p>
 <p id="tipoConta" style="font-size:13px;font-weight:800;color:#ff6d00;margin-top:6px"></p>
-<div class="box-verde">
-<p id="textoAcesso">✅ Tens acesso ao sistema da AFOCING.</p>
-</div>
+<div class="box-verde"><p id="textoAcesso">✅ Tens acesso ao sistema da AFOCING.</p></div>
 <button class="btn-laranja" onclick="irPainel()">📊 IR PARA O PAINEL →</button>
 <button class="btn-cinza" onclick="sair()">Sair</button>
 </div>
-
 </div>
-<p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos<br>reservados</p>
+<p class="footer">© 2026 AFOCING CONNECTIVITY ANGOLA • Todos os direitos<br>reservados</p>
 </div>
-
 <script>
-function verSenha(){
-  let campo = document.getElementById('senha');
-  campo.type = campo.type === 'password' ? 'text' : 'password';
-}
-function entrar(){
+// ==== SUPABASE AFOCING VIA PROXY ====
+const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
+const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ======================================================
+function verSenha(){ let campo = document.getElementById('senha'); campo.type = campo.type === 'password' ? 'text' : 'password'; }
+async function entrar(){
   let email = document.getElementById('email').value.trim().toLowerCase();
   let senha = document.getElementById('senha').value.trim();
-  if(!email || !senha){
-    document.getElementById('erro').innerText = '❌ Escreve email e senha!';
-    document.getElementById('erro').style.display='block';
-    return;
-  }
-  let funcs = JSON.parse(localStorage.getItem('afocing_funcs')) || [];
-  // --- DONO ---
-  let senhaDonoSalva = localStorage.getItem('afocing_senha_dono');
-  let isDonoEmail = (email === 'silvabento145@gmail.com' || email === 'admin@afocing.ao');
-  let isDonoSenha = (senha === 'afocing2026' || senha === 'admin123' || (senhaDonoSalva && senha === senhaDonoSalva));
-  // --- FUNCIONÁRIO ---
-  let f = funcs.find(x => x.email.toLowerCase() === email && x.senha === senha);
-
-  if(isDonoEmail && isDonoSenha){
-    localStorage.setItem('afocing_logado','sim');
-    localStorage.setItem('afocing_user', email);
-    localStorage.setItem('afocing_tipo','dono');
-    localStorage.removeItem('afocing_func_logado');
-    mostrarLogado(email, '👑 Conta do DONO - Acesso total', 'Bem-vindo Dono 👑');
-  } else if(f){
-    localStorage.setItem('afocing_logado','sim');
-    localStorage.setItem('afocing_user', f.email);
-    localStorage.setItem('afocing_tipo','funcionario');
-    localStorage.setItem('afocing_func_logado', JSON.stringify(f));
-    mostrarLogado(f.email, '👷 Conta de FUNCIONÁRIO - ' + (f.cargo||'Funcionário') + ' | Sem acesso a Planos, Funcionários e Dinheiro', 'Bem-vindo ' + f.nome + ' 👋');
-  } else {
-    document.getElementById('erro').innerText = '❌ Email ou senha errada!';
-    document.getElementById('erro').style.display='block';
-  }
+  let erroEl = document.getElementById('erro');
+  if(!email || !senha){ erroEl.innerText = '❌ Escreve email e senha!'; erroEl.style.display='block'; return; }
+  document.getElementById('btnEntrar').innerText = 'A ENTRAR...';
+  let {data, error} = await supabaseClient.auth.signInWithPassword({email: email, password: senha});
+  document.getElementById('btnEntrar').innerText = 'ENTRAR NO PAINEL →';
+  if(error){ erroEl.innerText = '❌ Email ou senha errada!'; erroEl.style.display='block'; return; }
+  // Dono = silvabento145@gmail.com, resto = funcionário
+  let isDono = (email === 'silvabento145@gmail.com');
+  localStorage.setItem('afocing_logado','sim');
+  localStorage.setItem('afocing_user', email);
+  localStorage.setItem('afocing_tipo', isDono ? 'dono' : 'funcionario');
+  localStorage.setItem('afocing_token', data.session.access_token);
+  if(isDono){ mostrarLogado(email, '👑 Conta do DONO - Acesso total', 'Bem-vindo Dono 👑'); }
+  else { mostrarLogado(email, '👷 Conta de FUNCIONÁRIO', 'Bem-vindo 👋'); }
 }
 function mostrarLogado(email, tipoTexto, titulo){
   document.getElementById('mostraEmail').innerText = email;
@@ -111,21 +93,22 @@ function mostrarLogado(email, tipoTexto, titulo){
 }
 function irPainel(){
   let tipo = localStorage.getItem('afocing_tipo');
-  if(tipo === 'funcionario'){
-    window.location.href = 'funcionario.html';
-  } else {
-    window.location.href = 'admin.html';
-  }
+  if(tipo === 'funcionario'){ window.location.href = 'funcionario.html'; }
+  else { window.location.href = 'admin.html'; }
 }
 function sair(){
-  localStorage.removeItem('afocing_logado');
-  localStorage.removeItem('afocing_tipo');
-  localStorage.removeItem('afocing_func_logado');
+  localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_tipo'); localStorage.removeItem('afocing_func_logado'); localStorage.removeItem('afocing_token');
   document.getElementById('telaLogado').classList.add('hidden');
   document.getElementById('telaLogin').classList.remove('hidden');
   document.getElementById('erro').style.display='none';
 }
 document.getElementById('senha').addEventListener('keypress', e=>{ if(e.key==='Enter') entrar(); });
+// Se já está logado, mostra tela logado
+if(localStorage.getItem('afocing_logado')==='sim'){
+  let em = localStorage.getItem('afocing_user')||'';
+  let isDono = (em === 'silvabento145@gmail.com');
+  mostrarLogado(em, isDono ? '👑 Conta do DONO - Acesso total' : '👷 Conta de FUNCIONÁRIO', isDono ? 'Bem-vindo Dono 👑' : 'Bem-vindo 👋');
+}
 </script>
 </body>
 </html>
