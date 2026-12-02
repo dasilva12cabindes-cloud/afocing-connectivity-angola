@@ -38,7 +38,6 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 </head>
 <body>
 <script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
-
 <div class="sidebar">
 <div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
 <div class="menu">
@@ -53,10 +52,8 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 <a href="#" onclick="sair()">🚪 <span>Sair</span></a>
 </div>
 </div>
-
 <div class="main">
 <div class="top"><div><h1>📦 Planos - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
-
 <div class="planos">
 <div class="plano">
 <h3>🌐 BÁSICO</h3>
@@ -70,7 +67,6 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 </ul>
 <button class="btn" onclick="escolher('Básico - 15.000 Kz')">ESCOLHER BÁSICO</button>
 </div>
-
 <div class="plano destaque">
 <h3>⭐ FAMILIAR - MAIS VENDIDO</h3>
 <div class="preco">25.000 Kz / mês</div>
@@ -84,7 +80,6 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 </ul>
 <button class="btn btn-laranja" onclick="escolher('Familiar - 25.000 Kz')">ESCOLHER FAMILIAR</button>
 </div>
-
 <div class="plano">
 <h3>🏢 EMPRESARIAL</h3>
 <div class="preco">50.000 Kz / mês</div>
@@ -99,21 +94,17 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 <button class="btn" onclick="escolher('Empresarial - 50.000 Kz')">ESCOLHER EMPRESARIAL</button>
 </div>
 </div>
-
 <div class="card"><h3>Planos Personalizados</h3><p style="font-size:13px">Queres um plano diferente? Fala no WhatsApp e criamos um plano só para o cliente.</p><button class="btn btn-laranja" onclick="window.location.href='criar-contrato.html'">📝 CRIAR CONTRATO COM ESTE PLANO</button></div>
 </div>
-
 <script>
-// ==== SUPABASE AFOCING ====
-const SUPABASE_URL = "https://dcbaqqncoeowyqikftl.supabase.co";
+// ==== SUPABASE AFOCING VIA PROXY ====
+const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
 const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ======================================================
-
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
-
 function escolher(plano){
   localStorage.setItem('afocing_plano_escolhido', plano);
   window.location.href = 'criar-contrato.html?plano=' + encodeURIComponent(plano);
