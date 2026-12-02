@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Criar Contrato</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
@@ -82,14 +84,23 @@ input:focus,select:focus{border-color:#1a237e}
 </div>
 </div>
 <script>
-// ==== SUPABASE AFOCING VIA PROXY ====
-const SUPABASE_URL = "https://afocing-proxy.vercel.app/api";
-const SUPABASE_KEY = "sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ==== FIREBASE AFOCING2 ====
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 // ======================================================
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
-function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
 let planoEscolhido = localStorage.getItem('afocing_plano_escolhido') || new URLSearchParams(window.location.search).get('plano');
 if(planoEscolhido){
   let sel = document.getElementById('servico');
@@ -98,14 +109,17 @@ if(planoEscolhido){
   if(planoEscolhido.includes('25000') || planoEscolhido.includes('25.000')) document.getElementById('valor').value = '25000';
   if(planoEscolhido.includes('50000') || planoEscolhido.includes('50.000')) document.getElementById('valor').value = '50000';
 }
+let listaClientesData = [];
 async function carregarClientes(){
-  let {data} = await supabaseClient.from('clientes').select('*').order('id',{ascending:false});
-  if(!data) return;
-  document.getElementById('listaClientesNomes').innerHTML = data.map(c=>'<option value="'+c.nome+'">').join('');
-  document.getElementById('cliente').addEventListener('change', ()=>{
-    let achado = data.find(c=>c.nome === document.getElementById('cliente').value);
-    if(achado){ document.getElementById('bi').value = achado.bi || ''; document.getElementById('morador').value = achado.endereco || ''; }
-  });
+  try{
+    let snap = await db.collection('clientes').get();
+    snap.forEach(doc=>{ listaClientesData.push(doc.data()); });
+    document.getElementById('listaClientesNomes').innerHTML = listaClientesData.map(c=>'<option value="'+(c.nome||'')+'">').join('');
+    document.getElementById('cliente').addEventListener('change', ()=>{
+      let achado = listaClientesData.find(c=>c.nome === document.getElementById('cliente').value);
+      if(achado){ document.getElementById('bi').value = achado.bi || ''; document.getElementById('morador').value = achado.endereco || achado.morador || ''; }
+    });
+  }catch(e){}
 }
 carregarClientes();
 document.getElementById('servico').addEventListener('change', ()=>{
@@ -126,12 +140,16 @@ async function salvar(){
   if(!ficha || !cliente || !bi || !morador || !servico || !valor){ msg.className = 'msg erro'; msg.innerText = '⚠️ Preenche todos os campos!'; return; }
   document.getElementById('btnSalvar').innerText = 'A CRIAR...';
   document.getElementById('btnSalvar').disabled = true;
-  let {error} = await supabaseClient.from('contratos').insert([{ficha:ficha, cliente:cliente, bi:bi, morador:morador, servico:servico, valor:valor, estado:estado}]);
-  if(error){ msg.className = 'msg erro'; msg.innerText = '❌ Erro: ' + error.message; document.getElementById('btnSalvar').innerText = '✅ CRIAR CONTRATO'; document.getElementById('btnSalvar').disabled = false; return; }
-  msg.className = 'msg sucesso';
-  msg.innerText = '✅ Contrato criado com sucesso!';
-  localStorage.removeItem('afocing_plano_escolhido');
-  setTimeout(()=>{ window.location.href = 'contratos.html'; }, 1200);
+  try{
+    await db.collection('contratos').add({ficha:ficha, cliente:cliente, nome:cliente, bi:bi, morador:morador, endereco:morador, servico:servico, plano:servico, valor:valor, estado:estado, criado: Date.now()});
+    msg.className = 'msg sucesso';
+    msg.innerText = '✅ Contrato criado com sucesso!';
+    localStorage.removeItem('afocing_plano_escolhido');
+    setTimeout(()=>{ window.location.href = 'contratos.html'; }, 1200);
+  }catch(e){
+    msg.className = 'msg erro'; msg.innerText = '❌ Erro: ' + e.message;
+    document.getElementById('btnSalvar').innerText = '✅ CRIAR CONTRATO'; document.getElementById('btnSalvar').disabled = false;
+  }
 }
 </script>
 </body>
