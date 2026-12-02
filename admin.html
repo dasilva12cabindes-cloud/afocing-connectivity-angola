@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFOCING - Painel Admin</title>
+<title>Ficha de Adesão - AFOCING</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
@@ -45,7 +45,7 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .func-item{background:#f8fafc;border-radius:12px;padding:13px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;border-left:4px solid #1a237e}
 .hidden{display:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-/* ===== FOLHA FICHA DE ADESÃO - CORRIGIDA / SUBSTITUÍDA ===== */
+/* ===== FOLHA FICHA DE ADESÃO ===== */
 .ficha{width:100%;max-width:800px;margin:20px auto;background:white;padding:30px 35px;font-family:'Times New Roman',serif;color:#000;border:1px solid #999;min-height:900px}
 .ficha-top{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}
 .ficha-top img{width:58px;height:58px;object-fit:contain}
@@ -63,7 +63,17 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 .ass div{flex:1;text-align:center;font-size:13px;font-weight:700}
 .ass .linha-ass{border-top:1px solid #000;padding-top:6px;margin-top:40px}
 @media(max-width:768px){.sidebar{width:100%;position:relative;min-height:auto}.main{margin-left:0}.cards,.plan-grid,.preview-grid,.grid2{grid-template-columns:1fr}}
-@media print{body *{visibility:hidden}.print-area,.print-area *{visibility:visible}.print-area{position:absolute;left:0;top:0;width:100%}.print-area button{display:none}.ficha{border:0;max-width:100%;padding:10px;min-height:auto}.sidebar,.top{display:none!important}}
+/* ===== IMPRESSÃO LIMPA - SEM TÍTULO EM CIMA E SEM LINK EM BAIXO ===== */
+@page{size:A4;margin:0}
+@media print{
+  html,body{margin:0!important;padding:0!important;background:white}
+  body *{visibility:hidden}
+  .print-area,.print-area *{visibility:visible}
+  .print-area{position:absolute;left:0;top:0;width:100%;padding:20px}
+  .print-area button{display:none}
+  .ficha{border:0;max-width:100%;padding:10px;min-height:auto;box-shadow:none}
+  .sidebar,.top,.box{display:none!important}
+}
 </style>
 </head>
 <body>
