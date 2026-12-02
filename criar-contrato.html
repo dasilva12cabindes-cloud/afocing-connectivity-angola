@@ -10,8 +10,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
-body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
-.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;height:100vh}
+body{background:#eef2ff;display:flex;min-height:100vh}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;position:sticky;top:0;height:100vh}
 .sidebar .logo{text-align:center;padding:0 15px 15px}
 .sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
 .sidebar .logo h2{font-size:18px;margin-top:5px}
@@ -21,10 +21,13 @@ body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
 .main{flex:1;padding:18px;overflow-y:auto}
 .top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .top h1{color:#1a237e;font-size:19px}
+.top p{font-size:12px;color:#555}
 .card{background:white;border-radius:14px;padding:22px;margin-top:14px}
-label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:10px;margin-bottom:4px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none}
+.card h3{color:#1a237e;font-size:15px;margin-bottom:8px}
+label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:12px;margin-bottom:4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:14px;outline:none;background:white}
 input:focus,select:focus{border-color:#1a237e}
+input[readonly]{background:#f1f5f9;color:#334155}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:14px}
@@ -33,10 +36,10 @@ input:focus,select:focus{border-color:#1a237e}
 .msg{padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:12px;display:none;text-align:center}
 .msg.sucesso{background:#dcfce7;color:#166534;display:block}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
-.box-plano{background:#eef2ff;border:2px solid #1a237e;border-radius:12px;padding:14px;margin-bottom:10px}
-.box-plano select{font-size:15px;font-weight:700;color:#1a237e;border:2px solid #1a237e;background:white}
-.info-plano{background:#1a237e;color:white;border-radius:10px;padding:12px;margin-top:10px;display:none;text-align:center}
-.info-plano b{font-size:22px}
+.secao{margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0}
+.secao h3{margin-bottom:2px}
+.info-plano{font-size:12px;font-weight:700;color:#166534;background:#dcfce7;padding:8px 10px;border-radius:8px;margin-top:6px;display:none}
+.info-plano b{color:#1a237e}
 @media(max-width:900px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.duas,.tres{grid-template-columns:1fr}}
 </style>
 </head>
@@ -75,43 +78,43 @@ input:focus,select:focus{border-color:#1a237e}
 <div><label>Data do Contrato *</label><input id="data" type="date"></div>
 </div>
 
-<!-- ESCOLHER PLANO DISPONÍVEL -->
-<div class="box-plano">
-<label>📦 Escolher Plano Disponível *</label>
-<select id="planoSelect" onchange="escolherPlano()">
-<option value="">-- Escolhe o plano --</option>
-</select>
+<div class="secao">
+<h3>📦 Plano</h3>
+<div class="duas">
+<div>
+<label>Escolher Plano Disponível *</label>
+<select id="planoSelect" onchange="escolherPlano()"><option value="">-- Escolhe o plano --</option></select>
 <div class="info-plano" id="infoPlano"></div>
 </div>
-
-<div class="duas">
-<div><label>Tipos de Serviço *</label><input id="servico" value="INTERNET ILIMITADA" placeholder="INTERNET ILIMITADA"></div>
-<div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE" readonly style="background:#f1f5f9;font-weight:700"></div>
+<div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE" readonly></div>
 </div>
-
 <div class="duas">
+<div><label>Tipos de Serviço *</label><input id="servico" value="INTERNET ILIMITADA"></div>
 <div><label>Capacidade Mensal - Valor (Kz) *</label><input id="valor" type="number" placeholder="Ex: 25000"></div>
-<div><label>Custo de Instalação (Kz)</label><input id="instalacao" type="number" value="85000" placeholder="Ex: 85000"></div>
+</div>
+<div class="duas">
+<div><label>Custo de Instalação (Kz)</label><input id="instalacao" type="number" value="85000"></div>
+<div><label>📊 TOTAL DE Mbps</label><input id="totalMbps" type="number" placeholder="Ex: 8" readonly></div>
+</div>
+<div class="duas">
+<div><label>⬇️ DOWNLOAD (Mbps)</label><input id="download" type="number" placeholder="Ex: 4"></div>
+<div><label>⬆️ UPLOAD (Mbps)</label><input id="upload" type="number" placeholder="Ex: 4"></div>
+</div>
 </div>
 
-<div class="tres" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:12px">
-<div><label>📊 TOTAL DE Mbps</label><input id="totalMbps" type="number" placeholder="Ex: 30" readonly style="background:#eef2ff;font-weight:800"></div>
-<div><label>⬇️ DOWNLOAD</label><input id="download" type="number" placeholder="Ex: 25"></div>
-<div><label>⬆️ UPLOAD</label><input id="upload" type="number" placeholder="Ex: 10"></div>
-</div>
-
+<div class="secao">
+<h3>Equipamento e Ficha</h3>
 <div class="duas">
 <div><label>Equipamento Fornecido</label><input id="equipamento" value="ANTENA, POE, CABOS E ROTEADOR"></div>
 <div><label>Serviço de Instalação</label><input id="servicoInstalacao" placeholder="Ex: Instalação Completa"></div>
 </div>
-
 <div class="duas">
 <div><label>Ficha Nº</label><input id="ficha" type="number" placeholder="Ex: 1"></div>
 <div><label>Situação</label><select id="estado"><option>PAGO</option><option>PENDENTE</option><option>PARCIAL</option></select></div>
 </div>
-
 <label>Observação</label>
 <textarea id="obs" rows="3">A ANTENA, CABOS, POE, E OUTROS SEUS COMPONENTES, SÃO PROPRIEDADE DA AFOCING. APÓS APRESENTAÇÃO DE PROVA DE PAGAMENTO À NOSSA ÁREA COMERCIAL, OS TÉCNICOS VIRÃO FAZER A INSTALAÇÃO.</textarea>
+</div>
 
 <div id="msg" class="msg"></div>
 <button class="btn btn-laranja" onclick="salvarContrato()" id="btnSalvar">✅ CRIAR CONTRATO</button>
@@ -135,17 +138,13 @@ document.getElementById('data').value = new Date().toISOString().split('T')[0];
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
 let planos = [];
 let clientes = [];
-
 async function carregarPlanos(){
   let sel = document.getElementById('planoSelect');
   try{
     let snap = await db.collection('planos').orderBy('criado','asc').get();
     planos = [];
     snap.forEach(d=>{ let p=d.data(); p._id=d.id; planos.push(p); });
-    if(planos.length===0){
-      sel.innerHTML = '<option value="">Nenhum plano criado - vai em Planos primeiro</option>';
-      return;
-    }
+    if(planos.length===0){ sel.innerHTML='<option value="">Nenhum plano criado - vai em Planos primeiro</option>'; return; }
     sel.innerHTML = '<option value="">-- Escolhe o plano --</option>' + planos.map((p,i)=>{
       let total = p.total || p.download || 0;
       return `<option value="${i}">${(p.nome||'').toUpperCase()} - ${Number(p.preco||0).toLocaleString('pt-AO')} Kz - ${total} Mbps</option>`;
@@ -154,12 +153,12 @@ async function carregarPlanos(){
 }
 function escolherPlano(){
   let idx = document.getElementById('planoSelect').value;
-  if(idx===''){ document.getElementById('infoPlano').style.display='none'; return; }
+  let info = document.getElementById('infoPlano');
+  if(idx===''){ info.style.display='none'; return; }
   let p = planos[Number(idx)];
   let total = Number(p.total || p.download || 0);
   let down = Number(p.download || total);
   let up = Number(p.upload || total);
-  // Preenche tudo sozinho
   document.getElementById('planoNome').value = (p.nome||'').toUpperCase();
   document.getElementById('servico').value = 'INTERNET ILIMITADA - ' + (p.nome||'').toUpperCase();
   document.getElementById('valor').value = p.preco || '';
@@ -167,9 +166,8 @@ function escolherPlano(){
   document.getElementById('totalMbps').value = total;
   document.getElementById('download').value = down;
   document.getElementById('upload').value = up;
-  let info = document.getElementById('infoPlano');
   info.style.display='block';
-  info.innerHTML = `✅ Plano <b>${(p.nome||'').toUpperCase()}</b> escolhido<br><b>${total} Mbps</b> | ${Number(p.preco||0).toLocaleString('pt-AO')} Kz / mês | Instalação ${Number(p.instalacao||0).toLocaleString('pt-AO')} Kz`;
+  info.innerHTML = `✅ <b>${(p.nome||'').toUpperCase()}</b> - ${total} Mbps | ${Number(p.preco||0).toLocaleString('pt-AO')} Kz / mês`;
 }
 async function carregarClientes(){
   let snap = await db.collection('clientes').orderBy('nome').get().catch(()=>null);
@@ -184,7 +182,6 @@ document.getElementById('cliente').addEventListener('change', ()=>{
     document.getElementById('telefone').value = c.telefone||c.tel||'';
     document.getElementById('morador').value = c.endereco||c.morador||'';
     document.getElementById('municipio').value = c.municipio||'CABINDA';
-    // Se o cliente já tinha plano, tenta selecionar esse plano
     if(c.plano){
       let idx = planos.findIndex(p=>(p.nome||'').toUpperCase()===(c.plano||'').toUpperCase());
       if(idx>=0){ document.getElementById('planoSelect').value = idx; escolherPlano(); }
@@ -203,17 +200,10 @@ async function salvarContrato(){
   if(!cliente || !valor || !planoNome){ msg.className='msg erro'; msg.innerText='⚠️ Escolhe o plano e preenche nome e valor!'; return; }
   try{
     let dados = {
-      cliente: cliente.toUpperCase(),
-      nome: cliente.toUpperCase(),
-      bi: bi,
-      telefone: telefone,
-      tel: telefone,
-      morador: morador,
-      endereco: morador,
-      municipio: document.getElementById('municipio').value,
-      data: data,
-      servico: document.getElementById('servico').value,
-      plano: planoNome,
+      cliente: cliente.toUpperCase(), nome: cliente.toUpperCase(), bi: bi,
+      telefone: telefone, tel: telefone, morador: morador, endereco: morador,
+      municipio: document.getElementById('municipio').value, data: data,
+      servico: document.getElementById('servico').value, plano: planoNome,
       valor: Number(valor),
       total: Number(document.getElementById('totalMbps').value||0),
       totalMbps: Number(document.getElementById('totalMbps').value||0),
@@ -224,8 +214,7 @@ async function salvarContrato(){
       servicoInstalacao: document.getElementById('servicoInstalacao').value,
       ficha: document.getElementById('ficha').value,
       estado: document.getElementById('estado').value,
-      obs: document.getElementById('obs').value,
-      criado: Date.now()
+      obs: document.getElementById('obs').value, criado: Date.now()
     };
     await db.collection('contratos').add(dados);
     msg.className='msg sucesso'; msg.innerText='✅ Contrato criado! A ir para Contratos...';
@@ -233,7 +222,6 @@ async function salvarContrato(){
     setTimeout(()=> window.location.href='contratos.html', 1200);
   }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro: '+e.message; }
 }
-// Se veio de Clientes -> FAZER CONTRATO, preenche o cliente
 let salvo = localStorage.getItem('afocing_cliente_contrato');
 if(salvo){
   try{
