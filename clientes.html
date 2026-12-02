@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFOCING - Clientes</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;height:100vh;position:sticky;top:0}
+.sidebar .logo{text-align:center;padding:0 15px 15px}
+.sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
+.sidebar .logo h2{font-size:18px;margin-top:5px}
+.sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
+.menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
+.menu a.ativo,.menu a:hover{background:#ff6d00}
+.main{flex:1;padding:18px;overflow-y:auto;height:100vh}
+.top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{color:#1a237e;font-size:19px}
+.top p{font-size:12px;color:#555}
+.card{background:white;border-radius:14px;padding:22px;margin-top:14px}
+.card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
+.btn-laranja{background:#ff6d00}
+.badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.cliente{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-remover{background:#dc2626;color:white;border:0;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}}
+</style>
+</head>
+<body>
+<script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
+
+<div class="sidebar">
+<div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
+<div class="menu">
+<a href="dashboard.html">📊 <span>Dashboard</span></a>
+<a href="clientes.html" class="ativo">👥 <span>Clientes</span></a>
+<a href="contratos.html">📄 <span>Contratos</span></a>
+<a href="planos.html">📦 <span>Planos</span></a>
+<a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
+<a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
+<a href="funcionarios.html">👤 <span>Funcionários</span></a>
+<a href="config.html">⚙️ <span>Configurações</span></a>
+<a href="#" onclick="sair()">🚪 <span>Sair</span></a>
+</div>
+</div>
+
+<div class="main">
+<div class="top"><div><h1>👥 Clientes - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
+
+<div class="card"><h3>Todos os Clientes <span id="total" style="font-size:12px;color:#ff6d00"></span></h3><div id="listaClientes"><p style="font-size:13px">A carregar...</p></div></div>
+<div class="card"><button class="btn btn-laranja" onclick="window.location.href='novo-cliente.html'">➕ NOVO CLIENTE</button></div>
+</div>
+
+<script>
+// ==== COLA AQUI O TEU SUPABASE - IGUAL AO DASHBOARD ====
+const SUPABASE_URL = "COLOCA_AQUI_O_TEU_URL";
+const SUPABASE_KEY = "COLOCA_AQUI_A_TUA_ANON_KEY";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// ======================================================
+
+let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
+document.getElementById('emailTop').innerText = email;
+function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
+
+async function carregar(){
+  let {data, error} = await supabaseClient.from('clientes').select('*').order('id',{ascending:false});
+  if(error){ document.getElementById('listaClientes').innerHTML = '<p style="font-size:13px;color:red">Erro: '+error.message+'</p>'; return; }
+  document.getElementById('total').innerText = '('+data.length+')';
+  if(!data.length){ document.getElementById('listaClientes').innerHTML = '<p style="font-size:13px">Nenhum cliente ainda. Clica em Novo Cliente.</p>'; return; }
+  document.getElementById('listaClientes').innerHTML = data.map(x=>'<div class="cliente"><span><b>'+x.nome+'</b><br><small>BI: '+(x.bi||'-')+' | Tel: '+(x.tel||'-')+' | Morador: '+(x.endereco||'-')+'</small></span><button class="btn-remover" onclick="remover('+x.id+')">❌ REMOVER</button></div>').join('');
+}
+
+async function remover(id){
+  if(!confirm('Remover este cliente?')) return;
+  await supabaseClient.from('clientes').delete().eq('id', id);
+  carregar();
+}
+carregar();
+</script>
+</body>
+</html>
