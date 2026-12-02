@@ -26,7 +26,8 @@ input,select,textarea{width:100%;padding:14px;margin:8px 0 14px 0;border:1.5px s
 label{font-size:12px;font-weight:700;color:#1a237e;display:block;margin-top:8px;letter-spacing:0.4px}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}
 .btn-laranja{background:#ff6d00}.btn-verde{background:#16a34a}
-.func,.contrato{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px}
+.func,.contrato{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-remover{background:#dc2626;color:white;border:0;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
 .secao{display:none}.secao.ativa{display:block}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -109,7 +110,7 @@ label{font-size:12px;font-weight:700;color:#1a237e;display:block;margin-top:8px;
 <div class="card" style="border:2px solid #ff6d00"><h3>Configurações</h3><p style="font-size:13px">Aqui geres o Administrador e os Funcionários.</p></div>
 <div class="card"><h3>1. Administrador - Trocar Email / Senha</h3><p style="font-size:13px">Email atual: <b id="emailAtual"></b></p><input id="novoEmailDono" type="email" placeholder="Novo email"><input id="novaSenhaDono" type="password" placeholder="Nova senha"><input id="confirmaSenhaDono" type="password" placeholder="Confirmar nova senha"><button class="btn btn-laranja" onclick="salvarTroca()">GUARDAR</button><p id="msgTroca" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div>
 <div class="card"><h3>2. Criar Funcionário</h3><input id="nomeFunc" placeholder="Nome"><input id="emailFunc" type="email" placeholder="Email"><input id="senhaFunc" type="password" placeholder="Senha"><select id="cargoFunc"><option>Funcionário</option><option>Admin</option></select><button class="btn btn-verde" onclick="criarFunc()">Criar Funcionário</button><p id="msgFunc" style="text-align:center;font-weight:700;font-size:13px;margin-top:8px"></p></div>
-<div class="card"><h3>Funcionários Cadastrados</h3><div id="listaFunc"></div></div>
+<div class="card"><h3>3. Funcionários Cadastrados - Remover acesso</h3><div id="listaFunc"></div></div>
 </div>
 </div>
 <script>
@@ -120,7 +121,8 @@ function mostrar(id,el){document.querySelectorAll('.secao').forEach(s=>s.classLi
 function salvarTroca(){let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();let s=document.getElementById('novaSenhaDono').value.trim();let c=document.getElementById('confirmaSenhaDono').value.trim();let m=document.getElementById('msgTroca');if(!e||!e.includes('@')){m.style.color='red';m.innerText='Email inválido';return;}if(s.length<4){m.style.color='red';m.innerText='Senha curta';return;}if(s!==c){m.style.color='red';m.innerText='Senhas diferentes';return;}localStorage.setItem('afocing_email_dono',e);localStorage.setItem('afocing_senha_dono',s);localStorage.setItem('afocing_user',e);m.style.color='green';m.innerText='Guardado!';document.getElementById('emailAtual').innerText=e;}
 function sair(){localStorage.removeItem('afocing_logado');window.location.href='login-admin.html';}
 function getFuncs(){try{return JSON.parse(localStorage.getItem('afocing_funcs')||'[]')}catch(e){return[]}}
-function mostrarFuncs(){let html='<div class="func"><span>Cosme Bento<br><small>dasilva12cabindes@gmail.com</small></span><span>Funcionário</span></div>';let f=getFuncs();html+=f.map(x=>'<div class="func"><span>'+x.nome+'<br><small>'+x.email+'</small></span><span>'+x.cargo+'</span></div>').join('');document.getElementById('listaFunc').innerHTML=html;document.getElementById('listaFunc2').innerHTML=html;}
+function removerFunc(i){if(!confirm('Tirar acesso deste funcionário? Ele já não vai conseguir entrar.'))return;let f=getFuncs();f.splice(i,1);localStorage.setItem('afocing_funcs',JSON.stringify(f));mostrarFuncs();}
+function mostrarFuncs(){let f=getFuncs();let html=f.length?f.map((x,i)=>'<div class="func"><span><b>'+x.nome+'</b><br><small>'+x.email+' - '+x.cargo+'</small></span><button class="btn-remover" onclick="removerFunc('+i+')">❌ REMOVER</button></div>').join(''):'<p style="font-size:13px">Nenhum funcionário criado. Cria em cima.</p>';document.getElementById('listaFunc').innerHTML=html;document.getElementById('listaFunc2').innerHTML=html;}
 function criarFunc(){let n=document.getElementById('nomeFunc').value.trim();let e=document.getElementById('emailFunc').value.trim();let s=document.getElementById('senhaFunc').value.trim();let c=document.getElementById('cargoFunc').value;let m=document.getElementById('msgFunc');if(!n||!e){m.style.color='red';m.innerText='Preenche nome e email';return;}let f=getFuncs();f.push({nome:n,email:e,senha:s,cargo:c});localStorage.setItem('afocing_funcs',JSON.stringify(f));m.style.color='green';m.innerText='Criado: '+n;mostrarFuncs();}
 function getContratos(){try{return JSON.parse(localStorage.getItem('afocing_contratos')||'[]')}catch(e){return[]}}
 function mostrarContratos(){let c=getContratos();let html=c.length?c.map(x=>'<div class="contrato"><b>Ficha '+x.ficha+' - '+x.cliente+'</b><br><small>BI: '+x.bi+' | Morador: '+x.morador+' | '+x.servico+' | '+x.valor+' Kz | '+x.estado+'</small></div>').join(''):'<p style="font-size:13px">Nenhum contrato ainda.</p>';document.getElementById('listaContratos').innerHTML=html;document.getElementById('listaContratosDash').innerHTML=html;document.getElementById('listaContratosCriar').innerHTML=html;}
