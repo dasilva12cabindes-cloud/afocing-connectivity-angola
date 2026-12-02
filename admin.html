@@ -33,7 +33,6 @@ th{background:#1a237e;color:white;padding:13px 12px;font-weight:700;font-size:12
 td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-align:middle}
 .badge{padding:6px 11px;border-radius:20px;font-size:11px;font-weight:700;display:inline-block}
 .pago{background:#dcfce7;color:#166534}.pendente{background:#ffedd5;color:#c2410c}.vencido{background:#fee2e2;color:#991b1b}
-/* NOVO: CORES DO CONTRATO */
 .badge-contrato{background:#dc2626!important;color:white!important;font-size:12px!important;padding:7px 14px!important;border:2px solid #991b1b}
 .badge-contratado{background:#ff6d00!important;color:white!important;font-size:12px!important;padding:7px 14px!important;border:2px solid #ea580c}
 .acoes{display:flex;gap:6px;flex-wrap:wrap}
@@ -100,13 +99,15 @@ td{padding:14px 12px;border-bottom:1px solid #f1f5f9;background:white;vertical-a
 </div>
 <div id="novo" class="hidden">
 <div class="box"><h3>➕ Cadastrar Cliente</h3>
+<p style="background:#fee2e2;border:2px solid #dc2626;border-radius:10px;padding:10px;font-size:13px;font-weight:700;color:#991b1b;text-align:center">⚠️ Novo cliente entra sempre como PENDENTE e 🔴 CONTRATO.<br>Só depois de fazeres a ficha é que podes marcar como PAGO.</p>
 <input id="nome" placeholder="👤 Nome completo do cliente">
 <input id="telefone" placeholder="📱 Telefone / WhatsApp">
 <input id="bi" placeholder="🪪 Nº de BI do cliente">
 <select id="planoSelect"></select>
 <label>📅 Data de Início</label><input id="dataInicio" type="date">
 <label>⏳ Prazo</label><select id="prazo"><option value="30">30 dias - Mensal</option><option value="90">90 dias - Trimestral</option><option value="180">180 dias - Semestral</option><option value="365">365 dias - Anual</option></select>
-<select id="status"><option value="Pago">✅ Pago</option><option value="Pendente">⏳ Pendente</option></select>
+<label>Status - Novo cliente fica sempre Pendente</label>
+<select id="status"><option value="Pendente">⏳ Pendente - Ainda não pagou / Sem contrato</option><option value="Pago">✅ Pago - Só se já tem contrato (o sistema vai verificar)</option></select>
 <button class="btn" onclick="addCliente()">💾 Guardar</button></div>
 </div>
 <div id="contrato" class="hidden">
@@ -218,17 +219,22 @@ function calcFim(i,p){let d=new Date(i);d.setDate(d.getDate()+Number(p));return 
 function diasRestantes(c){let fim=calcFim(c.inicio,c.prazo);let hoje=new Date();hoje.setHours(0,0,0,0);return Math.ceil((fim-hoje)/(1000*60*60*24))}
 function fmtData(d){return new Date(d).toLocaleDateString('pt-AO')}
 function save(){localStorage.setItem('afocing_clientes',JSON.stringify(clientes));localStorage.setItem('afocing_planos',JSON.stringify(planos));localStorage.setItem('afocing_funcs',JSON.stringify(funcs));localStorage.setItem('afocing_fichas',JSON.stringify(fichas));render();}
-// AQUI ESTÁ A MUDANÇA QUE PEDISTE - VERMELHO CONTRATO / LARANJA CONTRATADO
+function temContrato(c){return c.ficha && String(c.ficha).trim()!=='' && String(c.ficha)!=='—';}
 function linhaCliente(c,i){
   let dias=diasRestantes(c);
   let fim=calcFim(c.inicio,c.prazo);
   let cor=dias<0?'vencido':dias<=5?'pendente':'pago';
   let texto=dias<0?`⛔ VENCIDO há ${Math.abs(dias)} dias`:dias==0?'⚠️ VENCE HOJE':`⏳ Faltam ${dias} dias`;
-  let temFicha = c.ficha && String(c.ficha).trim()!=='' && String(c.ficha)!=='—';
-  let badgeContrato = temFicha
+  let badgeContrato = temContrato(c)
     ? `<span class="badge badge-contratado">🟠 CONTRATADO - Ficha Nº ${c.ficha}</span>`
     : `<span class="badge badge-contrato">🔴 CONTRATO</span>`;
-  return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small><br>${badgeContrato}</td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button><button class="btn-pago" onclick="mudarStatus(${i})">💰</button><button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;
+  let botaoPago = temContrato(c) ? `<button class="btn-pago" onclick="mudarStatus(${i})">💰</button>` : `<button style="background:#dc2626" onclick="bloquearPago(${i})">💰 ⛔</button>`;
+  return `<tr><td><b style="color:#1a237e">${c.nome}</b><br><small>${c.telefone} • ${c.plano} • ${fmt(c.preco)} ${c.bi? ' • BI: '+c.bi : ''}</small><br>${badgeContrato}</td><td><b>Início: ${fmtData(c.inicio)}</b><br><span style="color:#ff6d00;font-weight:700">Fim: ${fmtData(fim)}</span></td><td><span class="badge ${cor}">${texto}</span><br><span class="badge ${c.status=='Pago'?'pago':'pendente'}" style="margin-top:6px">${c.status}</span></td><td><div class="acoes"><button class="btn-renovar" onclick="renovar(${i})">🔄 Renovar</button><button class="btn-contrato" onclick="abrirContratoCliente(${i})">📄 Contrato</button>${botaoPago}<button class="btn-del" onclick="apagar(${i})">🗑️</button></div></td></tr>`;
+}
+function bloquearPago(i){
+  let c=clientes[i];
+  alert('⛔ NÃO PODES MARCAR PAGO!\n\nO cliente '+c.nome+' ainda NÃO tem contrato.\n\nComo é que ele vai pagar a internet se ainda não assinou a ficha?\n\nFaz primeiro o contrato dele.');
+  abrirContratoCliente(i);
 }
 function render(){
 let filtro=(document.getElementById('pesquisa').value||'').toLowerCase();
@@ -239,7 +245,8 @@ document.getElementById('listaDash').innerHTML=html;
 let vencer=clientes.filter(c=>diasRestantes(c)<=5);
 document.getElementById('listaVencer').innerHTML=vencer.length?'<table><tr><th>Cliente</th><th>Prazo</th><th>Estado</th><th>Ações</th></tr>'+vencer.map(c=>linhaCliente(c,clientes.indexOf(c))).join('')+'</table>':'<p style="color:#16a34a;font-weight:700">✅ Nenhum contrato a vencer.</p>';
 document.getElementById('totalVencer').innerText=vencer.length;
-document.getElementById('totalRecebido').innerText=fmt(clientes.filter(c=>c.status=='Pago').reduce((s,c)=>s+c.preco,0));
+// TOTAL RECEBIDO SÓ CONTA QUEM TEM CONTRATO + PAGO
+document.getElementById('totalRecebido').innerText=fmt(clientes.filter(c=>c.status=='Pago' && temContrato(c)).reduce((s,c)=>s+c.preco,0));
 document.getElementById('totalPendente').innerText=fmt(clientes.filter(c=>c.status=='Pendente').reduce((s,c)=>s+c.preco,0));
 document.getElementById('totalAtivos').innerText=clientes.filter(c=>diasRestantes(c)>=0).length;
 document.getElementById('planoSelect').innerHTML=planos.map(p=>`<option value="${p.nome}|${p.preco}">${p.nome} - ${fmt(p.preco)} - ${p.velocidade}</option>`).join('');
@@ -262,20 +269,31 @@ function apagarFicha(i){
   if(!confirm('Apagar a Ficha Nº '+x.numero+' de '+x.cliente+'? O Nº '+x.numero+' vai ficar LIVRE de novo.')) return;
   fichas.splice(i,1);
   let ci=clientes.findIndex(c=>String(c.ficha)===String(x.numero));
-  if(ci>=0) clientes[ci].ficha='';
+  if(ci>=0){ clientes[ci].ficha=''; clientes[ci].status='Pendente'; }
   save();
-  alert('✅ Ficha Nº '+x.numero+' apagada! Agora o Nº '+x.numero+' está disponível. O cliente volta a ficar 🔴 CONTRATO.');
+  alert('✅ Ficha Nº '+x.numero+' apagada! O cliente volta a ficar 🔴 CONTRATO e PENDENTE, porque sem contrato não pode estar PAGO.');
 }
-function addCliente(){let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let bi=document.getElementById('bi').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;if(!nome||!inicio) return alert('Preenche nome e data');clientes.push({nome,telefone,bi,plano,preco:Number(preco),status,inicio,prazo:Number(prazo),ficha:''});save();alert('✅ Cliente guardado como 🔴 CONTRATO! Agora faz o contrato dele para ficar 🟠 CONTRATADO.');}
-function renovar(i){clientes[i].inicio=new Date().toISOString().slice(0,10);clientes[i].status='Pago';save();alert('✅ Contrato renovado!');}
-function mudarStatus(i){clientes[i].status=clientes[i].status=='Pago'?'Pendente':'Pago';save();}
+function addCliente(){
+  let nome=document.getElementById('nome').value;let telefone=document.getElementById('telefone').value;let bi=document.getElementById('bi').value;let [plano,preco]=document.getElementById('planoSelect').value.split('|');let inicio=document.getElementById('dataInicio').value;let prazo=document.getElementById('prazo').value;let status=document.getElementById('status').value;
+  if(!nome||!inicio) return alert('Preenche nome e data');
+  if(status==='Pago'){ alert('⛔ Não podes guardar já como PAGO!\n\nEste cliente ainda não tem contrato.\n\nVou guardar como PENDENTE. Depois de fazeres a ficha, marcas como PAGO.'); status='Pendente'; }
+  clientes.push({nome,telefone,bi,plano,preco:Number(preco),status,inicio,prazo:Number(prazo),ficha:''});save();alert('✅ Cliente guardado como 🔴 CONTRATO e ⏳ PENDENTE! Agora faz o contrato dele para depois marcar PAGO.');
+}
+function renovar(i){
+  if(!temContrato(clientes[i])) return bloquearPago(i);
+  clientes[i].inicio=new Date().toISOString().slice(0,10);clientes[i].status='Pago';save();alert('✅ Contrato renovado!');
+}
+function mudarStatus(i){
+  if(clientes[i].status==='Pendente' && !temContrato(clientes[i])) return bloquearPago(i);
+  clientes[i].status=clientes[i].status=='Pago'?'Pendente':'Pago';save();
+}
 function apagar(i){
   let c=clientes[i];
   if(!confirm('Apagar cliente '+c.nome+'? Se ele tem Ficha Nº '+c.ficha+', esse número vai ficar LIVRE.')) return;
   if(c.ficha){ let fi=fichas.findIndex(f=>String(f.numero)===String(c.ficha)); if(fi>=0) fichas.splice(fi,1); }
   clientes.splice(i,1);save();
 }
-function guardarPlanos(){planos=planos.map((p,i)=>({nome:document.getElementById('p-nome-'+i).value,preco:Number(document.getElementById('p-preco-'+i).value),velocidade:document.getElementById('p-vel-'+i).value,desc:document.getElementById('p-desc-'+i).value}));save();alert('✅ Planos atualizados! A lista de planos na ficha também atualizou.');}
+function guardarPlanos(){planos=planos.map((p,i)=>({nome:document.getElementById('p-nome-'+i).value,preco:Number(document.getElementById('p-preco-'+i).value),velocidade:document.getElementById('p-vel-'+i).value,desc:document.getElementById('p-desc-'+i).value}));save();alert('✅ Planos atualizados!');}
 function trocarSenhaDono(){let n=document.getElementById('novaSenhaDono').value;if(!n) return alert('Escreve a nova senha');localStorage.setItem('afocing_senha_dono',n);alert('✅ Senha do dono trocada!');}
 function criarFuncionario(){let email=document.getElementById('emailFunc').value;let nome=document.getElementById('nomeFunc').value;let cargo=document.getElementById('cargoFunc').value;if(!email||!nome) return alert('Preenche email e nome');let senha='afocing'+Math.floor(1000+Math.random()*9000);funcs.push({nome,email,cargo,senha});save();document.getElementById('senhaGerada').innerHTML=`✅ Criado!<br>Email: ${email}<br>Senha: ${senha}`;}
 function delFunc(i){if(confirm('Apagar funcionário?')){funcs.splice(i,1);save();}}
@@ -308,11 +326,12 @@ function gerarFicha(){
   document.getElementById('p-ass').innerText = document.getElementById('c-assinatura').value || cliente;
   let idx = fichas.findIndex(f=>String(f.numero)===String(numero));
   let dados={numero:numero, cliente:cliente, morada:morada, bi:bi, plano:planoCompleto, data:dataTxt, valor:document.getElementById('c-mensal').value, instalacao:document.getElementById('c-instalacao').value, servico:document.getElementById('c-servico').value, situacao:document.getElementById('c-situacao').value};
-  if(idx>=0){ fichas[idx]=dados; alert('✅ Ficha Nº '+numero+' atualizada para '+cliente+' - Plano '+planoCompleto); }
-  else { fichas.push(dados); alert('✅ Ficha Nº '+numero+' guardada para '+cliente+' - Plano '+planoCompleto); }
+  if(idx>=0){ fichas[idx]=dados; }
+  else { fichas.push(dados); }
   let ci=clientes.findIndex(c=>c.nome.toLowerCase()===cliente.toLowerCase());
   if(ci>=0){ clientes[ci].ficha=numero; clientes[ci].plano=planoNome; clientes[ci].preco=Number(planoPreco); }
   save();
+  alert('✅ Ficha Nº '+numero+' feita para '+cliente+'!\n\nAgora ele está 🟠 CONTRATADO.\nAgora sim podes marcar como PAGO quando ele pagar.');
   document.getElementById('printArea').scrollIntoView({behavior:'smooth'});
 }
 function reabrirFicha(i){
