@@ -7,32 +7,46 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
-body{background:#eef2ff;padding:15px}
-.top{background:#1a237e;color:white;padding:18px;border-radius:15px;text-align:center}
-.top h1{font-size:22px}
-.top p{font-size:13px;opacity:.9}
-.card{background:white;border-radius:15px;padding:16px;margin-top:12px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-.card h2{color:#1a237e;font-size:17px;margin-bottom:8px}
-.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;margin-top:8px;cursor:pointer}
+body{background:#1a237e;min-height:100vh;padding:15px;position:relative}
+body::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:#ff6d00;clip-path:polygon(0 0,0 30%,40% 0);z-index:0}
+.wrap{max-width:520px;margin:0 auto;position:relative;z-index:2}
+.top{background:white;border-radius:22px;padding:20px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.3);margin-top:10px}
+.top h1{color:#1a237e;font-size:22px;font-weight:800}
+.top p{color:#ff6d00;font-weight:700;font-size:13px;margin-top:5px}
+.card{background:white;border-radius:18px;padding:18px;margin-top:14px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.card h2{color:#1a237e;font-size:16px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:#eef2ff;border-radius:12px;padding:14px;text-align:center}
+.mini b{font-size:20px;color:#1a237e;display:block}
+.mini span{font-size:12px;font-weight:700;color:#555}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:14px;border-radius:12px;font-weight:800;font-size:14px;margin-top:9px;cursor:pointer}
 .btn-laranja{background:#ff6d00}
 .btn-cinza{background:#6b7280}
+.btn-verde{background:#16a34a}
 input{width:100%;padding:12px;margin:6px 0;border:1.5px solid #e2e8f0;border-radius:10px;text-align:center;font-weight:600}
+.footer{color:white;text-align:center;font-size:11px;margin-top:14px;font-weight:600}
 </style>
 </head>
 <body>
-<script>
-// Se não estiver logado, volta para o login
-if(localStorage.getItem('afocing_logado')!=='sim'){ window.location.href='login-admin.html'; }
-</script>
-
+<script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
+<div class="wrap">
 <div class="top">
-<h1>📊 Painel do Dono 👑</h1>
-<p>Logado como: <span id="emailLogado"></span></p>
+<h1>👑 Painel do Dono</h1>
+<p>AFOCING CONNECTIVITY ANGOLA</p>
+<p style="color:#333">Logado: <span id="emailLogado"></span></p>
 </div>
 
 <div class="card">
-<h2>⚙️ Troca de acesso - OPCIONAL</h2>
-<p style="font-size:13px">Só clica aqui se QUISERES trocar. Se não quiseres, ignora.</p>
+<h2>📊 Resumo Rápido</h2>
+<div class="grid">
+<div class="mini"><b>✅</b><span>Site Online</span></div>
+<div class="mini"><b>👑</b><span>Modo Dono</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>⚙️ Acesso do Dono - OPCIONAL</h2>
+<p style="font-size:13px">Não precisas trocar. Só se quiseres.</p>
 <button class="btn btn-laranja" onclick="document.getElementById('caixaTroca').style.display=document.getElementById('caixaTroca').style.display==='none'?'block':'none'">⚙️ TROCAR EMAIL / SENHA (SÓ SE QUISERES)</button>
 <div id="caixaTroca" style="display:none;margin-top:10px">
 <input id="novoEmailDono" type="email" placeholder="Novo email do dono">
@@ -44,32 +58,28 @@ if(localStorage.getItem('afocing_logado')!=='sim'){ window.location.href='login-
 </div>
 
 <div class="card">
-<h2>📦 Gestão AFOCING</h2>
-<p style="font-size:14px">Aqui fica o teu painel normal.</p>
+<h2>📦 Gestão</h2>
 <button class="btn" onclick="window.location.href='index.html'">🏠 VER SITE PRINCIPAL</button>
-<button class="btn" onclick="window.location.href='funcionarios.html'">👥 VER FUNCIONÁRIOS</button>
-<button class="btn" onclick="window.location.href='index.html'">📦 VER PRODUTOS</button>
+<button class="btn btn-verde" onclick="window.location.href='funcionarios.html'">👥 FUNCIONÁRIOS</button>
+<button class="btn btn-laranja" onclick="window.location.href='index.html'">📦 PRODUTOS / LOJA</button>
+<button class="btn btn-cinza" onclick="sair()">🚪 SAIR DO PAINEL</button>
 </div>
-
-<div class="card">
-<h2>🚪 Sair</h2>
-<button class="btn btn-cinza" onclick="sair()">Sair do Painel</button>
+<p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos reservados</p>
 </div>
-
 <script>
-document.getElementById('emailLogado').innerText = localStorage.getItem('afocing_user') || localStorage.getItem('afocing_email_dono') || 'silvabento145@gmail.com';
+document.getElementById('emailLogado').innerText=localStorage.getItem('afocing_user')||'silvabento145@gmail.com';
 function salvarTroca(){
-  let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();
-  let s=document.getElementById('novaSenhaDono').value.trim();
-  let c=document.getElementById('confirmaSenhaDono').value.trim();
-  let m=document.getElementById('msgTroca');
-  if(!e||!e.includes('@')){m.style.color='red';m.innerText='❌ Email inválido';return;}
-  if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta';return;}
-  if(s!==c){m.style.color='red';m.innerText='❌ Senhas diferentes';return;}
-  localStorage.setItem('afocing_email_dono',e);
-  localStorage.setItem('afocing_senha_dono',s);
-  localStorage.setItem('afocing_user',e);
-  m.style.color='green';m.innerText='✅ Guardado! Próximo login: '+e;
+let e=document.getElementById('novoEmailDono').value.trim().toLowerCase();
+let s=document.getElementById('novaSenhaDono').value.trim();
+let c=document.getElementById('confirmaSenhaDono').value.trim();
+let m=document.getElementById('msgTroca');
+if(!e||!e.includes('@')){m.style.color='red';m.innerText='❌ Email inválido';return;}
+if(s.length<4){m.style.color='red';m.innerText='❌ Senha curta';return;}
+if(s!==c){m.style.color='red';m.innerText='❌ Senhas diferentes';return;}
+localStorage.setItem('afocing_email_dono',e);
+localStorage.setItem('afocing_senha_dono',s);
+localStorage.setItem('afocing_user',e);
+m.style.color='green';m.innerText='✅ Guardado! Próximo login: '+e;
 }
 function sair(){localStorage.removeItem('afocing_logado');window.location.href='login-admin.html';}
 </script>
