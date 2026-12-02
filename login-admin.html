@@ -21,45 +21,69 @@ input:focus{outline:none;border-color:#1a237e;background:white}
 .senha-box input{padding-right:45px}
 .olho{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:18px}
 .btn{width:100%;background:#1a237e;color:white;border:0;padding:14px;border-radius:10px;cursor:pointer;font-weight:800;font-size:16px;margin-top:10px}
-.btn-cinza{width:100%;background:#6b7280;color:white;border:0;padding:13px;border-radius:10px;cursor:pointer;font-weight:800;font-size:15px;margin-top:12px}
+.btn-laranja{width:100%;background:#ff6d00;color:white;border:0;padding:13px;border-radius:10px;cursor:pointer;font-weight:800;font-size:15px;margin-top:10px}
+.btn-cinza{width:100%;background:#6b7280;color:white;border:0;padding:13px;border-radius:10px;cursor:pointer;font-weight:800;font-size:15px;margin-top:10px}
 .erro{color:#dc2626;font-weight:700;font-size:13px;margin-top:10px;display:none}
+.ok{color:#16a34a;font-weight:700;font-size:13px;margin-top:10px;display:none}
 .footer{color:white;font-size:11px;font-weight:600;text-align:center;margin-top:16px;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .hidden{display:none}
+.titulo-troca{color:#1a237e;font-weight:800;font-size:16px;margin:10px 0 5px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="card">
 <img src="logo-afoncing.png" class="logo">
+
 <div id="telaLogin">
 <h1>👑 Bem-vindo<br>Dono / Admin</h1>
 <p class="sub">Login AFOCING - ADMIN</p>
 <input id="email" type="email" placeholder="Email do dono" value="Silvabento145@gmail.com">
 <div class="senha-box">
 <input id="senha" type="password" placeholder="Senha do dono">
-<button class="olho" onclick="verSenha()" type="button">👁️</button>
+<button class="olho" onclick="verSenha('senha')" type="button">👁️</button>
 </div>
 <button class="btn" onclick="entrar()">ENTRAR COMO ADMIN →</button>
 <p class="erro" id="erro">❌ Email ou senha de dono errada!</p>
 </div>
+
 <div id="telaLogado" class="hidden">
 <h1>Bem-vindo Dono 👑</h1>
 <p class="sub">Logado como: <span id="mostraEmail"></span></p>
 <button class="btn" onclick="irPainel()">📊 IR PARA O PAINEL ADMIN →</button>
+<button class="btn-laranja" onclick="mostrarTroca()">⚙️ ALTERAR EMAIL / SENHA</button>
 <button class="btn-cinza" onclick="sair()">Sair</button>
+
+<div id="trocaBox" class="hidden">
+<p class="titulo-troca">Alterar acesso do dono</p>
+<input id="novoEmail" type="email" placeholder="Novo email do dono">
+<div class="senha-box">
+<input id="novaSenha" type="password" placeholder="Nova senha do dono">
+<button class="olho" onclick="verSenha('novaSenha')" type="button">👁️</button>
 </div>
+<input id="confirmaSenha" type="password" placeholder="Confirmar nova senha">
+<button class="btn-laranja" onclick="salvarTroca()">💾 GUARDAR NOVA SENHA / EMAIL</button>
+<p class="erro" id="erroTroca"></p>
+<p class="ok" id="okTroca">✅ Guardado! Usa o novo email / senha no próximo login.</p>
+</div>
+</div>
+
 </div>
 <p class="footer">© 2024 AFOCING CONNECTIVITY ANGOLA • Todos os direitos<br>reservados</p>
 </div>
 <script>
-function verSenha(){let c=document.getElementById('senha');c.type=c.type==='password'?'text':'password';}
+function getEmailDono(){ return localStorage.getItem('afocing_email_dono') || 'silvabento145@gmail.com'; }
+function getSenhaDono(){ return localStorage.getItem('afocing_senha_dono') || 'afocing2026'; }
+function verSenha(id){let c=document.getElementById(id);c.type=c.type==='password'?'text':'password';}
 function entrar(){
   let email=document.getElementById('email').value.trim().toLowerCase();
   let senha=document.getElementById('senha').value.trim();
-  let senhaDonoSalva=localStorage.getItem('afocing_senha_dono');
-  let isDonoEmail=(email==='silvabento145@gmail.com'||email==='admin@afocing.ao');
-  let isDonoSenha=(senha==='afocing2026'||senha==='admin123'||(senhaDonoSalva&&senha===senhaDonoSalva));
-  if(isDonoEmail&&isDonoSenha){
+  let emailCerto=getEmailDono().toLowerCase();
+  let senhaCerta=getSenhaDono();
+  // Aceita também o original como backup
+  let isDonoEmail=(email===emailCerto || email==='silvabento145@gmail.com' || email==='admin@afocing.ao');
+  let isDonoSenha=(senha===senhaCerta || senha==='afocing2026' || senha==='admin123');
+  if(isDonoEmail && isDonoSenha){
     localStorage.setItem('afocing_logado','sim');
     localStorage.setItem('afocing_user',email);
     localStorage.setItem('afocing_tipo','dono');
@@ -67,13 +91,40 @@ function entrar(){
     document.getElementById('mostraEmail').innerText=email;
     document.getElementById('telaLogin').classList.add('hidden');
     document.getElementById('telaLogado').classList.remove('hidden');
+    document.getElementById('erro').style.display='none';
   }else{
     document.getElementById('erro').style.display='block';
   }
 }
+function mostrarTroca(){
+  let t=document.getElementById('trocaBox');
+  t.classList.toggle('hidden');
+  document.getElementById('novoEmail').value=getEmailDono();
+}
+function salvarTroca(){
+  let novoEmail=document.getElementById('novoEmail').value.trim().toLowerCase();
+  let novaSenha=document.getElementById('novaSenha').value.trim();
+  let confirma=document.getElementById('confirmaSenha').value.trim();
+  let erro=document.getElementById('erroTroca');
+  let ok=document.getElementById('okTroca');
+  erro.style.display='none'; ok.style.display='none';
+  if(!novoEmail || !novoEmail.includes('@')){ erro.innerText='❌ Escreve um email válido!'; erro.style.display='block'; return; }
+  if(novaSenha.length < 4){ erro.innerText='❌ A senha tem de ter no mínimo 4 caracteres!'; erro.style.display='block'; return; }
+  if(novaSenha !== confirma){ erro.innerText='❌ As senhas não são iguais!'; erro.style.display='block'; return; }
+  localStorage.setItem('afocing_email_dono', novoEmail);
+  localStorage.setItem('afocing_senha_dono', novaSenha);
+  // Atualiza o campo de login para a próxima vez
+  document.getElementById('email').value=novoEmail;
+  document.getElementById('mostraEmail').innerText=novoEmail;
+  ok.style.display='block';
+  document.getElementById('novaSenha').value='';
+  document.getElementById('confirmaSenha').value='';
+}
 function irPainel(){window.location.href='admin.html';}
-function sair(){localStorage.removeItem('afocing_logado');localStorage.removeItem('afocing_tipo');document.getElementById('telaLogado').classList.add('hidden');document.getElementById('telaLogin').classList.remove('hidden');}
+function sair(){localStorage.removeItem('afocing_logado');localStorage.removeItem('afocing_tipo');document.getElementById('telaLogado').classList.add('hidden');document.getElementById('telaLogin').classList.remove('hidden');document.getElementById('trocaBox').classList.add('hidden');}
 document.getElementById('senha').addEventListener('keypress',e=>{if(e.key==='Enter')entrar();});
+// Preenche com o email guardado
+document.getElementById('email').value=getEmailDono();
 </script>
 </body>
 </html>
