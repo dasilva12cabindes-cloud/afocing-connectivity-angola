@@ -7,34 +7,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
-body{
-  min-height:100vh;
-  display:flex;align-items:center;justify-content:center;
-  padding:16px;position:relative;overflow:hidden;
-  /* FUNDO IGUAL AO DA FOTO */
-  background: linear-gradient(135deg, #1e1bb8 0%, #2a1a9e 30%, #120b5e 55%, #1a1ab8 100%);
-}
-body::before{
-  content:"";position:absolute;top:0;left:0;width:100%;height:100%;
-  /* Vermelho em cima à esquerda */
-  background: linear-gradient(115deg, #ff2d00 0%, #ff2d00 18%, transparent 18.5%);
-  z-index:0;
-}
-body::after{
-  content:"";position:absolute;bottom:0;right:0;width:100%;height:100%;
-  /* Branco em baixo à direita */
-  background: linear-gradient(115deg, transparent 78%, #dcd6ff 78.5%, #e8e6ff 100%);
-  z-index:0;
-}
-/* Sombra escura no meio igual à foto */
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden;background: linear-gradient(135deg, #1e1bb8 0%, #2a1a9e 30%, #120b5e 55%, #1a1ab8 100%);}
+body::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background: linear-gradient(115deg, #ff2d00 0%, #ff2d00 18%, transparent 18.5%);z-index:0;}
+body::after{content:"";position:absolute;bottom:0;right:0;width:100%;height:100%;background: linear-gradient(115deg, transparent 78%, #dcd6ff 78.5%, #e8e6ff 100%);z-index:0;}
 .sombra{position:absolute;top:0;left:0;width:100%;height:100%;background: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0.45) 0%, transparent 60%);z-index:0;pointer-events:none}
-
-.box{
-  position:relative;z-index:2;
-  background:white;width:100%;max-width:360px;border-radius:14px;
-  padding:26px 22px;text-align:center;
-  box-shadow:0 20px 50px rgba(0,0,0,0.4);
-}
+.box{position:relative;z-index:2;background:white;width:100%;max-width:360px;border-radius:14px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.4);}
 .box img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
 .box h1{color:#1a237e;font-size:20px;margin-top:6px;line-height:1.1}
 .box h1 span{font-size:14px}
@@ -50,8 +27,6 @@ input:focus{border-color:#1a237e}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
 .msg.sucesso{background:#dcfce7;color:#166534;display:block}
 .rodape{font-size:8px;color:#888;margin-top:12px}
-
-/* Depois de entrar - igual ao vídeo */
 .painel-pos{display:none;text-align:center}
 .painel-pos .btn{margin-top:10px}
 .btn-laranja{background:#ff6d00}
@@ -60,101 +35,63 @@ input:focus{border-color:#1a237e}
 </head>
 <body>
 <div class="sombra"></div>
-
-<!-- LOGIN -->
 <div class="box" id="boxLogin">
 <img src="logo-afoncing.png">
 <h1>👑 Bem-vindo<br>Dono / Admin</h1>
 <p class="sub">Login AFOCING - ADMIN</p>
-
-<label>silvabento145@gmail.com</label>
+<label>Email do dono</label>
 <input id="email" type="email" value="silvabento145@gmail.com">
-
 <label>Senha do dono</label>
 <div class="senha-wrap">
 <input id="senha" type="password" placeholder="Senha do dono" onkeydown="if(event.key==='Enter') entrar()">
 <span onclick="verSenha()">👁️</span>
 </div>
-
 <div id="msg" class="msg"></div>
 <button class="btn" onclick="entrar()">ENTRAR COMO ADMIN →</button>
 <p class="rodape">© 2026 AFOCING CONNECTIVITY ANGOLA - Todos os direitos reservados</p>
 </div>
-
-<!-- DEPOIS DE ENTRAR -->
 <div class="box painel-pos" id="boxPos">
 <img src="logo-afoncing.png">
 <h1>👑 Bem-vindo Dono</h1>
 <p class="sub" id="emailLogado">Logado como: silvabento145@gmail.com</p>
 <button class="btn" onclick="window.location.href='dashboard.html'">⬛ IR PARA O PAINEL ADMIN →</button>
-<button class="btn btn-laranja" onclick="mostrarTroca()">🔄 ALTERAR EMAIL / SENHA</button>
 <button class="btn btn-cinza" onclick="sair()">Sair</button>
-
-<div id="troca" style="display:none;text-align:left;margin-top:14px">
-<label>Alterar acesso do dono</label>
-<input id="novoEmail" placeholder="silvabento145@gmail.com">
-<input id="novaSenha" type="password" placeholder="Nova senha do dono" style="margin-top:8px">
-<input id="confSenha" type="password" placeholder="Confirmar nova senha" style="margin-top:8px">
-<button class="btn btn-laranja" onclick="guardarNovo()">💾 GUARDAR NOVA SENHA / EMAIL</button>
-</div>
 <p class="rodape">© 2026 AFOCING CONNECTIVITY ANGOLA - Todos os direitos reservados</p>
 </div>
-
 <script>
-let emailGuardado = localStorage.getItem('afocing_email') || 'silvabento145@gmail.com';
-let senhaGuardada = localStorage.getItem('afocing_senha') || '1234';
-document.getElementById('email').value = emailGuardado;
-
+const PROXY = 'https://afocing-proxy.vercel.app';
+const KEY = 'sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-';
 function verSenha(){
   let s = document.getElementById('senha');
   s.type = s.type === 'password' ? 'text' : 'password';
 }
-
-function entrar(){
+async function entrar(){
   let email = document.getElementById('email').value.trim();
   let senha = document.getElementById('senha').value.trim();
   let msg = document.getElementById('msg');
   if(!email || !senha){ msg.className='msg erro'; msg.innerText='⚠️ Preenche email e senha!'; return; }
-  if(email === emailGuardado && senha === senhaGuardada){
+  msg.className='msg sucesso'; msg.innerText='⏳ A entrar...';
+  try{
+    let r = await fetch(PROXY + '/auth/v1/token?grant_type=password', {
+      method:'POST',
+      headers:{ 'apikey': KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' },
+      body: JSON.stringify({ email: email, password: senha })
+    });
+    let d = await r.json();
+    if(!r.ok){ msg.className='msg erro'; msg.innerText='❌ '+(d.msg || d.error_description || 'Email ou senha errados!'); return; }
     localStorage.setItem('afocing_logado','sim');
     localStorage.setItem('afocing_user',email);
+    localStorage.setItem('afocing_token', d.access_token);
     document.getElementById('boxLogin').style.display='none';
     document.getElementById('boxPos').style.display='block';
     document.getElementById('emailLogado').innerText = 'Logado como: '+email;
-  } else {
-    msg.className='msg erro'; msg.innerText='❌ Email ou senha errados!';
-  }
+  }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro de ligação. Tenta de novo.'; }
 }
-
-function mostrarTroca(){
-  let t = document.getElementById('troca');
-  t.style.display = t.style.display === 'none' ? 'block' : 'none';
-  document.getElementById('novoEmail').value = emailGuardado;
-}
-
-function guardarNovo(){
-  let ne = document.getElementById('novoEmail').value.trim();
-  let ns = document.getElementById('novaSenha').value.trim();
-  let cs = document.getElementById('confSenha').value.trim();
-  if(!ne || !ns){ alert('Preenche email e nova senha!'); return; }
-  if(ns !== cs){ alert('As senhas não são iguais!'); return; }
-  localStorage.setItem('afocing_email', ne);
-  localStorage.setItem('afocing_senha', ns);
-  emailGuardado = ne; senhaGuardada = ns;
-  alert('✅ Guardado! Novo email: '+ne);
-  document.getElementById('troca').style.display='none';
-}
-
-function sair(){
-  localStorage.removeItem('afocing_logado');
-  location.reload();
-}
-
-// Se já estava logado, mostra logo o painel pós-login
+function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); location.reload(); }
 if(localStorage.getItem('afocing_logado')==='sim'){
   document.getElementById('boxLogin').style.display='none';
   document.getElementById('boxPos').style.display='block';
-  document.getElementById('emailLogado').innerText = 'Logado como: '+emailGuardado;
+  document.getElementById('emailLogado').innerText = 'Logado como: '+(localStorage.getItem('afocing_user')||'');
 }
 </script>
 </body>
