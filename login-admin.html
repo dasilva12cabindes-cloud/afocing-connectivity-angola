@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AFOCING - Login Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
 body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;overflow:hidden;background: linear-gradient(135deg, #1e1bb8 0%, #2a1a9e 30%, #120b5e 55%, #1a1ab8 100%);}
@@ -54,13 +57,25 @@ input:focus{border-color:#1a237e}
 <img src="logo-afoncing.png">
 <h1>👑 Bem-vindo Dono</h1>
 <p class="sub" id="emailLogado">Logado como: silvabento145@gmail.com</p>
-<button class="btn" onclick="window.location.href='admin.html'">⬛ IR PARA O PAINEL ADMIN →</button>
+<button class="btn" onclick="window.location.href='dashboard.html'">⬛ IR PARA O PAINEL ADMIN →</button>
 <button class="btn btn-cinza" onclick="sair()">Sair</button>
 <p class="rodape">© 2026 AFOCING CONNECTIVITY ANGOLA - Todos os direitos reservados</p>
 </div>
 <script>
-const PROXY = 'https://afocing-proxy.vercel.app/api';
-const KEY = 'sb_publishable_No-xPi-EnlOFHXvtNZxvXg_JOiTgn0-';
+// ==== FIREBASE AFOCING2 ====
+const firebaseConfig = {
+  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
+  authDomain: "afocing2.firebaseapp.com",
+  projectId: "afocing2",
+  storageBucket: "afocing2.firebasestorage.app",
+  messagingSenderId: "264229206415",
+  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
+  measurementId: "G-4S8V176MJ1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+// ======================================================
 function verSenha(){
   let s = document.getElementById('senha');
   s.type = s.type === 'password' ? 'text' : 'password';
@@ -72,22 +87,28 @@ async function entrar(){
   if(!email || !senha){ msg.className='msg erro'; msg.innerText='⚠️ Preenche email e senha!'; return; }
   msg.className='msg sucesso'; msg.innerText='⏳ A entrar...';
   try{
-    let r = await fetch(PROXY + '/auth/v1/token?grant_type=password', {
-      method:'POST',
-      headers:{ 'apikey': KEY, 'Authorization':'Bearer '+KEY, 'Content-Type':'application/json' },
-      body: JSON.stringify({ email: email, password: senha })
-    });
-    let d = await r.json();
-    if(!r.ok){ msg.className='msg erro'; msg.innerText='❌ '+(d.msg || d.error_description || 'Email ou senha errados!'); return; }
+    let cred = await auth.signInWithEmailAndPassword(email, senha);
     localStorage.setItem('afocing_logado','sim');
     localStorage.setItem('afocing_user',email);
-    localStorage.setItem('afocing_token', d.access_token);
+    localStorage.setItem('afocing_token', await cred.user.getIdToken());
     document.getElementById('boxLogin').style.display='none';
     document.getElementById('boxPos').style.display='block';
     document.getElementById('emailLogado').innerText = 'Logado como: '+email;
-  }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro de ligação. Tenta de novo.'; }
+    setTimeout(()=>{ window.location.href='dashboard.html'; }, 800);
+  }catch(e){
+    let texto = 'Email ou senha errados!';
+    if(e.code==='auth/user-not-found' || e.code==='auth/wrong-password' || e.code==='auth/invalid-credential') texto = 'Email ou senha errados! Verifica e tenta de novo.';
+    if(e.code==='auth/too-many-requests') texto = 'Muitas tentativas. Espera um pouco e tenta de novo.';
+    msg.className='msg erro'; msg.innerText='❌ '+texto;
+  }
 }
-function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); location.reload(); }
+async function sair(){
+  try{ await auth.signOut(); }catch(e){}
+  localStorage.removeItem('afocing_logado');
+  localStorage.removeItem('afocing_token');
+  localStorage.removeItem('afocing_user');
+  location.reload();
+}
 if(localStorage.getItem('afocing_logado')==='sim'){
   document.getElementById('boxLogin').style.display='none';
   document.getElementById('boxPos').style.display='block';
