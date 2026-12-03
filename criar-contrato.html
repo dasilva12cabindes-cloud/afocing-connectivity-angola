@@ -27,6 +27,7 @@ body{background:#eef2ff;display:flex;min-height:100vh}
 label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:12px;margin-bottom:4px}
 input,select,textarea{width:100%;padding:12px;border:none;outline:none;border-radius:10px;font-size:14px;background:#f1f5f9}
 input:focus,select:focus,textarea:focus{background:#eef2ff;box-shadow:0 0 0 2px #1a237e}
+input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btn{width:100%;background:#1a237e;color:white;border:none;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:14px}
 .btn-laranja{background:#ff6d00}
@@ -82,7 +83,7 @@ input:focus,select:focus,textarea:focus{background:#eef2ff;box-shadow:0 0 0 2px 
 <div class="ficha-top">
 <div><label>📄 Ficha Nº *</label><input id="ficha" type="number" placeholder="Ex: 1"></div>
 <div><label>📅 Data do Contrato *</label><input id="data" type="date"></div>
-<div><label>📅 Vencimento</label><input id="vencimento" type="date"></div>
+<div><label>📅 Vencimento <span style="font-weight:400;font-size:11px">(automático)</span></label><input id="vencimento" type="date" readonly></div>
 </div>
 
 <h3>Dados do Cliente</h3>
@@ -143,13 +144,29 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 document.getElementById('emailTop').innerText = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('data').value = new Date().toISOString().split('T')[0];
-function atualizarVencimento(){ let d=document.getElementById('data').value; if(!d) return; let v=new Date(d+'T12:00:00'); v.setDate(v.getDate()+30); document.getElementById('vencimento').value=v.toISOString().split('T')[0]; }
-document.getElementById('data').addEventListener('change',atualizarVencimento); atualizarVencimento();
+// ===== VENCIMENTO AUTOMÁTICO = MESMO DIA DO MÊS SEGUINTE =====
+function atualizarVencimento(){
+  let d = document.getElementById('data').value;
+  if(!d) { document.getElementById('vencimento').value=''; return; }
+  let partes = d.split('-');
+  let ano = Number(partes[0]), mes = Number(partes[1]), dia = Number(partes[2]);
+  // Mês seguinte
+  let novoMes = mes + 1, novoAno = ano;
+  if(novoMes > 12){ novoMes = 1; novoAno++; }
+  // Quantos dias tem o mês seguinte? (ex: Fev tem 28/29, Abr tem 30)
+  let ultimoDiaMesSeguinte = new Date(novoAno, novoMes, 0).getDate();
+  // Se o dia não existe no mês seguinte (ex: 31 -> Fev), usa o último dia
+  let diaVenc = Math.min(dia, ultimoDiaMesSeguinte);
+  let venc = new Date(novoAno, novoMes - 1, diaVenc);
+  document.getElementById('vencimento').value = venc.toISOString().split('T')[0];
+}
+document.getElementById('data').addEventListener('change', atualizarVencimento);
+document.getElementById('data').addEventListener('input', atualizarVencimento);
+atualizarVencimento();
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
 let planos=[]; let clientes=[];
 function fmt(n){ return Number(n||0).toLocaleString('pt-AO'); }
 function fmtData(d){ if(!d) return ''; return new Date(d+'T12:00:00').toLocaleDateString('pt-PT'); }
-// TOTAL = DOWNLOAD + UPLOAD, mas deixa escrever à mão
 document.getElementById('download').addEventListener('input', somarMbps);
 document.getElementById('upload').addEventListener('input', somarMbps);
 function somarMbps(){
