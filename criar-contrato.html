@@ -100,7 +100,7 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <div class="secao">
 <h3>📦 Plano</h3>
 <div class="duas">
-<div><label>Escolher Plano Disponível *</label><select id="planoSelect" onchange="escolherPlano()"><option value="">-- Escolhe o plano --</option></select><div class="info-plano" id="infoPlano"></div></div>
+<div><label>Escolher Plano Disponível *</label><select id="planoSelect" onchange="escolherPlano()"><option value="">A carregar planos...</option></select><div class="info-plano" id="infoPlano"></div><p id="msgPlanos" style="font-size:12px;color:#dc2626;font-weight:700;margin-top:6px"></p></div>
 <div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE"></div>
 </div>
 <div class="duas">
@@ -144,18 +144,14 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 document.getElementById('emailTop').innerText = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('data').value = new Date().toISOString().split('T')[0];
-// ===== VENCIMENTO AUTOMÁTICO = MESMO DIA DO MÊS SEGUINTE =====
 function atualizarVencimento(){
   let d = document.getElementById('data').value;
   if(!d) { document.getElementById('vencimento').value=''; return; }
   let partes = d.split('-');
   let ano = Number(partes[0]), mes = Number(partes[1]), dia = Number(partes[2]);
-  // Mês seguinte
   let novoMes = mes + 1, novoAno = ano;
   if(novoMes > 12){ novoMes = 1; novoAno++; }
-  // Quantos dias tem o mês seguinte? (ex: Fev tem 28/29, Abr tem 30)
   let ultimoDiaMesSeguinte = new Date(novoAno, novoMes, 0).getDate();
-  // Se o dia não existe no mês seguinte (ex: 31 -> Fev), usa o último dia
   let diaVenc = Math.min(dia, ultimoDiaMesSeguinte);
   let venc = new Date(novoAno, novoMes - 1, diaVenc);
   document.getElementById('vencimento').value = venc.toISOString().split('T')[0];
@@ -217,24 +213,54 @@ function verPapel(){
   document.getElementById('papel').scrollIntoView({behavior:'smooth'});
 }
 function fecharPapel(){ document.getElementById('papel').style.display='none'; document.getElementById('btnImprimirPapel').style.display='none'; document.getElementById('btnFecharPapel').style.display='none'; }
+// ===== CARREGAR PLANOS - CORRIGIDO =====
 async function carregarPlanos(){
   let sel=document.getElementById('planoSelect');
-  try{ let snap=await db.collection('planos').orderBy('criado','asc').get(); planos=[]; snap.forEach(d=>{let p=d.data();p._id=d.id;planos.push(p);});
-    if(!planos.length){ sel.innerHTML='<option value="">Nenhum plano criado</option>'; return; }
-    sel.innerHTML='<option value="">-- Escolhe o plano --</option>'+planos.map((p,i)=>'<option value="'+i+'">'+(p.nome||'').toUpperCase()+' - '+fmt(p.preco)+' Kz - '+(p.total||p.download||0)+' Mbps</option>').join('');
-  }catch(e){ sel.innerHTML='<option>Erro</option>'; }
+  let msg=document.getElementById('msgPlanos');
+  planos=[];
+  // 1. Tenta Firebase sem orderBy (para não falhar se faltar campo 'criado')
+  try{
+    let snap=await db.collection('planos').get();
+    snap.forEach(d=>{ let p=d.data(); p._id=d.id; planos.push(normalizarPlano(p)); });
+    console.log('Planos Firebase:', planos.length, planos);
+  }catch(e){ console.log('Erro Firebase planos:', e.message); }
+  // 2. Se Firebase veio vazio, tenta backup no localStorage (planos.html antigo)
+  if(!planos.length){
+    try{
+      let backup = JSON.parse(localStorage.getItem('afocing_planos')||localStorage.getItem('planos')||'[]');
+      if(backup.length) planos = backup.map(normalizarPlano);
+    }catch(e){}
+  }
+  if(!planos.length){
+    sel.innerHTML='<option value="">Nenhum plano encontrado</option>';
+    msg.innerText='⚠️ Nenhum plano no Firebase. Cria de novo em Planos e recarrega.';
+    return;
+  }
+  sel.innerHTML='<option value="">-- Escolhe o plano --</option>'+planos.map((p,i)=>'<option value="'+i+'">'+(p.nome||'PLANO').toUpperCase()+' - '+fmt(p.preco)+' Kz - '+(p.total||0)+' Mbps</option>').join('');
+  msg.innerText='✅ '+planos.length+' plano(s) carregado(s)';
+}
+function normalizarPlano(p){
+  return {
+    nome: p.nome || p.name || p.titulo || p.plano || '',
+    preco: p.preco || p.valor || p.mensalidade || p.price || 0,
+    total: p.total || p.mbps || p.velocidade || p.download || 0,
+    download: p.download || p.down || p.total || p.mbps || 0,
+    upload: p.upload || p.up || p.total || p.mbps || 0,
+    instalacao: p.instalacao || p.custoInstalacao || p.instalacaoValor || 0,
+    _id: p._id || ''
+  };
 }
 function escolherPlano(){
   let idx=document.getElementById('planoSelect').value; let info=document.getElementById('infoPlano');
-  if(idx===''){info.style.display='none';return;}
+  if(idx===''||idx===null){info.style.display='none';return;}
   let p=planos[Number(idx)]; let total=Number(p.total||p.download||0);
   document.getElementById('planoNome').value=(p.nome||'').toUpperCase();
   document.getElementById('servico').value='INTERNET ILIMITADA - '+(p.nome||'').toUpperCase();
-  document.getElementById('valor').value=p.preco||''; document.getElementById('instalacao').value=p.instalacao||85000;
+  document.getElementById('valor').value=p.preco||''; document.getElementById('instalacao').value=p.instalacao||0;
   document.getElementById('totalMbps').value=total; document.getElementById('download').value=p.download||total; document.getElementById('upload').value=p.upload||total;
   info.style.display='block'; info.innerHTML='✅ '+(p.nome||'').toUpperCase()+' - '+total+' Mbps | '+fmt(p.preco)+' Kz / mês';
 }
-async function carregarClientes(){ let snap=await db.collection('clientes').orderBy('nome').get().catch(()=>null); if(!snap)return; let dl=document.getElementById('listaClientes'); snap.forEach(d=>{let c=d.data();clientes.push(c);let o=document.createElement('option');o.value=c.nome||'';dl.appendChild(o);}); }
+async function carregarClientes(){ let snap=await db.collection('clientes').get().catch(()=>null); if(!snap)return; let dl=document.getElementById('listaClientes'); snap.forEach(d=>{let c=d.data();clientes.push(c);let o=document.createElement('option');o.value=c.nome||'';dl.appendChild(o);}); }
 document.getElementById('cliente').addEventListener('change',()=>{ let c=clientes.find(x=>(x.nome||'').toLowerCase()===document.getElementById('cliente').value.toLowerCase()); if(c){ document.getElementById('bi').value=c.bi||''; document.getElementById('telefone').value=c.telefone||c.tel||''; document.getElementById('morador').value=c.endereco||c.morador||''; document.getElementById('municipio').value=c.municipio||'CABINDA'; }});
 async function salvarContrato(){
   let cliente=document.getElementById('cliente').value.trim(); let planoNome=document.getElementById('planoNome').value.trim(); let valor=document.getElementById('valor').value.trim(); let msg=document.getElementById('msg');
