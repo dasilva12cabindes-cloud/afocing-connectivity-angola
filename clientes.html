@@ -112,11 +112,8 @@ async function carregar(){
   let lista = document.getElementById('lista');
   lista.innerHTML = 'A carregar...';
   todos = []; contratosPorNome = {};
-  // 1. Só busca em clientes - NÃO cria cliente a partir de contrato aqui
-  // Assim quem é novo fica só em Clientes, sem contrato
   let snap = await db.collection('clientes').orderBy('criado','desc').get().catch(async()=> await db.collection('clientes').get());
   snap.forEach(d=>{ let c=d.data(); c._id=d.id; c._origem='clientes'; todos.push(c); });
-  // 2. Busca contratos só para saber quem já tem contrato
   let snap2 = await db.collection('contratos').orderBy('criado','desc').get().catch(async()=> await db.collection('contratos').get());
   snap2.forEach(d=>{
     let ct=d.data(); ct._id=d.id;
@@ -140,7 +137,6 @@ function mostrar(){
     let ct = contratosPorNome[(c.nome||'').toLowerCase()];
     return getStatusPorContrato(ct).tipo===filtroAtual;
   });
-  // SEM CONTRATO primeiro, depois vencidos
   filtrados.sort((a,b)=>{
     let sa=getStatusPorContrato(contratosPorNome[(a.nome||'').toLowerCase()]);
     let sb=getStatusPorContrato(contratosPorNome[(b.nome||'').toLowerCase()]);
@@ -157,10 +153,8 @@ function mostrar(){
     let temContrato = !!ct;
     let botoes = '';
     if(!temContrato){
-      // SEM CONTRATO: só FAZER CONTRATO, sem RENOVAR
       botoes = `<button class="btn" style="background:#ff6d00" onclick="fazerContrato(${idx})">📝 FAZER CONTRATO</button>`;
     } else {
-      // COM CONTRATO: RENOVAR + WHATSAPP + VER CONTRATO
       let msgWpp = encodeURIComponent(`Olá ${c.nome}, aqui é AFOCING. O teu plano vence dia ${vencTxt}. Queres renovar agora para continuar sem interrupção?`);
       botoes = `<button class="btn btn-verde" onclick="renovarCliente(${idx})">🔄 RENOVAR</button>${tel?`<button class="btn btn-wpp" onclick="window.open('https://wa.me/244${tel.replace(/^0+/,'')}?text=${msgWpp}','_blank')">💬</button>`:''}<button class="btn btn-azul" onclick="verContrato('${ct._id}')">👁️ CONTRATO</button>`;
     }
@@ -169,7 +163,6 @@ function mostrar(){
 }
 function fazerContrato(idx){
   let c = todos[idx];
-  // Guarda o cliente escolhido e leva para criar-contrato
   localStorage.setItem('afocing_cliente_contrato', JSON.stringify(c));
   window.location.href='criar-contrato.html';
 }
@@ -190,10 +183,50 @@ async function renovarCliente(idx){
   }catch(e){ alert('Erro: '+e.message); }
 }
 async function apagar(id, idx){
-  if(!confirm('Apagar este cliente?')) return;
-  if(id){ await db.collection('clientes').doc(id).delete(); }
-  todos.splice(idx,1);
-  mostrar();
+  let c = todos[idx] || {};
+  let nome = (c.nome || '').toUpperCase().trim();
+  let bi = ((c.bi || '') + '').toUpperCase().trim();
+  let tel = ((c.telefone || c.tel || '') + '').trim();
+  if(!confirm('Apagar ' + (nome || 'este cliente') + ' em TODO o sistema?\n\nVai apagar:\n- Cliente\n- Todos os contratos dele\n- Vencimentos dele\n\nA Ficha dele fica livre para outro cliente.\n\nNão tem como voltar atrás!')) return;
+  try{
+    if(id){ await db.collection('clientes').doc(id).delete(); }
+    let snap = await db.collection('contratos').get();
+    let apagarContratos = [];
+    snap.forEach(function(d){
+      let ct = d.data();
+      let nomeC = ((ct.cliente || ct.nome || '') + '').toUpperCase().trim();
+      let biC = ((ct.bi || '') + '').toUpperCase().trim();
+      let telC = ((ct.telefone || ct.tel || '') + '').trim();
+      if((nome && nomeC === nome) || (bi && biC && biC === bi) || (tel && telC && telC === tel)){
+        apagarContratos.push(d.ref.delete());
+      }
+    });
+    await Promise.all(apagarContratos);
+    try{
+      let s2 = await db.collection('vencimentos').get();
+      let a2 = [];
+      s2.forEach(function(d){
+        let v = d.data();
+        let nomeV = ((v.cliente || v.nome || '') + '').toUpperCase().trim();
+        if(nome && nomeV === nome){ a2.push(d.ref.delete()); }
+      });
+      await Promise.all(a2);
+    }catch(e){}
+    try{
+      let s3 = await db.collection('gestao').get();
+      let a3 = [];
+      s3.forEach(function(d){
+        let v = d.data();
+        let nomeV = ((v.cliente || v.nome || '') + '').toUpperCase().trim();
+        if(nome && nomeV === nome){ a3.push(d.ref.delete()); }
+      });
+      await Promise.all(a3);
+    }catch(e){}
+    alert('✅ ' + nome + ' apagado em todo o sistema!');
+    carregar();
+  }catch(e){
+    alert('Erro ao apagar: ' + e.message);
+  }
 }
 carregar();
 </script>
