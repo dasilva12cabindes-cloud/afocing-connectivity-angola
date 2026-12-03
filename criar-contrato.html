@@ -27,7 +27,7 @@ body{background:#eef2ff;display:flex;min-height:100vh}
 label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:12px;margin-bottom:4px}
 input,select,textarea{width:100%;padding:12px;border:none;outline:none;border-radius:10px;font-size:14px;background:#f1f5f9}
 input:focus,select:focus,textarea:focus{background:#eef2ff;box-shadow:0 0 0 2px #1a237e}
-input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
+input#vencimento,input#ficha{background:#e2e8f0;color:#1a237e;font-weight:700}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .btn{width:100%;background:#1a237e;color:white;border:none;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:14px}
 .btn-laranja{background:#ff6d00}
@@ -84,7 +84,7 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <div class="top"><div><h1>📝 Criar Contrato</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
 <div class="card">
 <div class="ficha-top">
-<div><label>📄 Ficha Nº *</label><input id="ficha" type="number" placeholder="Ex: 1"></div>
+<div><label>📄 Ficha Nº (automático)</label><input id="ficha" type="number" placeholder="A calcular..." readonly></div>
 <div><label>📅 Data do Contrato *</label><input id="data" type="date"></div>
 <div><label>📅 Vencimento (automático)</label><input id="vencimento" type="date" readonly></div>
 </div>
@@ -165,6 +165,23 @@ let planos = [];
 let clientes = [];
 function fmt(n){ return Number(n||0).toLocaleString('pt-AO'); }
 function fmtData(d){ if(!d) return ''; return new Date(d+'T12:00:00').toLocaleDateString('pt-PT'); }
+async function proximaFicha(){
+  let usadas = {};
+  try{
+    let snap = await db.collection('contratos').get();
+    snap.forEach(function(d){
+      let f = Number(d.data().ficha);
+      if(f && f > 0){ usadas[f] = true; }
+    });
+  }catch(e){ return 1; }
+  let n = 1;
+  while(usadas[n]){ n++; }
+  return n;
+}
+async function carregarProximaFicha(){
+  let n = await proximaFicha();
+  document.getElementById('ficha').value = n;
+}
 function verPapel(){
   let ficha = document.getElementById('ficha').value || '___';
   let data = document.getElementById('data').value;
@@ -289,6 +306,8 @@ async function salvarContrato(){
     msg.innerText = 'Escolhe o plano e preenche nome e valor!';
     return;
   }
+  let fichaAuto = await proximaFicha();
+  document.getElementById('ficha').value = fichaAuto;
   try{
     await db.collection('contratos').add({
       cliente: cliente.toUpperCase(),
@@ -301,7 +320,7 @@ async function salvarContrato(){
       municipio: document.getElementById('municipio').value,
       data: document.getElementById('data').value,
       vencimento: document.getElementById('vencimento').value,
-      ficha: document.getElementById('ficha').value,
+      ficha: String(fichaAuto),
       plano: planoNome.toUpperCase(),
       planoNome: planoNome.toUpperCase(),
       servico: document.getElementById('servico').value,
@@ -321,7 +340,7 @@ async function salvarContrato(){
       criado: Date.now()
     });
     msg.className = 'msg sucesso';
-    msg.innerText = 'Contrato criado!';
+    msg.innerText = 'Contrato criado! Ficha Nº ' + fichaAuto;
     localStorage.removeItem('afocing_cliente_contrato');
     setTimeout(function(){ window.location.href='contratos.html'; }, 1200);
   }catch(e){
@@ -342,6 +361,7 @@ if(salvo){
 }
 carregarPlanos();
 carregarClientes();
+carregarProximaFicha();
 </script>
 </body>
 </html>
