@@ -38,14 +38,14 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
 .secao{margin-top:18px;padding-top:14px}
 .info-plano{font-size:12px;font-weight:700;color:#166534;background:#dcfce7;padding:8px 10px;border-radius:8px;margin-top:6px;display:none}
-.ficha-top{background:none;border:none;padding:0;margin:0 0 6px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.ficha-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 #papel{display:none;background:white;border-radius:12px;padding:28px 30px;margin-top:14px;color:#111;font-family:Arial,sans-serif}
 #papel .papel-topo{text-align:center}
-#papel .papel-topo h2{font-size:22px;font-weight:800;color:#1a237e;letter-spacing:0.5px}
-#papel .papel-topo .sub{font-size:11px;font-weight:700;color:#b45309;margin-top:2px;letter-spacing:0.5px}
+#papel .papel-topo h2{font-size:22px;font-weight:800;color:#1a237e}
+#papel .papel-topo .sub{font-size:11px;font-weight:700;color:#b45309;margin-top:2px}
 #papel .papel-topo .sub2{font-size:10px;font-weight:700;color:#1a237e;margin-top:2px}
 #papel .papel-ficha{display:flex;justify-content:flex-end;gap:10px;font-size:12px;font-weight:700;margin:18px 0 10px 0;text-align:right}
-#papel .sec-titulo{background:#1a237e;color:white;text-align:center;font-size:13px;font-weight:800;padding:8px;margin:18px 0 0 0;letter-spacing:0.5px}
+#papel .sec-titulo{background:#1a237e;color:white;text-align:center;font-size:13px;font-weight:800;padding:8px;margin:18px 0 0 0}
 #papel table{width:100%;border-collapse:collapse;font-size:13px}
 #papel table td{border:1px solid #cbd5e1;padding:10px 12px;vertical-align:middle}
 #papel table td.lab{background:#e8eaf6;color:#1a237e;font-weight:700;width:32%;font-size:12px}
@@ -78,14 +78,12 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 </div>
 <div class="main">
 <div class="top"><div><h1>📝 Criar Contrato</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
-
 <div class="card">
 <div class="ficha-top">
 <div><label>📄 Ficha Nº *</label><input id="ficha" type="number" placeholder="Ex: 1"></div>
 <div><label>📅 Data do Contrato *</label><input id="data" type="date"></div>
-<div><label>📅 Vencimento <span style="font-weight:400;font-size:11px">(automático)</span></label><input id="vencimento" type="date" readonly></div>
+<div><label>📅 Vencimento (automático)</label><input id="vencimento" type="date" readonly></div>
 </div>
-
 <h3>Dados do Cliente</h3>
 <div class="duas">
 <div><label>Nome Completo *</label><input id="cliente" placeholder="Nome do cliente" list="listaClientes"><datalist id="listaClientes"></datalist></div>
@@ -96,12 +94,11 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <div><label>Morador / Endereço *</label><input id="morador" placeholder="Ex: Cabinda, Bairro..."></div>
 </div>
 <div><label>Município</label><input id="municipio" value="CABINDA"></div>
-
 <div class="secao">
 <h3>📦 Plano</h3>
 <div class="duas">
 <div><label>Escolher Plano Disponível *</label><select id="planoSelect" onchange="escolherPlano()"><option value="">A carregar planos...</option></select><div class="info-plano" id="infoPlano"></div><p id="msgPlanos" style="font-size:12px;font-weight:700;margin-top:6px"></p><button type="button" class="btn" style="padding:8px;font-size:12px;background:#64748b;margin-top:8px" onclick="carregarPlanos()">🔄 RECARREGAR PLANOS</button></div>
-<div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE"><p style="font-size:11px;color:#64748b;margin-top:4px">Se o plano não aparecer, escreve aqui à mão: MAIOMBE</p></div>
+<div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE"></div>
 </div>
 <div class="duas">
 <div><label>Tipos de Serviço *</label><input id="servico" value="INTERNET ILIMITADA"></div>
@@ -116,7 +113,6 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <div><label>⬆️ UPLOAD (Mbps)</label><input id="upload" type="number" placeholder="Ex: 4"></div>
 </div>
 </div>
-
 <div class="secao">
 <h3>Equipamento</h3>
 <div class="duas">
@@ -127,13 +123,11 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <label>Observação</label>
 <textarea id="obs" rows="3">O presente contrato rege-se pelos termos e condições anexos. O cliente declara estar de acordo com as condições do serviço e políticas vigentes. Quaisquer alterações apenas por acordo escrito entre as partes.</textarea>
 </div>
-
 <div id="msg" class="msg"></div>
 <button class="btn btn-verde" onclick="verPapel()">📄 VER CONTRATO EM PAPEL</button>
 <button class="btn btn-laranja" onclick="salvarContrato()">✅ CRIAR CONTRATO</button>
 <button class="btn" style="background:#64748b" onclick="window.location.href='clientes.html'">⬅️ VOLTAR PARA CLIENTES</button>
 </div>
-
 <div id="papel"></div>
 <button class="btn btn-verde" id="btnImprimirPapel" style="display:none" onclick="window.print()">🖨️ IMPRIMIR / GUARDAR PDF</button>
 <button class="btn" id="btnFecharPapel" style="display:none;background:#64748b" onclick="fecharPapel()">❌ FECHAR PRÉ-VISUALIZAÇÃO</button>
@@ -146,13 +140,16 @@ document.getElementById('emailTop').innerText = localStorage.getItem('afocing_us
 document.getElementById('data').value = new Date().toISOString().split('T')[0];
 function atualizarVencimento(){
   let d = document.getElementById('data').value;
-  if(!d) { document.getElementById('vencimento').value=''; return; }
+  if(!d){ document.getElementById('vencimento').value=''; return; }
   let partes = d.split('-');
-  let ano = Number(partes[0]), mes = Number(partes[1]), dia = Number(partes[2]);
-  let novoMes = mes + 1, novoAno = ano;
+  let ano = Number(partes[0]);
+  let mes = Number(partes[1]);
+  let dia = Number(partes[2]);
+  let novoMes = mes + 1;
+  let novoAno = ano;
   if(novoMes > 12){ novoMes = 1; novoAno++; }
-  let ultimoDiaMesSeguinte = new Date(novoAno, novoMes, 0).getDate();
-  let diaVenc = Math.min(dia, ultimoDiaMesSeguinte);
+  let ultimoDia = new Date(novoAno, novoMes, 0).getDate();
+  let diaVenc = Math.min(dia, ultimoDia);
   let venc = new Date(novoAno, novoMes - 1, diaVenc);
   document.getElementById('vencimento').value = venc.toISOString().split('T')[0];
 }
@@ -160,59 +157,65 @@ document.getElementById('data').addEventListener('change', atualizarVencimento);
 document.getElementById('data').addEventListener('input', atualizarVencimento);
 atualizarVencimento();
 function sair(){ localStorage.removeItem('afocing_logado'); window.location.href='login-admin.html'; }
-let planos=[]; let clientes=[];
+let planos = [];
+let clientes = [];
 function fmt(n){ return Number(n||0).toLocaleString('pt-AO'); }
 function fmtData(d){ if(!d) return ''; return new Date(d+'T12:00:00').toLocaleDateString('pt-PT'); }
-document.getElementById('download').addEventListener('input', somarMbps);
-document.getElementById('upload').addEventListener('input', somarMbps);
 function somarMbps(){
   let d = Number(document.getElementById('download').value || 0);
   let u = Number(document.getElementById('upload').value || 0);
-  if(d || u) document.getElementById('totalMbps').value = d + u;
+  if(d || u){ document.getElementById('totalMbps').value = d + u; }
 }
+document.getElementById('download').addEventListener('input', somarMbps);
+document.getElementById('upload').addEventListener('input', somarMbps);
 function verPapel(){
-  let ficha=document.getElementById('ficha').value||'___';
-  let data=document.getElementById('data').value;
-  let venc=document.getElementById('vencimento').value;
-  let cliente=(document.getElementById('cliente').value||'').toUpperCase();
-  let bi=(document.getElementById('bi').value||'').toUpperCase();
-  let tel=document.getElementById('telefone').value||'';
-  let morador=(document.getElementById('morador').value||'').toUpperCase();
-  let municipio=(document.getElementById('municipio').value||'').toUpperCase();
-  let plano=(document.getElementById('planoNome').value||'').toUpperCase();
-  let servico=(document.getElementById('servico').value||'').toUpperCase();
-  let total=document.getElementById('totalMbps').value||'';
-  let down=document.getElementById('download').value||'';
-  let up=document.getElementById('upload').value||'';
-  let valor=document.getElementById('valor').value||'';
-  let instal=document.getElementById('instalacao').value||'';
-  let equip=(document.getElementById('equipamento').value||'').toUpperCase();
-  let obs=document.getElementById('obs').value||'';
-  document.getElementById('papel').innerHTML =
-    '<div class="papel-topo"><h2>AFOCING</h2><div class="sub">CONNECTIVITY ANGOLA - CABINDA</div><div class="sub2">CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INTERNET</div></div>'
-    +'<div class="papel-ficha">Ficha Nº '+ficha+' &nbsp; | &nbsp; Data: '+fmtData(data)+' &nbsp; | &nbsp; Vencimento: '+fmtData(venc)+'</div>'
-    +'<div class="sec-titulo">1. DADOS DO CLIENTE</div>'
-    +'<table><tr><td class="lab">Nome Completo</td><td class="val">'+cliente+'</td></tr>'
-    +'<tr><td class="lab">BI / Passaporte</td><td class="val">'+bi+'</td></tr>'
-    +'<tr><td class="lab">Telefone</td><td class="val">'+tel+'</td></tr>'
-    +'<tr><td class="lab">Morador / Endereço</td><td class="val">'+morador+'</td></tr>'
-    +'<tr><td class="lab">Município</td><td class="val">'+municipio+'</td></tr></table>'
-    +'<div class="sec-titulo">2. PLANO CONTRATADO</div>'
-    +'<table><tr><td class="lab">Plano</td><td class="val">'+plano+'</td></tr>'
-    +'<tr><td class="lab">Tipo de Serviço</td><td class="val">'+servico+'</td></tr>'
-    +'<tr><td class="lab">Total de Mbps</td><td class="val">'+(total?total+' Mbps (Download '+down+' Mbps / Upload '+up+' Mbps)':'')+'</td></tr>'
-    +'<tr><td class="lab">Capacidade Mensal</td><td class="val">'+(valor?fmt(valor)+' Kz / mês':'')+'</td></tr>'
-    +'<tr><td class="lab">Custo de Instalação</td><td class="val">'+(instal?fmt(instal)+' Kz':'')+'</td></tr>'
-    +'<tr><td class="lab">Equipamento Fornecido</td><td class="val">'+equip+'</td></tr></table>'
-    +'<div class="sec-titulo">3. OBSERVAÇÃO</div><div class="obs-texto">'+obs+'</div>'
-    +'<div class="ass"><div><div class="linha"></div><b>PELA EMPRESA</b><div style="font-size:11px;margin-top:4px">AFOCING CONNECTIVITY ANGOLA</div></div><div><div class="linha"></div><b>O CLIENTE</b><div style="font-size:11px;margin-top:4px">'+cliente+'</div></div></div>'
-    +'<div class="data-final">Data: ____ / ____ / ________</div>';
+  let ficha = document.getElementById('ficha').value || '___';
+  let data = document.getElementById('data').value;
+  let venc = document.getElementById('vencimento').value;
+  let cliente = (document.getElementById('cliente').value || '').toUpperCase();
+  let bi = (document.getElementById('bi').value || '').toUpperCase();
+  let tel = document.getElementById('telefone').value || '';
+  let morador = (document.getElementById('morador').value || '').toUpperCase();
+  let municipio = (document.getElementById('municipio').value || '').toUpperCase();
+  let plano = (document.getElementById('planoNome').value || '').toUpperCase();
+  let servico = (document.getElementById('servico').value || '').toUpperCase();
+  let total = document.getElementById('totalMbps').value || '';
+  let down = document.getElementById('download').value || '';
+  let up = document.getElementById('upload').value || '';
+  let valor = document.getElementById('valor').value || '';
+  let instal = document.getElementById('instalacao').value || '';
+  let equip = (document.getElementById('equipamento').value || '').toUpperCase();
+  let obs = document.getElementById('obs').value || '';
+  let html = '';
+  html += '<div class="papel-topo"><h2>AFOCING</h2><div class="sub">CONNECTIVITY ANGOLA - CABINDA</div><div class="sub2">CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INTERNET</div></div>';
+  html += '<div class="papel-ficha">Ficha Nº ' + ficha + ' &nbsp; | &nbsp; Data: ' + fmtData(data) + ' &nbsp; | &nbsp; Vencimento: ' + fmtData(venc) + '</div>';
+  html += '<div class="sec-titulo">1. DADOS DO CLIENTE</div>';
+  html += '<table><tr><td class="lab">Nome Completo</td><td class="val">' + cliente + '</td></tr>';
+  html += '<tr><td class="lab">BI / Passaporte</td><td class="val">' + bi + '</td></tr>';
+  html += '<tr><td class="lab">Telefone</td><td class="val">' + tel + '</td></tr>';
+  html += '<tr><td class="lab">Morador / Endereço</td><td class="val">' + morador + '</td></tr>';
+  html += '<tr><td class="lab">Município</td><td class="val">' + municipio + '</td></tr></table>';
+  html += '<div class="sec-titulo">2. PLANO CONTRATADO</div>';
+  html += '<table><tr><td class="lab">Plano</td><td class="val">' + plano + '</td></tr>';
+  html += '<tr><td class="lab">Tipo de Serviço</td><td class="val">' + servico + '</td></tr>';
+  html += '<tr><td class="lab">Total de Mbps</td><td class="val">' + total + ' Mbps (Download ' + down + ' Mbps / Upload ' + up + ' Mbps)</td></tr>';
+  html += '<tr><td class="lab">Capacidade Mensal</td><td class="val">' + fmt(valor) + ' Kz / mês</td></tr>';
+  html += '<tr><td class="lab">Custo de Instalação</td><td class="val">' + fmt(instal) + ' Kz</td></tr>';
+  html += '<tr><td class="lab">Equipamento Fornecido</td><td class="val">' + equip + '</td></tr></table>';
+  html += '<div class="sec-titulo">3. OBSERVAÇÃO</div><div class="obs-texto">' + obs + '</div>';
+  html += '<div class="ass"><div><div class="linha"></div><b>PELA EMPRESA</b><div style="font-size:11px;margin-top:4px">AFOCING CONNECTIVITY ANGOLA</div></div><div><div class="linha"></div><b>O CLIENTE</b><div style="font-size:11px;margin-top:4px">' + cliente + '</div></div></div>';
+  html += '<div class="data-final">Data: ____ / ____ / ________</div>';
+  document.getElementById('papel').innerHTML = html;
   document.getElementById('papel').style.display='block';
   document.getElementById('btnImprimirPapel').style.display='block';
   document.getElementById('btnFecharPapel').style.display='block';
   document.getElementById('papel').scrollIntoView({behavior:'smooth'});
 }
-function fecharPapel(){ document.getElementById('papel').style.display='none'; document.getElementById('btnImprimirPapel').style.display='none'; document.getElementById('btnFecharPapel').style.display='none'; }
+function fecharPapel(){
+  document.getElementById('papel').style.display='none';
+  document.getElementById('btnImprimirPapel').style.display='none';
+  document.getElementById('btnFecharPapel').style.display='none';
+}
 function normalizarPlano(p){
   return {
     nome: p.nome || p.name || p.titulo || p.plano || '',
@@ -220,61 +223,145 @@ function normalizarPlano(p){
     total: p.total || p.mbps || p.velocidade || p.download || 0,
     download: p.download || p.down || p.total || p.mbps || 0,
     upload: p.upload || p.up || p.total || p.mbps || 0,
-    instalacao: p.instalacao || p.custoInstalacao || p.instalacaoValor || 0,
-    _id: p._id || ''
+    instalacao: p.instalacao || p.custoInstalacao || 0
   };
 }
-// ===== CARREGAR PLANOS SUBSTITUÍDO - COM TIMEOUT =====
 async function carregarPlanos(){
-  let sel=document.getElementById('planoSelect');
-  let msg=document.getElementById('msgPlanos');
-  sel.innerHTML='<option value="">A carregar planos...</option>';
-  msg.style.color='#64748b'; msg.innerText='A ligar ao Firebase...';
-  planos=[];
-  let timeout = new Promise(res=>setTimeout(()=>res('timeout'), 4000));
-  let busca = db.collection('planos').get().then(snap=>{ let arr=[]; snap.forEach(d=>{ let p=d.data(); p._id=d.id; arr.push(normalizarPlano(p)); }); return arr; }).catch(e=>{ return 'erro:'+e.message; });
-  let resultado = await Promise.race([busca, timeout]);
-  if(resultado==='timeout'){
-    msg.style.color='#dc2626'; msg.innerText='⚠️ Firebase demorou. Clica em RECARREGAR ou escreve o plano à mão.';
-    sel.innerHTML='<option value="">-- Escreve o plano à mão --</option>';
+  let sel = document.getElementById('planoSelect');
+  let msg = document.getElementById('msgPlanos');
+  sel.innerHTML = '<option value="">A carregar planos...</option>';
+  msg.style.color = '#64748b';
+  msg.innerText = 'A ligar ao Firebase...';
+  planos = [];
+  try{
+    let snap = await db.collection('planos').get();
+    snap.forEach(function(d){
+      let p = d.data();
+      p._id = d.id;
+      planos.push(normalizarPlano(p));
+    });
+  }catch(e){
+    msg.style.color = '#dc2626';
+    msg.innerText = 'Erro: ' + e.message;
+    sel.innerHTML = '<option value="">Erro ao carregar</option>';
     return;
   }
-  if(typeof resultado==='string' && resultado.startsWith('erro:')){
-    msg.style.color='#dc2626'; msg.innerText='⚠️ Erro: '+resultado.replace('erro:','');
-    sel.innerHTML='<option value="">-- Escreve o plano à mão --</option>';
+  if(planos.length === 0){
+    sel.innerHTML = '<option value="">Nenhum plano encontrado</option>';
+    msg.style.color = '#dc2626';
+    msg.innerText = 'Nenhum plano no Firebase';
     return;
   }
-  planos = resultado || [];
-  if(!planos.length){
-    try{ let backup = JSON.parse(localStorage.getItem('afocing_planos')||localStorage.getItem('planos')||'[]'); if(backup.length) planos = backup.map(normalizarPlano); }catch(e){}
+  let opcoes = '<option value="">-- Escolhe o plano --</option>';
+  for(let i=0;i<planos.length;i++){
+    opcoes += '<option value="' + i + '">' + (planos[i].nome||'').toUpperCase() + ' - ' + fmt(planos[i].preco) + ' Kz - ' + (planos[i].total||0) + ' Mbps</option>';
   }
-  if(!planos.length){
-    sel.innerHTML='<option value="">Nenhum plano encontrado</option>';
-    msg.style.color='#dc2626'; msg.innerText='⚠️ Nenhum plano no Firebase. Vai a Planos, cria MAIOMBE de novo e volta aqui.';
-    return;
-  }
-  sel.innerHTML='<option value="">-- Escolhe o plano --</option>'+planos.map((p,i)=>'<option value="'+i+'">'+(p.nome||'PLANO').toUpperCase()+' - '+fmt(p.preco)+' Kz - '+(p.total||0)+' Mbps</option>').join('');
-  msg.style.color='#166534'; msg.innerText='✅ '+planos.length+' plano(s) carregado(s)';
+  sel.innerHTML = opcoes;
+  msg.style.color = '#166534';
+  msg.innerText = 'OK ' + planos.length + ' plano(s) carregado(s)';
 }
 function escolherPlano(){
-  let idx=document.getElementById('planoSelect').value; let info=document.getElementById('infoPlano');
-  if(idx===''||idx===null){info.style.display='none';return;}
-  let p=planos[Number(idx)]; let total=Number(p.total||p.download||0);
-  document.getElementById('planoNome').value=(p.nome||'').toUpperCase();
-  document.getElementById('servico').value='INTERNET ILIMITADA - '+(p.nome||'').toUpperCase();
-  document.getElementById('valor').value=p.preco||''; document.getElementById('instalacao').value=p.instalacao||0;
-  document.getElementById('totalMbps').value=total; document.getElementById('download').value=p.download||total; document.getElementById('upload').value=p.upload||total;
-  info.style.display='block'; info.innerHTML='✅ '+(p.nome||'').toUpperCase()+' - '+total+' Mbps | '+fmt(p.preco)+' Kz / mês';
+  let idx = document.getElementById('planoSelect').value;
+  let info = document.getElementById('infoPlano');
+  if(idx === '' || idx === null){ info.style.display='none'; return; }
+  let p = planos[Number(idx)];
+  let total = Number(p.total || p.download || 0);
+  document.getElementById('planoNome').value = (p.nome||'').toUpperCase();
+  document.getElementById('servico').value = 'INTERNET ILIMITADA';
+  document.getElementById('valor').value = p.preco || '';
+  document.getElementById('instalacao').value = p.instalacao || 0;
+  document.getElementById('totalMbps').value = total;
+  document.getElementById('download').value = p.download || total;
+  document.getElementById('upload').value = p.upload || total;
+  info.style.display='block';
+  info.innerHTML = 'OK ' + (p.nome||'').toUpperCase() + ' - ' + total + ' Mbps | ' + fmt(p.preco) + ' Kz / mes';
 }
-async function carregarClientes(){ let snap=await db.collection('clientes').get().catch(()=>null); if(!snap)return; let dl=document.getElementById('listaClientes'); snap.forEach(d=>{let c=d.data();clientes.push(c);let o=document.createElement('option');o.value=c.nome||'';dl.appendChild(o);}); }
-document.getElementById('cliente').addEventListener('change',()=>{ let c=clientes.find(x=>(x.nome||'').toLowerCase()===document.getElementById('cliente').value.toLowerCase()); if(c){ document.getElementById('bi').value=c.bi||''; document.getElementById('telefone').value=c.telefone||c.tel||''; document.getElementById('morador').value=c.endereco||c.morador||''; document.getElementById('municipio').value=c.municipio||'CABINDA'; }});
+async function carregarClientes(){
+  let snap = await db.collection('clientes').get().catch(function(){ return null; });
+  if(!snap) return;
+  let dl = document.getElementById('listaClientes');
+  snap.forEach(function(d){
+    let c = d.data();
+    clientes.push(c);
+    let o = document.createElement('option');
+    o.value = c.nome || '';
+    dl.appendChild(o);
+  });
+}
+document.getElementById('cliente').addEventListener('change', function(){
+  let valorCliente = document.getElementById('cliente').value.toLowerCase();
+  let c = null;
+  for(let i=0;i<clientes.length;i++){ if((clientes[i].nome||'').toLowerCase() === valorCliente){ c = clientes[i]; break; } }
+  if(c){
+    document.getElementById('bi').value = c.bi || '';
+    document.getElementById('telefone').value = c.telefone || c.tel || '';
+    document.getElementById('morador').value = c.endereco || c.morador || '';
+    document.getElementById('municipio').value = c.municipio || 'CABINDA';
+  }
+});
 async function salvarContrato(){
-  let cliente=document.getElementById('cliente').value.trim(); let planoNome=document.getElementById('planoNome').value.trim(); let valor=document.getElementById('valor').value.trim(); let msg=document.getElementById('msg');
-  if(!cliente||!valor||!planoNome){ msg.className='msg erro'; msg.innerText='⚠️ Escolhe o plano e preenche nome e valor!'; return; }
-  try{ await db.collection('contratos').add({cliente:cliente.toUpperCase(),nome:cliente.toUpperCase(),bi:document.getElementById('bi').value,telefone:document.getElementById('telefone').value,tel:document.getElementById('telefone').value,morador:document.getElementById('morador').value,endereco:document.getElementById('morador').value,municipio:document.getElementById('municipio').value,data:document.getElementById('data').value,[STRIPPED] msg.className='msg sucesso'; msg.innerText='✅ Contrato criado!'; localStorage.removeItem('afocing_cliente_contrato'); setTimeout(()=>window.location.href='contratos.html',1200); }catch(e){ msg.className='msg erro'; msg.innerText='❌ Erro: '+e.message; }
+  let cliente = document.getElementById('cliente').value.trim();
+  let planoNome = document.getElementById('planoNome').value.trim();
+  let valor = document.getElementById('valor').value.trim();
+  let msg = document.getElementById('msg');
+  if(!cliente || !valor || !planoNome){
+    msg.className = 'msg erro';
+    msg.innerText = 'Escolhe o plano e preenche nome e valor!';
+    return;
+  }
+  try{
+    await db.collection('contratos').add({
+      cliente: cliente.toUpperCase(),
+      nome: cliente.toUpperCase(),
+      bi: document.getElementById('bi').value,
+      telefone: document.getElementById('telefone').value,
+      tel: document.getElementById('telefone').value,
+      morador: document.getElementById('morador').value,
+      endereco: document.getElementById('morador').value,
+      municipio: document.getElementById('municipio').value,
+      data: document.getElementById('data').value,
+      vencimento: document.getElementById('vencimento').value,
+      ficha: document.getElementById('ficha').value,
+      plano: planoNome.toUpperCase(),
+      planoNome: planoNome.toUpperCase(),
+      servico: document.getElementById('servico').value,
+      tipoServico: document.getElementById('servico').value,
+      valor: document.getElementById('valor').value,
+      preco: document.getElementById('valor').value,
+      instalacao: document.getElementById('instalacao').value,
+      total: document.getElementById('totalMbps').value,
+      totalMbps: document.getElementById('totalMbps').value,
+      download: document.getElementById('download').value,
+      upload: document.getElementById('upload').value,
+      equipamento: document.getElementById('equipamento').value,
+      servicoInstalacao: document.getElementById('servicoInstalacao').value,
+      estado: document.getElementById('estado').value,
+      obs: document.getElementById('obs').value,
+      modelo: 'branca-com-borda',
+      criado: Date.now()
+    });
+    msg.className = 'msg sucesso';
+    msg.innerText = 'Contrato criado!';
+    localStorage.removeItem('afocing_cliente_contrato');
+    setTimeout(function(){ window.location.href='contratos.html'; }, 1200);
+  }catch(e){
+    msg.className = 'msg erro';
+    msg.innerText = 'Erro: ' + e.message;
+  }
 }
-let salvo=localStorage.getItem('afocing_cliente_contrato'); if(salvo){ try{ let c=JSON.parse(salvo); document.getElementById('cliente').value=c.nome||''; document.getElementById('bi').value=c.bi||''; document.getElementById('telefone').value=c.telefone||c.tel||''; document.getElementById('morador').value=c.endereco||c.morador||''; document.getElementById('municipio').value=c.municipio||'CABINDA'; }catch(e){} }
-carregarPlanos(); carregarClientes();
+let salvo = localStorage.getItem('afocing_cliente_contrato');
+if(salvo){
+  try{
+    let c = JSON.parse(salvo);
+    document.getElementById('cliente').value = c.nome || '';
+    document.getElementById('bi').value = c.bi || '';
+    document.getElementById('telefone').value = c.telefone || c.tel || '';
+    document.getElementById('morador').value = c.endereco || c.morador || '';
+    document.getElementById('municipio').value = c.municipio || 'CABINDA';
+  }catch(e){}
+}
+carregarPlanos();
+carregarClientes();
 </script>
 </body>
 </html>
