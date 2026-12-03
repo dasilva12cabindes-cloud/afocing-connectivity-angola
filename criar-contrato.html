@@ -38,23 +38,28 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
 .secao{margin-top:18px;padding-top:14px}
 .ficha-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-#papel{display:none;background:white;border-radius:12px;padding:28px 30px;margin-top:14px;color:#111;font-family:Arial,sans-serif}
+#papel{display:none;background:white;border-radius:12px;padding:18px 22px;margin-top:14px;color:#111;font-family:Arial,sans-serif}
 #papel .papel-topo{text-align:center}
-#papel .papel-topo h2{font-size:22px;font-weight:800;color:#1a237e}
-#papel .papel-topo .sub{font-size:11px;font-weight:700;color:#b45309;margin-top:2px}
-#papel .papel-topo .sub2{font-size:10px;font-weight:700;color:#1a237e;margin-top:2px}
-#papel .papel-ficha{display:flex;justify-content:flex-end;gap:10px;font-size:12px;font-weight:700;margin:18px 0 10px 0;text-align:right}
-#papel .sec-titulo{background:#1a237e;color:white;text-align:center;font-size:13px;font-weight:800;padding:8px;margin:18px 0 0 0}
-#papel table{width:100%;border-collapse:collapse;font-size:13px}
-#papel table td{border:1px solid #cbd5e1;padding:10px 12px;vertical-align:middle}
-#papel table td.lab{background:#e8eaf6;color:#1a237e;font-weight:700;width:32%;font-size:12px}
+#papel .papel-topo img{width:62px;height:62px;object-fit:contain}
+#papel .papel-topo h2{font-size:20px;font-weight:800;color:#111;letter-spacing:0.5px;line-height:1.1}
+#papel .papel-topo .sub{font-size:10px;font-weight:700;color:#111;margin-top:1px}
+#papel .papel-topo .empresa{font-size:11.5px;font-weight:800;color:#111;line-height:1.45;text-align:center;margin-top:6px;text-transform:uppercase}
+#papel .papel-topo .empresa-linha{border-bottom:2px solid #111;margin-top:5px}
+#papel .papel-ref{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin:6px 0 4px 0}
+#papel .papel-titulo{text-align:center;font-size:12px;font-weight:800;color:#1a237e;margin:4px 0}
+#papel .papel-ficha{display:flex;justify-content:flex-end;gap:10px;font-size:11px;font-weight:700;margin:6px 0;text-align:right}
+#papel .sec-titulo{background:#1a237e;color:white;text-align:center;font-size:11px;font-weight:800;padding:5px;margin:10px 0 0 0}
+#papel table{width:100%;border-collapse:collapse;font-size:11.5px}
+#papel table td{border:1px solid #cbd5e1;padding:5px 8px;vertical-align:middle}
+#papel table td.lab{background:#e8eaf6;color:#1a237e;font-weight:700;width:32%;font-size:11px}
 #papel table td.val{font-weight:700;text-transform:uppercase}
-#papel .obs-texto{font-size:12.5px;line-height:1.7;text-align:justify;padding:12px;border:1px solid #cbd5e1;border-top:none}
-#papel .ass{display:grid;grid-template-columns:1fr 1fr;gap:60px;padding-top:60px}
-#papel .ass .linha{border-bottom:1px solid #111;height:24px;margin-bottom:8px}
-#papel .ass b{font-size:12px}
-#papel .data-final{text-align:center;font-size:12px;margin-top:38px}
-@media print{body{background:white;display:block}.sidebar,.top,.card,#btnImprimirPapel,#btnFecharPapel{display:none!important}.main{padding:0}#papel{display:block!important;margin:0;border-radius:0;padding:20px 28px}}
+#papel .obs-texto{font-size:11px;line-height:1.5;text-align:justify;padding:8px;border:1px solid #cbd5e1;border-top:none;text-transform:uppercase}
+#papel .ass{display:grid;grid-template-columns:1fr 1fr;gap:50px;padding-top:28px}
+#papel .ass .linha{border-bottom:1px solid #111;height:18px;margin-bottom:4px}
+#papel .ass b{font-size:11px}
+#papel .data-final{text-align:center;font-size:11px;margin-top:14px}
+@page{size:A4;margin:10mm 12mm}
+@media print{body{background:white;display:block}.sidebar,.top,.card,#btnImprimirPapel,#btnFecharPapel{display:none!important}.main{padding:0}#papel{display:block!important;margin:0;border-radius:0;padding:0}}
 @media(max-width:900px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.duas,.ficha-top{grid-template-columns:1fr}}
 </style>
 </head>
@@ -119,8 +124,8 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <div><label>Serviço de Instalação</label><input id="servicoInstalacao" placeholder="Ex: Instalação Completa"></div>
 </div>
 <div><label>Situação</label><select id="estado"><option>PAGO</option><option>PENDENTE</option><option>ATIVO</option></select></div>
-<label>Observação</label>
-<textarea id="obs" rows="3">O presente contrato rege-se pelos termos e condições anexos. O cliente declara estar de acordo com as condições do serviço e políticas vigentes. Quaisquer alterações apenas por acordo escrito entre as partes.</textarea>
+<label>Observação (no fim da folha - podes apagar / alterar quando quiseres)</label>
+<textarea id="obs" rows="4">A ANTENA, CABOS, POE, E OUTROS SEUS COMPONENTES, SÃO PROPRIEDADE DA EMPRESA E OS SERVIÇOS SÓ SERÃO EXECUTADOS APÓS APRESENTAÇÃO DE PROVA DE PAGAMENTOS A NOSSA ÁREA COMERCIAL. CARO CLIENTE, INFORMAMOS QUE DENTRO DE 72 HORAS, OS TÉCNICOS VIRÃO FAZER A INSTALAÇÃO.</textarea>
 </div>
 <div id="msg" class="msg"></div>
 <button class="btn btn-verde" onclick="verPapel()">📄 VER CONTRATO EM PAPEL</button>
@@ -179,7 +184,11 @@ function verPapel(){
   let equip = (document.getElementById('equipamento').value || '').toUpperCase();
   let obs = document.getElementById('obs').value || '';
   let html = '';
-  html += '<div class="papel-topo"><h2>AFOCING</h2><div class="sub">CONNECTIVITY ANGOLA - CABINDA</div><div class="sub2">CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INTERNET</div></div>';
+  html += '<div class="papel-topo"><img src="logo-afoncing.png"><h2>AFOCING</h2><div class="sub">EXPORT - IMPORT</div>';
+  html += '<div class="empresa">AFOCING CONNECTIVITY ANGOLA<br>PRESTAÇÃO DE SERVIÇOS, COMÉRCIO GERAL, IMPORTAÇÃO E EXPORTAÇÃO, MARKETING, TELECOMUNICAÇÕES, TRANSPORTE, CONSTRUÇÃO CIVIL E OBRAS PÚBLICAS - NIF: 5002061406 - CONTACTOS +244 926243026 - E-MAIL: afocing.geral@gmail.com</div>';
+  html += '<div class="empresa-linha"></div></div>';
+  html += '<div class="papel-ref"><span>S/Referência &nbsp; LUJO BAR CABINDA</span><span></span></div>';
+  html += '<div class="papel-titulo">CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE INTERNET</div>';
   html += '<div class="papel-ficha">Ficha Nº ' + ficha + ' &nbsp; | &nbsp; Data: ' + fmtData(data) + ' &nbsp; | &nbsp; Vencimento: ' + fmtData(venc) + '</div>';
   html += '<div class="sec-titulo">1. DADOS DO CLIENTE</div>';
   html += '<table><tr><td class="lab">Nome Completo</td><td class="val">' + cliente + '</td></tr>';
@@ -195,7 +204,7 @@ function verPapel(){
   html += '<tr><td class="lab">Custo de Instalação</td><td class="val">' + fmt(instal) + ' Kz</td></tr>';
   html += '<tr><td class="lab">Equipamento Fornecido</td><td class="val">' + equip + '</td></tr></table>';
   html += '<div class="sec-titulo">3. OBSERVAÇÃO</div><div class="obs-texto">' + obs + '</div>';
-  html += '<div class="ass"><div><div class="linha"></div><b>PELA EMPRESA</b><div style="font-size:11px;margin-top:4px">AFOCING CONNECTIVITY ANGOLA</div></div><div><div class="linha"></div><b>O CLIENTE</b><div style="font-size:11px;margin-top:4px">' + cliente + '</div></div></div>';
+  html += '<div class="ass"><div><div class="linha"></div><b>PELA EMPRESA</b><div style="font-size:10px;margin-top:2px">AFOCING CONNECTIVITY ANGOLA</div></div><div><div class="linha"></div><b>O CLIENTE</b><div style="font-size:10px;margin-top:2px">' + cliente + '</div></div></div>';
   html += '<div class="data-final">Data: ____ / ____ / ________</div>';
   document.getElementById('papel').innerHTML = html;
   document.getElementById('papel').style.display='block';
