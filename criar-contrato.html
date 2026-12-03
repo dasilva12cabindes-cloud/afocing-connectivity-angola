@@ -100,8 +100,8 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <div class="secao">
 <h3>📦 Plano</h3>
 <div class="duas">
-<div><label>Escolher Plano Disponível *</label><select id="planoSelect" onchange="escolherPlano()"><option value="">A carregar planos...</option></select><div class="info-plano" id="infoPlano"></div><p id="msgPlanos" style="font-size:12px;color:#dc2626;font-weight:700;margin-top:6px"></p></div>
-<div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE"></div>
+<div><label>Escolher Plano Disponível *</label><select id="planoSelect" onchange="escolherPlano()"><option value="">A carregar planos...</option></select><div class="info-plano" id="infoPlano"></div><p id="msgPlanos" style="font-size:12px;font-weight:700;margin-top:6px"></p><button type="button" class="btn" style="padding:8px;font-size:12px;background:#64748b;margin-top:8px" onclick="carregarPlanos()">🔄 RECARREGAR PLANOS</button></div>
+<div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE"><p style="font-size:11px;color:#64748b;margin-top:4px">Se o plano não aparecer, escreve aqui à mão: MAIOMBE</p></div>
 </div>
 <div class="duas">
 <div><label>Tipos de Serviço *</label><input id="servico" value="INTERNET ILIMITADA"></div>
@@ -213,32 +213,6 @@ function verPapel(){
   document.getElementById('papel').scrollIntoView({behavior:'smooth'});
 }
 function fecharPapel(){ document.getElementById('papel').style.display='none'; document.getElementById('btnImprimirPapel').style.display='none'; document.getElementById('btnFecharPapel').style.display='none'; }
-// ===== CARREGAR PLANOS - CORRIGIDO =====
-async function carregarPlanos(){
-  let sel=document.getElementById('planoSelect');
-  let msg=document.getElementById('msgPlanos');
-  planos=[];
-  // 1. Tenta Firebase sem orderBy (para não falhar se faltar campo 'criado')
-  try{
-    let snap=await db.collection('planos').get();
-    snap.forEach(d=>{ let p=d.data(); p._id=d.id; planos.push(normalizarPlano(p)); });
-    console.log('Planos Firebase:', planos.length, planos);
-  }catch(e){ console.log('Erro Firebase planos:', e.message); }
-  // 2. Se Firebase veio vazio, tenta backup no localStorage (planos.html antigo)
-  if(!planos.length){
-    try{
-      let backup = JSON.parse(localStorage.getItem('afocing_planos')||localStorage.getItem('planos')||'[]');
-      if(backup.length) planos = backup.map(normalizarPlano);
-    }catch(e){}
-  }
-  if(!planos.length){
-    sel.innerHTML='<option value="">Nenhum plano encontrado</option>';
-    msg.innerText='⚠️ Nenhum plano no Firebase. Cria de novo em Planos e recarrega.';
-    return;
-  }
-  sel.innerHTML='<option value="">-- Escolhe o plano --</option>'+planos.map((p,i)=>'<option value="'+i+'">'+(p.nome||'PLANO').toUpperCase()+' - '+fmt(p.preco)+' Kz - '+(p.total||0)+' Mbps</option>').join('');
-  msg.innerText='✅ '+planos.length+' plano(s) carregado(s)';
-}
 function normalizarPlano(p){
   return {
     nome: p.nome || p.name || p.titulo || p.plano || '',
@@ -249,6 +223,38 @@ function normalizarPlano(p){
     instalacao: p.instalacao || p.custoInstalacao || p.instalacaoValor || 0,
     _id: p._id || ''
   };
+}
+// ===== CARREGAR PLANOS SUBSTITUÍDO - COM TIMEOUT =====
+async function carregarPlanos(){
+  let sel=document.getElementById('planoSelect');
+  let msg=document.getElementById('msgPlanos');
+  sel.innerHTML='<option value="">A carregar planos...</option>';
+  msg.style.color='#64748b'; msg.innerText='A ligar ao Firebase...';
+  planos=[];
+  let timeout = new Promise(res=>setTimeout(()=>res('timeout'), 4000));
+  let busca = db.collection('planos').get().then(snap=>{ let arr=[]; snap.forEach(d=>{ let p=d.data(); p._id=d.id; arr.push(normalizarPlano(p)); }); return arr; }).catch(e=>{ return 'erro:'+e.message; });
+  let resultado = await Promise.race([busca, timeout]);
+  if(resultado==='timeout'){
+    msg.style.color='#dc2626'; msg.innerText='⚠️ Firebase demorou. Clica em RECARREGAR ou escreve o plano à mão.';
+    sel.innerHTML='<option value="">-- Escreve o plano à mão --</option>';
+    return;
+  }
+  if(typeof resultado==='string' && resultado.startsWith('erro:')){
+    msg.style.color='#dc2626'; msg.innerText='⚠️ Erro: '+resultado.replace('erro:','');
+    sel.innerHTML='<option value="">-- Escreve o plano à mão --</option>';
+    return;
+  }
+  planos = resultado || [];
+  if(!planos.length){
+    try{ let backup = JSON.parse(localStorage.getItem('afocing_planos')||localStorage.getItem('planos')||'[]'); if(backup.length) planos = backup.map(normalizarPlano); }catch(e){}
+  }
+  if(!planos.length){
+    sel.innerHTML='<option value="">Nenhum plano encontrado</option>';
+    msg.style.color='#dc2626'; msg.innerText='⚠️ Nenhum plano no Firebase. Vai a Planos, cria MAIOMBE de novo e volta aqui.';
+    return;
+  }
+  sel.innerHTML='<option value="">-- Escolhe o plano --</option>'+planos.map((p,i)=>'<option value="'+i+'">'+(p.nome||'PLANO').toUpperCase()+' - '+fmt(p.preco)+' Kz - '+(p.total||0)+' Mbps</option>').join('');
+  msg.style.color='#166534'; msg.innerText='✅ '+planos.length+' plano(s) carregado(s)';
 }
 function escolherPlano(){
   let idx=document.getElementById('planoSelect').value; let info=document.getElementById('infoPlano');
