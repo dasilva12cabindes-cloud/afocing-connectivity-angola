@@ -37,7 +37,6 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 .msg.sucesso{background:#dcfce7;color:#166534;display:block}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
 .secao{margin-top:18px;padding-top:14px}
-.info-plano{font-size:12px;font-weight:700;color:#166534;background:#dcfce7;padding:8px 10px;border-radius:8px;margin-top:6px;display:none}
 .ficha-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 #papel{display:none;background:white;border-radius:12px;padding:28px 30px;margin-top:14px;color:#111;font-family:Arial,sans-serif}
 #papel .papel-topo{text-align:center}
@@ -97,7 +96,7 @@ input#vencimento{background:#e2e8f0;color:#1a237e;font-weight:700}
 <div class="secao">
 <h3>📦 Plano</h3>
 <div class="duas">
-<div><label>Escolher Plano Disponível *</label><select id="planoSelect" onchange="escolherPlano()"><option value="">A carregar planos...</option></select><div class="info-plano" id="infoPlano"></div><p id="msgPlanos" style="font-size:12px;font-weight:700;margin-top:6px"></p><button type="button" class="btn" style="padding:8px;font-size:12px;background:#64748b;margin-top:8px" onclick="carregarPlanos()">🔄 RECARREGAR PLANOS</button></div>
+<div><label>Escolher Plano Disponível *</label><select id="planoSelect" onchange="escolherPlano()"><option value="">-- Escolhe o plano --</option></select></div>
 <div><label>Plano Escolhido</label><input id="planoNome" placeholder="Ex: MAIOMBE"></div>
 </div>
 <div class="duas">
@@ -161,13 +160,6 @@ let planos = [];
 let clientes = [];
 function fmt(n){ return Number(n||0).toLocaleString('pt-AO'); }
 function fmtData(d){ if(!d) return ''; return new Date(d+'T12:00:00').toLocaleDateString('pt-PT'); }
-function somarMbps(){
-  let d = Number(document.getElementById('download').value || 0);
-  let u = Number(document.getElementById('upload').value || 0);
-  if(d || u){ document.getElementById('totalMbps').value = d + u; }
-}
-document.getElementById('download').addEventListener('input', somarMbps);
-document.getElementById('upload').addEventListener('input', somarMbps);
 function verPapel(){
   let ficha = document.getElementById('ficha').value || '___';
   let data = document.getElementById('data').value;
@@ -228,10 +220,6 @@ function normalizarPlano(p){
 }
 async function carregarPlanos(){
   let sel = document.getElementById('planoSelect');
-  let msg = document.getElementById('msgPlanos');
-  sel.innerHTML = '<option value="">A carregar planos...</option>';
-  msg.style.color = '#64748b';
-  msg.innerText = 'A ligar ao Firebase...';
   planos = [];
   try{
     let snap = await db.collection('planos').get();
@@ -240,30 +228,17 @@ async function carregarPlanos(){
       p._id = d.id;
       planos.push(normalizarPlano(p));
     });
-  }catch(e){
-    msg.style.color = '#dc2626';
-    msg.innerText = 'Erro: ' + e.message;
-    sel.innerHTML = '<option value="">Erro ao carregar</option>';
-    return;
-  }
-  if(planos.length === 0){
-    sel.innerHTML = '<option value="">Nenhum plano encontrado</option>';
-    msg.style.color = '#dc2626';
-    msg.innerText = 'Nenhum plano no Firebase';
-    return;
-  }
+  }catch(e){ return; }
+  if(planos.length === 0){ sel.innerHTML = '<option value="">Nenhum plano</option>'; return; }
   let opcoes = '<option value="">-- Escolhe o plano --</option>';
   for(let i=0;i<planos.length;i++){
-    opcoes += '<option value="' + i + '">' + (planos[i].nome||'').toUpperCase() + ' - ' + fmt(planos[i].preco) + ' Kz - ' + (planos[i].total||0) + ' Mbps</option>';
+    opcoes += '<option value="' + i + '">' + (planos[i].nome||'').toUpperCase() + '</option>';
   }
   sel.innerHTML = opcoes;
-  msg.style.color = '#166534';
-  msg.innerText = 'OK ' + planos.length + ' plano(s) carregado(s)';
 }
 function escolherPlano(){
   let idx = document.getElementById('planoSelect').value;
-  let info = document.getElementById('infoPlano');
-  if(idx === '' || idx === null){ info.style.display='none'; return; }
+  if(idx === '' || idx === null){ return; }
   let p = planos[Number(idx)];
   let total = Number(p.total || p.download || 0);
   document.getElementById('planoNome').value = (p.nome||'').toUpperCase();
@@ -271,10 +246,6 @@ function escolherPlano(){
   document.getElementById('valor').value = p.preco || '';
   document.getElementById('instalacao').value = p.instalacao || 0;
   document.getElementById('totalMbps').value = total;
-  document.getElementById('download').value = p.download || total;
-  document.getElementById('upload').value = p.upload || total;
-  info.style.display='block';
-  info.innerHTML = 'OK ' + (p.nome||'').toUpperCase() + ' - ' + total + ' Mbps | ' + fmt(p.preco) + ' Kz / mes';
 }
 async function carregarClientes(){
   let snap = await db.collection('clientes').get().catch(function(){ return null; });
