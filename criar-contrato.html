@@ -296,6 +296,36 @@ document.getElementById('cliente').addEventListener('change', function(){
     document.getElementById('municipio').value = c.municipio || 'CABINDA';
   }
 });
+async function garantirClienteExiste(){
+  let nome = document.getElementById('cliente').value.trim().toUpperCase();
+  let bi = document.getElementById('bi').value.trim();
+  let tel = document.getElementById('telefone').value.trim();
+  if(!nome) return;
+  try{
+    let snap = await db.collection('clientes').get();
+    let existe = false;
+    snap.forEach(function(d){
+      let c = d.data();
+      let nomeC = ((c.nome || '') + '').toUpperCase().trim();
+      let biC = ((c.bi || '') + '').toUpperCase().trim();
+      if(nomeC === nome || (bi && biC && biC === bi.toUpperCase())){ existe = true; }
+    });
+    if(!existe){
+      await db.collection('clientes').add({
+        nome: nome,
+        bi: bi,
+        telefone: tel,
+        tel: tel,
+        endereco: document.getElementById('morador').value,
+        morador: document.getElementById('morador').value,
+        municipio: document.getElementById('municipio').value,
+        plano: document.getElementById('planoNome').value.toUpperCase(),
+        servico: document.getElementById('servico').value,
+        criado: Date.now()
+      });
+    }
+  }catch(e){}
+}
 async function salvarContrato(){
   let cliente = document.getElementById('cliente').value.trim();
   let planoNome = document.getElementById('planoNome').value.trim();
@@ -309,6 +339,7 @@ async function salvarContrato(){
   let fichaAuto = await proximaFicha();
   document.getElementById('ficha').value = fichaAuto;
   try{
+    await garantirClienteExiste();
     await db.collection('contratos').add({
       cliente: cliente.toUpperCase(),
       nome: cliente.toUpperCase(),
