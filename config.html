@@ -10,48 +10,46 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
-body{background:#eef2ff;display:flex;height:100vh;overflow:hidden}
-.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;height:100vh;position:sticky;top:0}
+body{background:#eef2ff;display:flex;min-height:100vh}
+.sidebar{width:230px;background:#1a237e;color:white;padding:18px 0;flex-shrink:0;position:sticky;top:0;height:100vh}
 .sidebar .logo{text-align:center;padding:0 15px 15px}
 .sidebar .logo img{width:80px;height:80px;border-radius:50%;background:#e8ddc8;object-fit:cover}
 .sidebar .logo h2{font-size:18px;margin-top:5px}
 .sidebar .logo p{font-size:10px;color:#ffb300;font-weight:700}
 .menu a{display:block;color:white;text-decoration:none;padding:12px 20px;font-size:14px;font-weight:600}
 .menu a.ativo,.menu a:hover{background:#ff6d00}
-.main{flex:1;padding:18px;overflow-y:auto;height:100vh}
+.main{flex:1;padding:18px;overflow-y:auto}
 .top{background:white;border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
 .top h1{color:#1a237e;font-size:19px}
 .top p{font-size:12px;color:#555}
 .card{background:white;border-radius:14px;padding:22px;margin-top:14px}
 .card h3{color:#1a237e;font-size:15px;margin-bottom:10px}
-.card p{font-size:13px;color:#555;margin:4px 0}
 label{font-size:13px;font-weight:700;color:#1a237e;display:block;margin-top:12px;margin-bottom:4px}
-input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:14px;font-family:'Poppins',sans-serif;outline:none}
-input:focus{border-color:#1a237e}
-.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:12px}
+input{width:100%;padding:12px;border:none;outline:none;border-radius:10px;font-size:14px;background:#f1f5f9}
+.btn{width:100%;background:#1a237e;color:white;border:0;padding:13px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:14px}
 .btn-laranja{background:#ff6d00}
-.btn-vermelho{background:#dc2626}
-.btn-cinza{background:#64748b}
+.btn-verde{background:#16a34a}
 .badge{background:#ff6d00;color:white;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800}
-.boxes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.boxes{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 .box{background:white;border-radius:14px;padding:18px;text-align:center}
-.box b{font-size:28px;color:#1a237e}
+.box b{font-size:28px;color:#16a34a}
 .box p{font-size:12px;font-weight:700;color:#555}
+.func{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-top:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .msg{padding:12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:12px;display:none;text-align:center}
 .msg.sucesso{background:#dcfce7;color:#166534;display:block}
 .msg.erro{background:#fee2e2;color:#991b1b;display:block}
-@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}.boxes{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{width:70px}.sidebar .logo h2,.sidebar .logo p,.menu a span{display:none}.menu a{text-align:center}}
 </style>
 </head>
 <body>
 <script>if(localStorage.getItem('afocing_logado')!=='sim'){window.location.href='login-admin.html';}</script>
-
 <div class="sidebar">
 <div class="logo"><img src="logo-afoncing.png"><h2>AFOCING</h2><p>CONNECTIVITY ANGOLA</p></div>
 <div class="menu">
 <a href="dashboard.html">📊 <span>Dashboard</span></a>
 <a href="clientes.html">👥 <span>Clientes</span></a>
 <a href="contratos.html">📄 <span>Contratos</span></a>
+<a href="gestao.html">📅 <span>Gestão / Vencimentos</span></a>
 <a href="planos.html">📦 <span>Planos</span></a>
 <a href="novo-cliente.html">➕ <span>Novo Cliente</span></a>
 <a href="criar-contrato.html">📝 <span>Criar Contratos</span></a>
@@ -60,105 +58,69 @@ input:focus{border-color:#1a237e}
 <a href="#" onclick="sair()">🚪 <span>Sair</span></a>
 </div>
 </div>
-
 <div class="main">
-<div class="top"><div><h1>⚙️ Configurações - AFOCING</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
+<div class="top"><div><h1>⚙️ Configurações</h1><p>Logado: <span id="emailTop"></span></p></div><div class="badge">DONO</div></div>
 
 <div class="boxes">
-<div class="box"><b id="totalClientes">0</b><p>CLIENTES</p></div>
-<div class="box"><b id="totalContratos">0</b><p>CONTRATOS</p></div>
 <div class="box"><b id="totalFunc">0</b><p>FUNCIONÁRIOS</p></div>
 </div>
 
 <div class="card">
 <h3>👤 Minha Conta</h3>
-<p>Email do Dono: <b id="emailDono"></b></p>
-<p>Empresa: <b>AFOCING - Connectivity Angola</b></p>
-<p>Local: <b>Cabinda, Angola</b></p>
-<p>Estado da Base de Dados: <b id="statusDB" style="color:#16a34a">● Ligado</b></p>
-</div>
-
-<div class="card">
-<h3>🔑 Mudar Senha do Painel</h3>
-<label>Senha Atual</label>
-<input id="senhaAtual" type="password" placeholder="Senha atual">
-<label>Nova Senha</label>
-<input id="novaSenha" type="password" placeholder="Nova senha - mínimo 6 caracteres">
+<p style="font-size:13px">Logado como: <b id="emailConta"></b></p>
+<label>Nome da Empresa</label>
+<input id="nomeEmpresa" value="AFOCING CONNECTIVITY ANGOLA">
+<label>Telefone / WhatsApp</label>
+<input id="telEmpresa" value="+244 926243026">
+<label>Email</label>
+<input id="emailEmpresa" value="afocing.geral@gmail.com">
 <div id="msg" class="msg"></div>
-<button class="btn btn-laranja" onclick="mudarSenha()">🔑 MUDAR SENHA</button>
+<button class="btn btn-verde" onclick="guardar()">💾 GUARDAR</button>
+<button class="btn btn-laranja" onclick="window.location.href='funcionarios.html'">👤 VER FUNCIONÁRIOS</button>
+<button class="btn" style="background:#64748b" onclick="window.location.href='dashboard.html'">⬅️ VOLTAR AO DASHBOARD</button>
 </div>
 
 <div class="card">
-<h3>⚠️ Zona de Perigo</h3>
-<p style="font-size:13px">Sair do painel e voltar para o login.</p>
-<button class="btn btn-vermelho" onclick="sair()">🚪 SAIR DO PAINEL</button>
-<button class="btn btn-cinza" onclick="window.location.href='dashboard.html'">⬅️ VOLTAR AO DASHBOARD</button>
-</div>
+<h3>👥 Lista de Funcionários</h3>
+<div id="listaFunc"><p style="font-size:13px">A carregar...</p></div>
 </div>
 
+</div>
 <script>
-// ==== FIREBASE AFOCING2 ====
-const firebaseConfig = {
-  apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4",
-  authDomain: "afocing2.firebaseapp.com",
-  projectId: "afocing2",
-  storageBucket: "afocing2.firebasestorage.app",
-  messagingSenderId: "264229206415",
-  appId: "1:264229206415:web:b6265d273f9f98c6da33fa",
-  measurementId: "G-4S8V176MJ1"
-};
+const firebaseConfig = { apiKey: "AIzaSyB5y95KKZuDuBnpd6TN-_W4xmgX7d5AJe4", authDomain: "afocing2.firebaseapp.com", projectId: "afocing2", storageBucket: "afocing2.firebasestorage.app", messagingSenderId: "264229206415", appId: "1:264229206415:web:b6265d273f9f98c6da33fa", measurementId: "G-4S8V176MJ1" };
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
 const db = firebase.firestore();
-// ======================================================
-
 let email = localStorage.getItem('afocing_user') || 'silvabento145@gmail.com';
 document.getElementById('emailTop').innerText = email;
-document.getElementById('emailDono').innerText = email;
-
+document.getElementById('emailConta').innerText = email;
 function sair(){ localStorage.removeItem('afocing_logado'); localStorage.removeItem('afocing_token'); window.location.href='login-admin.html'; }
-
+function guardar(){
+  let msg = document.getElementById('msg');
+  localStorage.setItem('afocing_empresa', document.getElementById('nomeEmpresa').value);
+  localStorage.setItem('afocing_tel', document.getElementById('telEmpresa').value);
+  localStorage.setItem('afocing_email_emp', document.getElementById('emailEmpresa').value);
+  msg.className = 'msg sucesso';
+  msg.innerText = 'Guardado com sucesso!';
+}
 async function carregar(){
   try{
-    let cli = await db.collection('clientes').get();
-    let con = await db.collection('contratos').get();
     let fun = await db.collection('funcionarios').get();
-    document.getElementById('totalClientes').innerText = cli.size;
-    document.getElementById('totalContratos').innerText = con.size;
     document.getElementById('totalFunc').innerText = fun.size;
-    document.getElementById('statusDB').innerText = '● Ligado';
-    document.getElementById('statusDB').style.color = '#16a34a';
+    let html = '';
+    if(fun.size === 0){
+      html = '<p style="font-size:13px">Nenhum funcionário ainda.</p>';
+    } else {
+      fun.forEach(function(d){
+        let f = d.data();
+        html += '<div class="func"><div><b>' + (f.nome||'-') + '</b><br><small>' + (f.cargo||f.funcao||'-') + ' | ' + (f.telefone||f.tel||'-') + '</small></div><div><small>' + (f.estado||'ATIVO') + '</small></div></div>';
+      });
+    }
+    document.getElementById('listaFunc').innerHTML = html;
   }catch(e){
-    document.getElementById('statusDB').innerText = '● Erro de Ligação';
-    document.getElementById('statusDB').style.color = '#dc2626';
+    document.getElementById('listaFunc').innerHTML = '<p style="font-size:13px;color:red">Erro: ' + e.message + '</p>';
   }
 }
 carregar();
-
-async function mudarSenha(){
-  let atual = document.getElementById('senhaAtual').value;
-  let nova = document.getElementById('novaSenha').value;
-  let msg = document.getElementById('msg');
-
-  if(!atual || !nova){
-    msg.className = 'msg erro'; msg.innerText = '⚠️ Preenche os dois campos!'; return;
-  }
-  if(nova.length < 6){
-    msg.className = 'msg erro'; msg.innerText = '⚠️ Nova senha tem de ter no mínimo 6 caracteres!'; return;
-  }
-  try{
-    let user = auth.currentUser;
-    if(!user){
-      msg.className = 'msg erro'; msg.innerText = '❌ Faz login de novo e tenta.'; return;
-    }
-    await user.updatePassword(nova);
-    msg.className = 'msg sucesso'; msg.innerText = '✅ Senha mudada com sucesso! Usa a nova senha no próximo login.';
-    document.getElementById('senhaAtual').value = '';
-    document.getElementById('novaSenha').value = '';
-  }catch(e){
-    msg.className = 'msg erro'; msg.innerText = '❌ Erro: '+e.message+' - Sai e faz login de novo e tenta.';
-  }
-}
 </script>
 </body>
 </html>
