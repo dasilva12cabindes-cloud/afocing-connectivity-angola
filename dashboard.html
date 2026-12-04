@@ -109,12 +109,63 @@ function parseData(d){ if(!d) return null; if(d.seconds) return new Date(d.secon
 function calcVencimento(data){ let d=parseData(data); if(!d) return null; let v=new Date(d); v.setDate(v.getDate()+30); return v; }
 function diasRestantes(venc){ if(!venc) return 999; let h=new Date(); h.setHours(0,0,0,0); return Math.ceil((venc-h)/(1000*60*60*24)); }
 let todosContratos = [];
+async function sincronizarClientesDeContratos(cliSnap, conSnap){
+  try{
+    let existentes = new Set();
+    cliSnap.forEach(function(d){
+      let c = d.data();
+      let nome = ((c.nome||'')+'').toUpperCase().trim();
+      let bi = ((c.bi||'')+'').toUpperCase().trim();
+      if(nome) existentes.add('N:'+nome);
+      if(bi) existentes.add('B:'+bi);
+    });
+    let criar = [];
+    conSnap.forEach(function(d){
+      let c = d.data();
+      let nome = ((c.cliente||c.nome||'')+'').toUpperCase().trim();
+      if(!nome) return;
+      let bi = ((c.bi||'')+'').toUpperCase().trim();
+      if(existentes.has('N:'+nome) || (bi && existentes.has('B:'+bi))) return;
+      existentes.add('N:'+nome);
+      if(bi) existentes.add('B:'+bi);
+      criar.push({
+        nome: nome,
+        bi: c.bi || '',
+        telefone: c.telefone || c.tel || '',
+        tel: c.telefone || c.tel || '',
+        endereco: c.endereco || c.morador || '',
+        morador: c.endereco || c.morador || '',
+        municipio: c.municipio || 'CABINDA',
+        plano: c.plano || c.planoNome || '',
+        servico: c.servico || '',
+        criado: Date.now()
+      });
+    });
+    for(let i=0;i<criar.length;i++){
+      await db.collection('clientes').add(criar[i]);
+    }
+  }catch(e){}
+}
 async function carregar(){
   try{
     let cli = await db.collection('clientes').get();
     let conAll = await db.collection('contratos').get();
     let fun = await db.collection('funcionarios').get();
-    document.getElementById('totalClientes').innerText = cli.size;
+    // Sincroniza: cria em Clientes quem só existe em Contratos (Joao, Francisco Miguel)
+    await sincronizarClientesDeContratos(cli, conAll);
+    // Recarrega clientes depois da sincronização
+    cli = await db.collection('clientes').get();
+    // Contagem correta: clientes únicos de Clientes + Contratos, sem duplicar
+    let nomesUnicos = new Set();
+    cli.forEach(function(d){
+      let n = ((d.data().nome||'')+'').toLowerCase().trim();
+      if(n) nomesUnicos.add(n);
+    });
+    conAll.forEach(function(d){
+      let n = ((d.data().cliente||d.data().nome||'')+'').toLowerCase().trim();
+      if(n) nomesUnicos.add(n);
+    });
+    document.getElementById('totalClientes').innerText = nomesUnicos.size;
     document.getElementById('totalContratos').innerText = conAll.size;
     document.getElementById('totalFunc').innerText = fun.size;
     todosContratos = [];
